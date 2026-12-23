@@ -1252,4 +1252,17 @@
     <string name="window_minimize">最小化</string>
     <string name="window_maximize">最大化と復元</string>
     <string name="local_find">このPCの音楽を探す</string>
+    <string name="join_title">曲の終わり</string>
+    <string name="join_none">間を空けない</string>
+    <string name="join_cross">クロスフェード</string>
+    <string name="join_fade">フェードアウト・イン</string>
+    <string name="join_none_desc">次の曲がすぐに始まります。</string>
+    <string name="join_cross_desc">今の曲が消えていく間に次の曲が始まります。</string>
+    <string name="join_fade_desc">今の曲が消えてから次の曲が始まります。</string>
+    <string name="shell_float">ミニプレーヤー</string>
+    <string name="shell_unfloat">元のウィンドウに戻る</string>
+    <string name="key_mute">ミュート</string>
+    <string name="drop_here">曲をドロップで再生、フォルダーで追加</string>
+    <string name="drop_added">フォルダーを追加しました</string>
+    <string name="drop_nothing">曲が見つかりませんでした</string>
 </resources>

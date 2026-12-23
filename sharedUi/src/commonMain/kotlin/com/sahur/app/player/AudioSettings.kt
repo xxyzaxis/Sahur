@@ -121,6 +121,10 @@ open class AudioSettings(val prefs: KeyValueStore) {
         effectsChanged()
     }
 
+	fun CrossfadeSeconds(): Int = prefs.getInt(EffectsConfig.KEY_CROSSFADE, 0)
+
+	fun SetCrossfadeSeconds(Seconds: Int) = prefs.putInt(EffectsConfig.KEY_CROSSFADE, Seconds.coerceIn(0, EffectsConfig.MAX_FADE_BETWEEN_SECONDS))
+
     fun fadeSeconds(): Int = prefs.getInt(EffectsConfig.KEY_FADE_BETWEEN, 0)
 
     fun setFadeSeconds(seconds: Int) {

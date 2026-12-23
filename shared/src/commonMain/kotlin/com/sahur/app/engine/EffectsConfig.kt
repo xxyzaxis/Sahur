@@ -50,6 +50,7 @@ data class EffectsConfig(
         const val KEY_STEREO_VOICE = "stereo_voice_reduction"
         const val KEY_PAUSE_FADE = "pause_fade"
         const val KEY_FADE_BETWEEN = "fade_between_songs_seconds"
+        const val KEY_CROSSFADE = "crossfade_seconds"
         const val KEY_SPEED = "playback_speed"
         const val KEY_PITCH = "playback_pitch_semitones"
         const val KEY_SKIP_SILENCE = "skip_silence"
@@ -58,7 +59,7 @@ data class EffectsConfig(
         val SETTINGS_KEYS: List<String> = listOf(
             KEY_EQ_ENABLED, KEY_EQ_PRESET, KEY_EQ_BANDS, KEY_AUTOEQ_PROFILES, KEY_NORMALIZE,
             KEY_REPLAYGAIN_MODE, KEY_REPLAYGAIN_PREAMP, KEY_STEREO_CROSSFEED, KEY_STEREO_BALANCE,
-            KEY_STEREO_MONO, KEY_STEREO_VOICE, KEY_PAUSE_FADE, KEY_FADE_BETWEEN, KEY_SPEED, KEY_PITCH,
+            KEY_STEREO_MONO, KEY_STEREO_VOICE, KEY_PAUSE_FADE, KEY_FADE_BETWEEN, KEY_CROSSFADE, KEY_SPEED, KEY_PITCH,
             KEY_SKIP_SILENCE,
         )
 
@@ -107,6 +108,7 @@ data class EffectsConfig(
                 fades = FadeConfig(
                     pauseMs = if (settings.getBoolean(KEY_PAUSE_FADE, true)) PAUSE_FADE_MS else 0,
                     betweenSongsMs = settings.getInt(KEY_FADE_BETWEEN, 0).coerceIn(0, MAX_FADE_BETWEEN_SECONDS) * 1000,
+                    crossfadeMs = settings.getInt(KEY_CROSSFADE, 0).coerceIn(0, MAX_FADE_BETWEEN_SECONDS) * 1000,
                 ),
                 // PlaybackSpeed's ranges: 0.5 to 2, and six semitones either way.
                 speed = settings.getFloat(KEY_SPEED, 1f).coerceIn(0.5f, 2f),

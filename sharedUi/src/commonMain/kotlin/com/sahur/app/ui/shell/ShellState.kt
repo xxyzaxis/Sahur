@@ -27,6 +27,9 @@ class WindowActions(
 object ShellState {
 
 	var Window by mutableStateOf<WindowActions?>(null)
+	var IsTyping: () -> Boolean = { false }
+	var CanFloat by mutableStateOf(false)
+	var IsFloating by mutableStateOf(false)
 	var IsPaletteOpen by mutableStateOf(false)
 	var IsKeyboardUsed by mutableStateOf(false)
 	var PressedAt = androidx.compose.ui.unit.IntOffset.Zero
@@ -76,9 +79,31 @@ object ShellState {
 	var Back: (() -> Unit)? = null
 	var IsStageOpen = false
 
+	private var _loud_level = 1f
+
+	fun ToggleMute() {
+
+		val Now = Player ?: return
+		val Level = Now.Volume?.value ?: return
+		if (Level > 0f) _loud_level = Level
+		Now.SetVolume(if (Level > 0f) 0f else _loud_level)
+
+	}
+
 	fun HandleUnusedKey(Event: KeyEvent): Boolean {
 
 		if (Event.type != KeyEventType.KeyDown) return false
+
+		if (!Event.isCtrlPressed && !Event.isAltPressed && !Event.isMetaPressed && !IsTyping()) when (Event.key) {
+			Key.Spacebar -> {
+				Player?.togglePlayPause()
+				return true
+			}
+			Key.M -> {
+				ToggleMute()
+				return true
+			}
+		}
 
 		if (Event.key == Key.Escape && IsOverlay && IsOverlayOpen) {
 			IsOverlayOpen = false
@@ -107,6 +132,7 @@ object ShellState {
 			Key.DirectionUp -> Player?.let { it.SetVolume(((it.Volume?.value ?: 1f) + .05f).coerceAtMost(1f)) }
 			Key.DirectionDown -> Player?.let { it.SetVolume(((it.Volume?.value ?: 1f) - .05f).coerceAtLeast(0f)) }
 			Key.B -> Appearance.SetSidebarCompact(!Appearance.IsSidebarCompact)
+			Key.M -> if (CanFloat) IsFloating = !IsFloating
 			Key.J -> TogglePanel("queue")
 			Key.L -> TogglePanel("lyrics")
 			Key.Comma -> IsSettingsAsked = true

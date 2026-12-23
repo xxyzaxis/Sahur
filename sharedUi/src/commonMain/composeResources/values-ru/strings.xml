@@ -965,4 +965,17 @@
     <string name="window_minimize">Свернуть</string>
     <string name="window_maximize">Развернуть или восстановить</string>
     <string name="local_find">Найти музыку на компьютере</string>
+    <string name="join_title">Когда песня заканчивается</string>
+    <string name="join_none">Без паузы</string>
+    <string name="join_cross">Наложение</string>
+    <string name="join_fade">Затухание</string>
+    <string name="join_none_desc">Следующая песня начинается сразу.</string>
+    <string name="join_cross_desc">Следующая песня начинается, пока эта затихает.</string>
+    <string name="join_fade_desc">Эта песня затихает, затем плавно начинается следующая.</string>
+    <string name="shell_float">Мини-плеер</string>
+    <string name="shell_unfloat">Вернуть большое окно</string>
+    <string name="key_mute">Выключить звук</string>
+    <string name="drop_here">Бросьте песни, чтобы включить, или папки, чтобы добавить</string>
+    <string name="drop_added">Папка добавлена в медиатеку</string>
+    <string name="drop_nothing">Среди этих файлов нет песен</string>
 </resources>

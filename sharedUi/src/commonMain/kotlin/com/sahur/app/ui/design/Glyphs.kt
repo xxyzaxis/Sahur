@@ -29,6 +29,8 @@ object Glyphs {
 	val FavoriteBorder: ImageVector by lazy { Draw("FavoriteBorder", false, "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5") }
 	val PlaylistAdd: ImageVector by lazy { Draw("PlaylistAdd", false, "M16 5H3", "M11 12H3", "M16 19H3", "M18 9v6", "M21 12h-6") }
 	val Clear: ImageVector by lazy { Draw("Clear", false, "M18 6 6 18", "m6 6 12 12") }
+	val Float: ImageVector by lazy { Draw("Float", false, "M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4", "M14 13h6a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z") }
+	val Expand: ImageVector by lazy { Draw("Expand", false, "M15 3h6v6", "m21 3-7 7", "m3 21 7-7", "M9 21H3v-6") }
 	val Close: ImageVector by lazy { Draw("Close", false, "M18 6 6 18", "m6 6 12 12") }
 	val Cancel: ImageVector by lazy { Draw("Cancel", false, "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0", "m15 9-6 6", "m9 9 6 6") }
 	val Refresh: ImageVector by lazy { Draw("Refresh", false, "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", "M21 3v5h-5", "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", "M8 16H3v5") }

@@ -71,6 +71,14 @@ class FileTreeMusicScanner(
         tracks
     }
 
+	override suspend fun Read(Paths: List<String>, Request: LocalScanRequest): List<FullTrack> = withContext(Dispatchers.IO) {
+
+		val Locks = Covers()
+		Paths.map { appFileAt(it) }.filter { it.isPlainFile() && it.fileName.substringAfterLast('.', "").lowercase() in EXTENSIONS }
+			.mapNotNull { trackOf(trackIdOf(it), it, Request, Locks) }
+
+	}
+
     /** One lock per album: tracks of one album are read side by side, and one of them writes the cover. */
     private class Covers {
         private val guard = Mutex()

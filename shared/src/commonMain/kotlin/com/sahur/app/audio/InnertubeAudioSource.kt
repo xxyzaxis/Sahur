@@ -61,7 +61,7 @@ class InnertubeAudioSource(private val env: AudioSourceEnvironment) : AudioSourc
         withContext(Dispatchers.IO) {
             runCatching {
                 val trackId = track.id ?: error("track has no id")
-                val videoId = TrackRef.youtubeVideoIdOf(trackId)
+                var videoId = TrackRef.youtubeVideoIdOf(trackId)
                     ?: NativeEngine.resolveYouTubeId(trackId, hint ?: "")
                 require(videoId.isNotBlank()) { "no YouTube id" }
 
@@ -72,6 +72,19 @@ class InnertubeAudioSource(private val env: AudioSourceEnvironment) : AudioSourc
                     answer = NativeEngine.resolveInnertubeAudio(videoId, prefsJson())
 
                 }
+
+				val Refused = mutableListOf(videoId)
+				while (hint == null && TrackRef.youtubeVideoIdOf(trackId) == null && Refused.size < 3 && failure(answer)?.contains("UNPLAYABLE") == true) {
+
+					val Other = NativeEngine.resolveYouTubeId(trackId, "!" + Refused.joinToString(","))
+					if (Other.isBlank() || Other in Refused) break
+
+					Refused += Other
+					videoId = Other
+					answer = NativeEngine.resolveInnertubeAudio(Other, prefsJson())
+
+				}
+
                 failure(answer)?.let { error(it) }
                 val audio = SahurJson.decodeFromString(InnertubeAudio.serializer(), answer)
                 Log.d(TAG, "$videoId via ${audio.client}: itag ${audio.itag} ${audio.mimeType} ${audio.bitrate / 1000} kbps")

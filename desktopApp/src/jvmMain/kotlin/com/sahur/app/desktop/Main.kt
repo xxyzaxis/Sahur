@@ -1,6 +1,14 @@
+@file:OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 // desktopApp/src/jvmMain/kotlin/com/sahur/app/desktop/Main.kt
 package com.sahur.app.desktop
 
+import kotlinx.coroutines.launch
+import androidx.compose.ui.draganddrop.awtTransferable
+import androidx.compose.foundation.window.WindowDraggableArea
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.draganddrop.dragAndDropTarget
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.background
 import com.sahur.app.ui.toast
@@ -254,12 +262,58 @@ fun main(args: Array<String>) {
             }
         }
 
+		androidx.compose.runtime.SideEffect {
+
+			com.sahur.app.ui.shell.ShellState.CanFloat = true
+			com.sahur.app.ui.shell.ShellState.IsTyping = { java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().focusOwner?.inputMethodRequests != null }
+
+		}
+		if (com.sahur.app.ui.shell.ShellState.IsFloating) {
+
+			val Store = appPlatform.prefs()
+			val Screen = remember { java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds }
+			val Place = rememberWindowState(
+				position = androidx.compose.ui.window.WindowPosition(
+					Store.getInt("float_x", Screen.x + Screen.width - 380).coerceIn(Screen.x, Screen.x + Screen.width - 100).dp,
+					Store.getInt("float_y", Screen.y + Screen.height - 136).coerceIn(Screen.y, Screen.y + Screen.height - 60).dp,
+				),
+				size = androidx.compose.ui.unit.DpSize(360.dp, 116.dp),
+			)
+
+			Window(
+				onCloseRequest = { com.sahur.app.ui.shell.ShellState.IsFloating = false }, state = Place, title = "Сахур", icon = icon,
+				undecorated = true, resizable = false, alwaysOnTop = true,
+				onPreviewKeyEvent = com.sahur.app.ui.shell.ShellState::HandleKey, onKeyEvent = com.sahur.app.ui.shell.ShellState::HandleUnusedKey,
+			) {
+
+				LaunchedEffect(Place.position) {
+
+					delay(400)
+					Store.putInt("float_x", Place.position.x.value.toInt())
+					Store.putInt("float_y", Place.position.y.value.toInt())
+
+				}
+				androidx.compose.runtime.CompositionLocalProvider(
+					com.sahur.app.ui.LocalAppPlatform provides appPlatform, com.sahur.app.ui.LocalAppServices provides appServices, com.sahur.app.player.LocalPlayer provides controller,
+				) {
+					androidx.compose.runtime.key(language) {
+
+						com.sahur.app.ui.RememberStringEnvironment()
+						SahurTheme { WindowDraggableArea { com.sahur.app.ui.shell.FloatingPlayer(controller) { com.sahur.app.ui.shell.ShellState.IsFloating = false } } }
+
+					}
+				}
+
+			}
+
+		}
+
         Window(
             onCloseRequest = ::closeRequested,
             title = "Сахур",
             icon = icon,
             state = windowState,
-            visible = windowVisible,
+            visible = windowVisible && !com.sahur.app.ui.shell.ShellState.IsFloating,
             onPreviewKeyEvent = com.sahur.app.ui.shell.ShellState::HandleKey,
 			onKeyEvent = com.sahur.app.ui.shell.ShellState::HandleUnusedKey,
         ) {
@@ -334,10 +388,60 @@ fun main(args: Array<String>) {
                     if (ready) com.sahur.app.bridge.SpotifyRepository(appPlatform, com.sahur.app.ui.DesktopLocalMusicScanner()) else null
                 }
                 androidx.compose.runtime.SideEffect { mcpHost.repo.set(repo) }
+
+				var LastScan by remember { mutableStateOf(System.currentTimeMillis()) }
+				LaunchedEffect(IsFocused, repo) {
+
+					if (!IsFocused || repo == null || System.currentTimeMillis() - LastScan < 45_000) return@LaunchedEffect
+					LastScan = System.currentTimeMillis()
+					repo.scanLocalMusic()
+
+				}
+
+				var IsDropping by remember { mutableStateOf(false) }
+				val Drops = remember(repo) {
+					object : androidx.compose.ui.draganddrop.DragAndDropTarget {
+
+						override fun onEntered(event: androidx.compose.ui.draganddrop.DragAndDropEvent) {
+							IsDropping = true
+						}
+
+						override fun onExited(event: androidx.compose.ui.draganddrop.DragAndDropEvent) {
+							IsDropping = false
+						}
+
+						override fun onEnded(event: androidx.compose.ui.draganddrop.DragAndDropEvent) {
+							IsDropping = false
+						}
+
+						override fun onDrop(event: androidx.compose.ui.draganddrop.DragAndDropEvent): Boolean {
+
+							IsDropping = false
+							val Files = runCatching { (event.awtTransferable.getTransferData(java.awt.datatransfer.DataFlavor.javaFileListFlavor) as List<*>).filterIsInstance<File>() }.getOrDefault(emptyList())
+							val Library = repo ?: return false
+							if (Files.isEmpty()) return false
+
+							val Folders = Files.filter { it.isDirectory }.map { it.path }.toSet()
+							if (Folders.isNotEmpty()) {
+								Library.AddFolders(Folders)
+								appPlatform.toast(Res.string.drop_added)
+							}
+							scope.launch {
+
+								val Songs = Library.ReadFiles(Files.filter { it.isFile }.map { it.path })
+								if (Songs.isNotEmpty()) controller.loadPlaylist(Songs, 0) else if (Folders.isEmpty()) appPlatform.toast(Res.string.drop_nothing)
+
+							}
+							return true
+
+						}
+
+					}
+				}
                 androidx.compose.runtime.key(language) {
                     com.sahur.app.ui.RememberStringEnvironment()
                     SahurTheme {
-                        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize().background(com.sahur.app.ui.theme.DarkBackground)) { com.sahur.app.ui.shell.ShellState.Window?.let { com.sahur.app.ui.shell.TopBar(it) }; androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f)) {
+                        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize().background(com.sahur.app.ui.theme.DarkBackground)) { com.sahur.app.ui.shell.ShellState.Window?.let { com.sahur.app.ui.shell.TopBar(it) }; androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f).dragAndDropTarget({ true }, Drops)) {
                             // The phone's app, as the tablet lays it out (docs serie-4.x/26).
                             if (repo != null) {
                                 com.sahur.app.ui.SahurApp(
@@ -346,6 +450,9 @@ fun main(args: Array<String>) {
                                     intentFlow = DesktopLinks.intents,
                                 )
                             }
+							if (IsDropping) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(com.sahur.app.ui.theme.DarkBackground.copy(alpha = .86f)).padding(20.dp).border(2.dp, com.sahur.app.ui.theme.Accent, com.sahur.app.ui.design.Corner.Menu), contentAlignment = androidx.compose.ui.Alignment.Center) {
+								androidx.compose.material3.Text(org.jetbrains.compose.resources.stringResource(Res.string.drop_here), color = com.sahur.app.ui.theme.LightText, style = com.sahur.app.ui.design.Type.Display)
+							}
                             com.sahur.app.ui.Toasts(appPlatform.toasts, androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.BottomCenter))
                         } }
                     }

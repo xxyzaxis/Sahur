@@ -1,6 +1,13 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/screens/SettingsAudioSections.kt
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.resources.join_fade_desc
+import com.sahur.app.ui.resources.join_cross_desc
+import com.sahur.app.ui.resources.join_none_desc
+import com.sahur.app.ui.resources.join_fade
+import com.sahur.app.ui.resources.join_cross
+import com.sahur.app.ui.resources.join_none
+import com.sahur.app.ui.resources.join_title
 import com.sahur.app.ui.theme.LightText
 import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.OnAccent
@@ -260,6 +267,44 @@ fun EqualizerSection() {
 @Composable
 fun FadeBetweenSongsSection() {
     val audio = LocalAppServices.current.audioSettings
+
+	if (com.sahur.app.ui.LocalAppPlatform.current.kind == com.sahur.app.ui.AppPlatform.Kind.DESKTOP) {
+
+		var Mode by remember { mutableStateOf(if (audio.CrossfadeSeconds() > 0) "cross" else if (audio.fadeSeconds() > 0) "fade" else "none") }
+		var Length by remember { mutableIntStateOf(maxOf(audio.CrossfadeSeconds(), audio.fadeSeconds()).let { if (it == 0) 5 else it }) }
+
+		fun Apply() {
+
+			audio.SetCrossfadeSeconds(if (Mode == "cross") Length else 0)
+			audio.setFadeSeconds(if (Mode == "fade") Length else 0)
+
+		}
+
+		SettingsGroup(stringResource(Res.string.join_title)) {
+
+			com.sahur.app.ui.design.Segments(listOf("none" to stringResource(Res.string.join_none), "cross" to stringResource(Res.string.join_cross), "fade" to stringResource(Res.string.join_fade)), Mode) {
+
+				Mode = it
+				Apply()
+
+			}
+			Text(stringResource(if (Mode == "cross") Res.string.join_cross_desc else if (Mode == "fade") Res.string.join_fade_desc else Res.string.join_none_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
+			if (Mode != "none") Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+
+				com.sahur.app.ui.design.Track((Length - 1) / 11f, Modifier.weight(1f)) {
+
+					Length = 1 + kotlin.math.round(it * 11).toInt()
+					Apply()
+
+				}
+				Text("$Length s", color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
+
+			}
+
+		}
+		return
+
+	}
     var seconds by remember { mutableIntStateOf(audio.fadeSeconds()) }
     Spacer(modifier = Modifier.height(16.dp))
     FlatCard(

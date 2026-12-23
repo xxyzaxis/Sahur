@@ -1256,4 +1256,17 @@
     <string name="window_minimize">Minimize</string>
     <string name="window_maximize">Maximize or restore</string>
     <string name="local_find">Search this computer for music</string>
+    <string name="join_title">When one song ends</string>
+    <string name="join_none">No gap</string>
+    <string name="join_cross">Crossfade</string>
+    <string name="join_fade">Fade out and in</string>
+    <string name="join_none_desc">The next song starts right away.</string>
+    <string name="join_cross_desc">The next song starts while this one fades away.</string>
+    <string name="join_fade_desc">This song fades out, then the next one fades in.</string>
+    <string name="shell_float">Mini player</string>
+    <string name="shell_unfloat">Back to the full window</string>
+    <string name="key_mute">Mute</string>
+    <string name="drop_here">Drop songs to play them, or folders to add them</string>
+    <string name="drop_added">Folder added to your library</string>
+    <string name="drop_nothing">There are no songs in what you dropped</string>
 </resources>

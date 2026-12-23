@@ -901,6 +901,20 @@ val localAlbumTracks = mutableMapOf<String, List<FullTrack>>()
 
 	private var _is_rescan_asked = false
 
+	suspend fun ReadFiles(Paths: List<String>): List<FullTrack> {
+
+		val Store = platform.prefs()
+		return scanner.Read(Paths, LocalScanRequest(emptySet(), localTracks.associateBy { it.id }, emptySet(), Store.getString(ArtistSeparators.PREF) ?: ArtistSeparators.DEFAULT, false, platform.filesDir.child("covers").also { it.makeDirs() }, true))
+
+	}
+
+	fun AddFolders(Paths: Set<String>) {
+
+		platform.prefs().putStringSet("local_music_directories", platform.MusicFolders() + Paths)
+		scanLocalMusic()
+
+	}
+
 	fun findLocalMusic() {
 		repositoryScope.launch(Dispatchers.IO) {
 

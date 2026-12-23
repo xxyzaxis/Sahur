@@ -25,7 +25,7 @@ fun ShortcutsSection() {
 
 	SettingsGroup(stringResource(Res.string.set_shortcuts_all)) {
 		listOf(
-			"Ctrl  K" to Res.string.key_palette, "Ctrl  Space" to Res.string.key_play, "Ctrl  →" to Res.string.shell_next, "Ctrl  ←" to Res.string.shell_previous,
+			"Ctrl  K" to Res.string.key_palette, "Space" to Res.string.key_play, "M" to Res.string.key_mute, "Ctrl  M" to Res.string.shell_float, "Ctrl  →" to Res.string.shell_next, "Ctrl  ←" to Res.string.shell_previous,
 			"Ctrl  ↑" to Res.string.key_louder, "Ctrl  ↓" to Res.string.key_quieter, "Alt  ←" to Res.string.settings_back, "Ctrl  B" to Res.string.key_sidebar, "Ctrl  J" to Res.string.panel_queue, "Ctrl  L" to Res.string.panel_lyrics, "Ctrl  ," to Res.string.home_settings,
 		).forEachIndexed { Index, (Keys, Label) ->
 

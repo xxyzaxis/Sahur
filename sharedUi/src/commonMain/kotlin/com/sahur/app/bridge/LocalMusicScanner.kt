@@ -13,6 +13,8 @@ import com.sahur.app.ui.AppFile
  */
 interface LocalMusicScanner {
     suspend fun scan(request: LocalScanRequest): List<FullTrack>
+
+	suspend fun Read(Paths: List<String>, Request: LocalScanRequest): List<FullTrack> = emptyList()
 }
 
 data class LocalScanRequest(

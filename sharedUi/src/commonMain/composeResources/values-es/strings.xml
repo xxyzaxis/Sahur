@@ -1255,4 +1255,17 @@
     <string name="window_minimize">Minimizar</string>
     <string name="window_maximize">Maximizar o restaurar</string>
     <string name="local_find">Buscar música en este equipo</string>
+    <string name="join_title">Cuando acaba una canción</string>
+    <string name="join_none">Sin pausa</string>
+    <string name="join_cross">Fundido cruzado</string>
+    <string name="join_fade">Bajar y subir</string>
+    <string name="join_none_desc">La siguiente empieza al instante.</string>
+    <string name="join_cross_desc">La siguiente empieza mientras esta se apaga.</string>
+    <string name="join_fade_desc">Esta se apaga y luego entra la siguiente.</string>
+    <string name="shell_float">Minirreproductor</string>
+    <string name="shell_unfloat">Volver a la ventana completa</string>
+    <string name="key_mute">Silenciar</string>
+    <string name="drop_here">Suelta canciones para oírlas o carpetas para añadirlas</string>
+    <string name="drop_added">Carpeta añadida a la biblioteca</string>
+    <string name="drop_nothing">No hay canciones en lo que has soltado</string>
 </resources>

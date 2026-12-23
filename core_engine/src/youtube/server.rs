@@ -81,6 +81,10 @@ pub fn get_cache_dir() -> Option<String> {
 }
 
 pub async fn resolve_youtube_id_direct<E: Env>(track_id: &str, youtube_id_opt: Option<&str>, cache_dir: &str) -> Option<String> {
+    if let Some(refused) = youtube_id_opt.and_then(|hint| hint.strip_prefix('!')) {
+        let refused: Vec<&str> = refused.split(',').collect();
+        return other_match(track_id, &refused, cache_dir).await;
+    }
     if let Some(yt_id) = youtube_id_opt {
         log_info!("[Resolver] Using explicit/hint YT id={} for spotify_id={}", yt_id, track_id);
         return Some(yt_id.to_string());
@@ -227,15 +231,33 @@ pub async fn resolve_youtube_id<E: Env>(track_id: &str, cache_dir: &str) -> Opti
     Some(best_match.id)
 }
 
+async fn other_match(track_id: &str, refused: &[&str], cache_dir: &str) -> Option<String> {
+    let meta = TRACK_METADATA.get_or_init(|| Mutex::new(HashMap::new())).lock().ok()?.get(track_id).cloned()?;
+    let scraper = crate::youtube::scraper::YouTubeScraper::new_with_cache(cache_dir);
+    let results = scraper.search(&format!("{} {}", meta.name, meta.artists.join(" "))).await.ok()?;
+    let found = next_best(&meta, &results, refused)?;
+    log_info!("[Resolver] Refused: {}; trying id={} title='{}'", refused.join(","), found.id, found.title);
+
+    Some(found.id)
+}
+
+fn next_best(meta: &SpotifyTrackMeta, results: &[YouTubeTrack], refused: &[&str]) -> Option<YouTubeTrack> {
+    let ranked = rank_tracks(meta, results);
+    let top = ranked.first()?.0;
+
+    ranked.into_iter().find(|(score, track)| *score >= 60 && *score >= top - 45 && !refused.contains(&track.id.as_str())).map(|(_, track)| track)
+}
+
 /// Only a match that could check the length is worth keeping for good.
 fn should_remember_match(meta: &SpotifyTrackMeta) -> bool {
     meta.duration_ms > 0
 }
 
 fn match_best_track(meta: &SpotifyTrackMeta, results: &[YouTubeTrack]) -> Option<YouTubeTrack> {
-    if results.is_empty() {
-        return None;
-    }
+    rank_tracks(meta, results).into_iter().next().map(|(_, track)| track).or_else(|| results.first().cloned())
+}
+
+fn rank_tracks(meta: &SpotifyTrackMeta, results: &[YouTubeTrack]) -> Vec<(i32, YouTubeTrack)> {
 
     let clean_spotify_name = clean_text(&meta.name);
     // Pre-compute HashSet for O(1) word lookup (BUG-16 optimization)
@@ -251,8 +273,7 @@ fn match_best_track(meta: &SpotifyTrackMeta, results: &[YouTubeTrack]) -> Option
         ArtistMeta { clean, words }
     }).collect();
 
-    let mut best_track: Option<YouTubeTrack> = None;
-    let mut best_score = -1;
+    let mut ranked: Vec<(i32, YouTubeTrack)> = Vec::new();
 
     for (i, yt_track) in results.iter().enumerate() {
         let mut score = 0;
@@ -348,13 +369,13 @@ fn match_best_track(meta: &SpotifyTrackMeta, results: &[YouTubeTrack]) -> Option
 
         log_info!("[Resolver] Scoring: '{}' by '{}' -> Score: {}", yt_track.title, yt_track.author, score);
 
-        if score > best_score {
-            best_score = score;
-            best_track = Some(yt_track.clone());
+        if score > -1 {
+            ranked.push((score, yt_track.clone()));
         }
     }
 
-    best_track.or_else(|| results.first().cloned())
+    ranked.sort_by_key(|(score, _)| std::cmp::Reverse(*score));
+    ranked
 }
 
 fn clean_text(text: &str) -> String {
@@ -506,5 +527,19 @@ mod tests {
         assert_eq!(entry.name, "A Song");
         assert_eq!(entry.duration_ms, 210_000);
         assert_eq!(entry.isrc, "ISRC123");
+    }
+
+    #[test]
+    fn a_refused_video_gives_the_next_good_one_and_never_a_bad_one() {
+        let song = meta("Starlight", &["Muse"], 240);
+        let results = [
+            yt("aaaaaaaaaaa", "Starlight", "Muse", 240),
+            yt("bbbbbbbbbbb", "Muse - Starlight (Official Audio)", "Muse", 241),
+            yt("ccccccccccc", "Starlight karaoke cover 1 hour", "Someone", 3600),
+        ];
+
+        assert_eq!(match_best_track(&song, &results).unwrap().id, "bbbbbbbbbbb".to_string());
+        assert_eq!(next_best(&song, &results, &["bbbbbbbbbbb"]).unwrap().id, "aaaaaaaaaaa".to_string());
+        assert!(next_best(&song, &results, &["aaaaaaaaaaa", "bbbbbbbbbbb"]).is_none());
     }
 }

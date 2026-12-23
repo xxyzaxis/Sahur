@@ -67,6 +67,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -128,6 +129,7 @@ fun Modifier.Press(
 	clip(Outline)
 		.background(Fill)
 		.then(if (IsFocused && ShellState.IsKeyboardUsed) Modifier.border(1.5.dp, LightText.copy(alpha = .7f), Outline) else Modifier)
+		.focusProperties { canFocus = ShellState.IsKeyboardUsed }
 		.combinedClickable(Source, null, IsEnabled, role = Role.Button, onLongClick = OnSecondary, onClick = OnClick)
 		.then(if (IsEnabled) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
 
@@ -198,6 +200,7 @@ fun Modifier.Fade(IsEnabled: Boolean = true, OnClick: () -> Unit): Modifier = co
 
 	graphicsLayer { alpha = Level }
 		.then(if (IsFocused && ShellState.IsKeyboardUsed) Modifier.border(1.5.dp, Accent, Corner.Control) else Modifier)
+		.focusProperties { canFocus = ShellState.IsKeyboardUsed }
 		.clickable(Source, null, IsEnabled, role = Role.Button, onClick = OnClick)
 		.pointerHoverIcon(PointerIcon.Hand)
 

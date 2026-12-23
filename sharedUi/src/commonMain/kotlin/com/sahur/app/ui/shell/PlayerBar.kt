@@ -1,5 +1,7 @@
 package com.sahur.app.ui.shell
 
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -202,23 +204,34 @@ fun PlayerBar(Host: ShellHost, OnMenu: (FullTrack) -> Unit) {
 				val Level = Player.Volume?.collectAsState()?.value
 				if (Level != null && Width >= 820) {
 
-					var LastLevel by remember { mutableStateOf(1f) }
-					IconAction(
-						when {
-							Level <= 0f -> Glyphs.VolumeOff
-							Level < .5f -> Glyphs.VolumeDown
-							else -> Glyphs.VolumeUp
-						},
-						stringResource(Res.string.shell_volume), Glyph = 18.dp,
-					) {
+					Row(Modifier.pointerInput(Player) {
+						awaitPointerEventScope {
+							while (true) {
 
-						if (Level > 0f) LastLevel = Level
-						Player.SetVolume(if (Level > 0f) 0f else LastLevel)
+								val Event = awaitPointerEvent()
+								if (Event.type != PointerEventType.Scroll) continue
+								val Step = Event.changes.firstOrNull()?.scrollDelta?.y ?: continue
+								Player.SetVolume(((Player.Volume?.value ?: 1f) - Step * .05f).coerceIn(0f, 1f))
+								Event.changes.forEach { it.consume() }
+
+							}
+						}
+					}, verticalAlignment = Alignment.CenterVertically) {
+
+						IconAction(
+							when {
+								Level <= 0f -> Glyphs.VolumeOff
+								Level < .5f -> Glyphs.VolumeDown
+								else -> Glyphs.VolumeUp
+							},
+							stringResource(Res.string.shell_volume), Glyph = 18.dp,
+						) { ShellState.ToggleMute() }
+						Track(Level, Modifier.width(88.dp).padding(end = 6.dp), OnPreview = { if (it >= 0f) Player.SetVolume(it) }) { Player.SetVolume(it) }
 
 					}
-					Track(Level, Modifier.width(88.dp).padding(end = 6.dp), OnPreview = { if (it >= 0f) Player.SetVolume(it) }) { Player.SetVolume(it) }
 
 				}
+				if (ShellState.CanFloat && Width >= 1000) IconAction(Glyphs.Float, stringResource(Res.string.shell_float), Glyph = 18.dp) { ShellState.IsFloating = true }
 				IconAction(Glyphs.ViewSidebar, stringResource(Res.string.shell_panel), Glyph = 18.dp, IsActive = ShellState.IsPanelShown && ShellState.PanelView == "now") { ShellState.TogglePanel("now") }
 
 			}
