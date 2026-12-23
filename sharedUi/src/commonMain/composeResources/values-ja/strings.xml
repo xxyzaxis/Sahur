@@ -1227,4 +1227,5 @@
     <string name="library_empty_liked">曲のハートを押すとここに保存されます。</string>
     <string name="metrics_empty_detail">曲を再生すると、ここに記録が表示されます。</string>
     <string name="downloads_empty_detail">ダウンロードの進行状況がここに表示されます。</string>
+    <string name="play_failed">「%1$s」を再生できませんでした</string>
 </resources>

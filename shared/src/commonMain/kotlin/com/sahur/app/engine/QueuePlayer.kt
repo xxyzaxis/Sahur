@@ -848,8 +848,11 @@ class QueuePlayer(
         save()
     }
 
+    var OnFailed: ((String) -> Unit)? = null
+
     private fun failed(message: String) {
         failuresInARow++
+        _ui.value.run { queue.getOrNull(index) }?.name?.let { OnFailed?.invoke(it) }
         Log.w(TAG, "playback failed ($failuresInARow in a row): $message")
         _ui.update { it.copy(loading = false, error = message) }
         // Straight to the reducer, not next(): a failure is not someone pressing a button, and a Jam

@@ -65,7 +65,13 @@ class InnertubeAudioSource(private val env: AudioSourceEnvironment) : AudioSourc
                     ?: NativeEngine.resolveYouTubeId(trackId, hint ?: "")
                 require(videoId.isNotBlank()) { "no YouTube id" }
 
-                val answer = NativeEngine.resolveInnertubeAudio(videoId, prefsJson())
+                var answer = NativeEngine.resolveInnertubeAudio(videoId, prefsJson())
+                if (failure(answer)?.contains("UNPLAYABLE") == true) {
+
+                    kotlinx.coroutines.delay(600)
+                    answer = NativeEngine.resolveInnertubeAudio(videoId, prefsJson())
+
+                }
                 failure(answer)?.let { error(it) }
                 val audio = SahurJson.decodeFromString(InnertubeAudio.serializer(), answer)
                 Log.d(TAG, "$videoId via ${audio.client}: itag ${audio.itag} ${audio.mimeType} ${audio.bitrate / 1000} kbps")

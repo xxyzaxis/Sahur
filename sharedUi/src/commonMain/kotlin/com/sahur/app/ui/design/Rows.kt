@@ -1,5 +1,6 @@
 package com.sahur.app.ui.design
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
@@ -40,7 +41,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -207,8 +207,8 @@ fun ArtTile(
 		Box(Modifier.fillMaxWidth().aspectRatio(Ratio)) {
 
 			Art(Url, Modifier.fillMaxSize(), IsRound, if (IsRound) Glyphs.Person else Fallback)
-			if (Shade > 0f) Box(Modifier.fillMaxSize().alpha(Shade * .28f).background(Color.Black, if (IsRound) Corner.Round else Corner.Art))
-			if (OnPlay != null && Shade > 0f) Box(Modifier.align(if (IsRound) Alignment.Center else Alignment.BottomEnd).padding(10.dp).alpha(Shade)) {
+			if (Shade > 0f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = Shade * .28f }.background(Color.Black, if (IsRound) Corner.Round else Corner.Art))
+			if (OnPlay != null && Shade > 0f) Box(Modifier.align(if (IsRound) Alignment.Center else Alignment.BottomEnd).padding(10.dp).graphicsLayer { alpha = Shade }) {
 				PlayButton(false, stringResource(Res.string.shell_play), 40.dp, OnClick = OnPlay)
 			}
 
@@ -221,9 +221,9 @@ fun ArtTile(
 }
 
 @Composable
-fun Shelf(Title: String, modifier: Modifier = Modifier, Gap: Dp = 20.dp, OnAll: (() -> Unit)? = null, Items: LazyListScope.() -> Unit) {
+fun Shelf(Title: String, modifier: Modifier = Modifier, Gap: Dp = 20.dp, OnAll: (() -> Unit)? = null, Source: Any? = null, Items: LazyListScope.() -> Unit) {
 
-	val State = rememberLazyListState()
+	val State = androidx.compose.runtime.key(Source) { rememberLazyListState() }
 	val Scope = rememberCoroutineScope()
 	val Edge = Space.Page
 

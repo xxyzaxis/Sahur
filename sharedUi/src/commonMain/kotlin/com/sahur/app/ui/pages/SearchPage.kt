@@ -308,17 +308,17 @@ fun SearchPage(Actions: PageActions) {
 			if (Kind == "all" && Results != null) {
 
 				if (Results.artists.isNotEmpty()) item(key = "artists") {
-					Shelf(stringResource(Res.string.search_filter_artists), Modifier.padding(top = 28.dp), OnAll = { Kind = "artists" }) {
+					Shelf(stringResource(Res.string.search_filter_artists), Modifier.padding(top = 28.dp), OnAll = { Kind = "artists" }, Source = Results) {
 						items(Results.artists, key = { it.id }) { Artist -> ArtTile(Artist.name, "", Artist.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(132.dp), IsRound = true) { Keep(); Actions.OpenArtist(Artist.id) } }
 					}
 				}
 				if (Results.albums.isNotEmpty()) item(key = "albums") {
-					Shelf(stringResource(Res.string.search_filter_albums), Modifier.padding(top = 28.dp), OnAll = { Kind = "albums" }) {
+					Shelf(stringResource(Res.string.search_filter_albums), Modifier.padding(top = 28.dp), OnAll = { Kind = "albums" }, Source = Results) {
 						items(Results.albums, key = { it.id }) { Album -> ArtTile(Album.name, Album.artists.joinToString(", ") { it.name }, Album.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(160.dp)) { Keep(); Actions.OpenAlbum(Album.id, Album.name, Album.images) } }
 					}
 				}
 				if (Results.playlists.isNotEmpty()) item(key = "playlists") {
-					Shelf(stringResource(Res.string.search_filter_playlists), Modifier.padding(top = 28.dp), OnAll = { Kind = "playlists" }) {
+					Shelf(stringResource(Res.string.search_filter_playlists), Modifier.padding(top = 28.dp), OnAll = { Kind = "playlists" }, Source = Results) {
 						items(Results.playlists, key = { it.id }) { Playlist -> ArtTile(Playlist.name, Playlist.owner?.name.orEmpty(), Playlist.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(160.dp)) { Keep(); Host.navigate(Screen.PlaylistDetail(Playlist.id, Playlist.name, Playlist.images)) } }
 					}
 				}

@@ -40,7 +40,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -81,7 +80,7 @@ fun Button(
 ) {
 
 	Row(
-		modifier.heightIn(min = 38.dp).alpha(if (enabled) 1f else .4f).clip(Corner.Control).background(DarkSurfaceHigh).Press(IsEnabled = enabled, Rest = DarkSurfaceHigh, OnClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+		modifier.heightIn(min = 38.dp).graphicsLayer { alpha = if (enabled) 1f else .4f }.clip(Corner.Control).background(DarkSurfaceHigh).Press(IsEnabled = enabled, Rest = DarkSurfaceHigh, OnClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
 		Arrangement.Center, Alignment.CenterVertically,
 	) {
 		CompositionLocalProvider(LocalContentColor provides LightText) { ProvideTextStyle(Type.Strong) { content() } }
@@ -92,7 +91,7 @@ fun Button(
 @Composable
 fun Switch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, thumbContent: (@Composable () -> Unit)? = null, enabled: Boolean = true, colors: SwitchColors? = null) {
 
-	Box(modifier.alpha(if (enabled) 1f else .4f)) { Toggle(checked, "") { if (enabled) onCheckedChange?.invoke(it) } }
+	Box(modifier.graphicsLayer { alpha = if (enabled) 1f else .4f }) { Toggle(checked, "") { if (enabled) onCheckedChange?.invoke(it) } }
 
 }
 
@@ -142,7 +141,7 @@ fun FilterChip(
 	border: BorderStroke? = null,
 ) {
 
-	Row(modifier.height(34.dp).alpha(if (enabled) 1f else .4f).Press(IsEnabled = enabled, IsSelected = selected, OnClick = onClick).padding(horizontal = 14.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+	Row(modifier.height(34.dp).graphicsLayer { alpha = if (enabled) 1f else .4f }.Press(IsEnabled = enabled, IsSelected = selected, OnClick = onClick).padding(horizontal = 14.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
 		CompositionLocalProvider(LocalContentColor provides if (selected) LightText else SecondaryText) {
 
 			leadingIcon?.invoke()
@@ -175,7 +174,7 @@ fun Slider(
 	}
 
 	Track(
-		(value - valueRange.start) / Span, modifier.fillMaxWidth().alpha(if (enabled) 1f else .4f),
+		(value - valueRange.start) / Span, modifier.fillMaxWidth().graphicsLayer { alpha = if (enabled) 1f else .4f },
 		OnPreview = { if (enabled && it >= 0f) onValueChange(Map(it)) },
 	) {
 
@@ -243,7 +242,7 @@ fun SheetRow(Symbol: ImageVector, Label: String, Detail: String? = null, Tint: C
 
 	val IsWide = IsWideWindow()
 	Row(
-		Modifier.fillMaxWidth().heightIn(min = if (IsWide) 36.dp else 50.dp).alpha(if (IsEnabled) 1f else .45f).Press(IsEnabled = IsEnabled, OnClick = OnClick).padding(horizontal = if (IsWide) 10.dp else 8.dp, vertical = 6.dp),
+		Modifier.fillMaxWidth().heightIn(min = if (IsWide) 36.dp else 50.dp).graphicsLayer { alpha = if (IsEnabled) 1f else .45f }.Press(IsEnabled = IsEnabled, OnClick = OnClick).padding(horizontal = if (IsWide) 10.dp else 8.dp, vertical = 6.dp),
 		Arrangement.spacedBy(if (IsWide) 12.dp else 16.dp), Alignment.CenterVertically,
 	) {
 
@@ -278,7 +277,7 @@ fun FlatCard(modifier: Modifier = Modifier, shape: Shape? = null, colors: CardCo
 @Composable
 fun TextButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, shape: Shape? = null, colors: ButtonColors? = null, contentPadding: PaddingValues? = null, content: @Composable RowScope.() -> Unit) {
 
-	Row(modifier.heightIn(min = 34.dp).alpha(if (enabled) 1f else .4f).Press(IsEnabled = enabled, OnClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp), Arrangement.Center, Alignment.CenterVertically) {
+	Row(modifier.heightIn(min = 34.dp).graphicsLayer { alpha = if (enabled) 1f else .4f }.Press(IsEnabled = enabled, OnClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp), Arrangement.Center, Alignment.CenterVertically) {
 		CompositionLocalProvider(LocalContentColor provides LightText) { ProvideTextStyle(Type.Strong) { content() } }
 	}
 

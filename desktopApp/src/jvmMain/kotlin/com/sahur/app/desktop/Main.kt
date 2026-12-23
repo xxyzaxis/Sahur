@@ -1,6 +1,8 @@
 // desktopApp/src/jvmMain/kotlin/com/sahur/app/desktop/Main.kt
 package com.sahur.app.desktop
 
+import com.sahur.app.ui.toast
+import com.sahur.app.ui.resources.*
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -133,6 +135,7 @@ fun main(args: Array<String>) {
         val appPlatform = remember {
             com.sahur.app.ui.DesktopAppPlatform(systemCountry = systemLocale.country).also { DesktopLinks.toasts = it }
         }
+		androidx.compose.runtime.SideEffect { player.OnFailed = { Name -> appPlatform.toast(Res.string.play_failed, Name) } }
         val controller = remember { com.sahur.app.player.DesktopPlayerController(player, scope, appPlatform) }
         // AI agents' tools over the same player (off until Settings turns the endpoint on).
         val mcpHost = remember {

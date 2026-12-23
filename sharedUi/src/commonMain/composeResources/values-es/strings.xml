@@ -1230,4 +1230,5 @@
     <string name="library_empty_liked">Pulsa el corazón de cualquier canción para guardarla aquí.</string>
     <string name="metrics_empty_detail">Reproduce algo y tu actividad aparecerá aquí.</string>
     <string name="downloads_empty_detail">Aquí verás el progreso de tus descargas.</string>
+    <string name="play_failed">No se pudo reproducir «%1$s»</string>
 </resources>

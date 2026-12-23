@@ -44,11 +44,12 @@ fun Toasts(toasts: StateFlow<ToastMessage?>, modifier: Modifier = Modifier) {
     AnimatedVisibility(visible, modifier.padding(bottom = 110.dp), enter = fadeIn(), exit = fadeOut()) {
         Text(
             toast?.message.orEmpty(),
-            color = LightText,
+            color = com.sahur.app.ui.theme.DarkBackground,
+            style = com.sahur.app.ui.design.Type.Strong,
             modifier = Modifier
                 .widthIn(max = 520.dp)
-                .background(Color(0xE6323232), AppShape(20.dp))
-                .padding(horizontal = 18.dp, vertical = 10.dp),
+                .background(LightText, com.sahur.app.ui.design.Corner.Control)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
         )
     }
 }

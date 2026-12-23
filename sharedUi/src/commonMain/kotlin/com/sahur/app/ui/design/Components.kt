@@ -1,5 +1,6 @@
 package com.sahur.app.ui.design
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -65,7 +66,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
@@ -159,7 +159,7 @@ fun IconAction(
 ) {
 
 	Tip(Label) {
-		Box(modifier.size(Side).alpha(if (IsEnabled) 1f else .35f).Press(IsEnabled = IsEnabled, OnClick = OnClick), contentAlignment = Alignment.Center) {
+		Box(modifier.size(Side).graphicsLayer { alpha = if (IsEnabled) 1f else .35f }.Press(IsEnabled = IsEnabled, OnClick = OnClick), contentAlignment = Alignment.Center) {
 
 			val Shade by animateColorAsState(if (IsActive) Accent else Tint, Motion.Fast())
 			Icon(Symbol, Label, tint = Shade, modifier = Modifier.size(Glyph))
@@ -175,7 +175,7 @@ fun ActionButton(Label: String, modifier: Modifier = Modifier, Symbol: ImageVect
 	val Ink = if (IsPrimary) DarkBackground else LightText
 
 	Row(
-		modifier.height(38.dp).alpha(if (IsEnabled) 1f else .4f).clip(Corner.Control)
+		modifier.height(38.dp).graphicsLayer { alpha = if (IsEnabled) 1f else .4f }.clip(Corner.Control)
 			.background(if (IsPrimary) LightText else DarkSurfaceHigh)
 			.then(if (IsPrimary) Modifier.Fade(IsEnabled, OnClick) else Modifier.Press(IsEnabled = IsEnabled, Rest = DarkSurfaceHigh, OnClick = OnClick))
 			.padding(horizontal = 16.dp),
@@ -196,7 +196,7 @@ fun Modifier.Fade(IsEnabled: Boolean = true, OnClick: () -> Unit): Modifier = co
 	val IsFocused by Source.collectIsFocusedAsState()
 	val Level by animateFloatAsState(if (IsHovered) .86f else 1f, Motion.Fast())
 
-	alpha(Level)
+	graphicsLayer { alpha = Level }
 		.then(if (IsFocused && ShellState.IsKeyboardUsed) Modifier.border(1.5.dp, Accent, Corner.Control) else Modifier)
 		.clickable(Source, null, IsEnabled, role = Role.Button, onClick = OnClick)
 		.pointerHoverIcon(PointerIcon.Hand)
@@ -222,7 +222,7 @@ fun PlayButton(IsPlaying: Boolean, Label: String, Side: Dp = 48.dp, IsBusy: Bool
 private fun Pulse(Side: Dp) {
 
 	val Level = if (Appearance.IsMoving) rememberInfiniteTransition().animateFloat(.25f, 1f, infiniteRepeatable(tween(620), RepeatMode.Reverse)).value else .6f
-	Box(Modifier.size(Side * .22f).alpha(Level).background(DarkBackground, Corner.Round))
+	Box(Modifier.size(Side * .22f).graphicsLayer { alpha = Level }.background(DarkBackground, Corner.Round))
 
 }
 
@@ -236,7 +236,7 @@ fun Art(Url: String?, modifier: Modifier = Modifier, IsRound: Boolean = false, F
 		if (Url.isNullOrBlank()) return@Box
 
 		val Level by animateFloatAsState(if (IsLoaded) 1f else 0f, Motion.Normal())
-		AsyncImage(Url, null, Modifier.fillMaxSize().alpha(Level), contentScale = ContentScale.Crop, onSuccess = { IsLoaded = true })
+		AsyncImage(Url, null, Modifier.fillMaxSize().graphicsLayer { alpha = Level }, contentScale = ContentScale.Crop, onSuccess = { IsLoaded = true })
 
 	}
 
@@ -246,7 +246,7 @@ fun Art(Url: String?, modifier: Modifier = Modifier, IsRound: Boolean = false, F
 fun Skeleton(modifier: Modifier, Shape: Shape = Corner.Art) {
 
 	val Level = if (Appearance.IsMoving) rememberInfiniteTransition().animateFloat(.45f, .9f, infiniteRepeatable(tween(800), RepeatMode.Reverse)).value else .7f
-	Box(modifier.alpha(Level).background(DarkSurfaceHigh, Shape))
+	Box(modifier.graphicsLayer { alpha = Level }.background(DarkSurfaceHigh, Shape))
 
 }
 

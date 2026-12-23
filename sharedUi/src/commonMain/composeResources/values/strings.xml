@@ -1231,4 +1231,5 @@
     <string name="library_empty_liked">Press the heart on any song to keep it here.</string>
     <string name="metrics_empty_detail">Play something and your listening shows up here.</string>
     <string name="downloads_empty_detail">Songs you download show their progress here.</string>
+    <string name="play_failed">Could not play “%1$s”</string>
 </resources>
