@@ -1,5 +1,8 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.toast
+import com.sahur.app.ui.design.Press
+import androidx.compose.ui.graphics.luminance
 import com.sahur.app.ui.design.Glyphs
 import com.sahur.app.ui.theme.OnAccent
 import androidx.compose.foundation.background
@@ -114,11 +117,114 @@ fun AppearanceSection() {
 
 	Preview(Appearance.CurrentPalette, Modifier.fillMaxWidth().padding(top = 20.dp).height(150.dp))
 
+	val Platform = LocalAppPlatform.current
+	var IsNaming by remember { mutableStateOf(false) }
+	var OpenColor by remember { mutableStateOf<String?>(null) }
+	if (IsNaming) com.sahur.app.ui.shell.NameDialog(stringResource(Res.string.look_save), "", { IsNaming = false }) { Appearance.SaveLook(Appearance.CurrentLook().copy(Name = it)) }
+
+	@Composable
+	fun ThemeCard(Name: String, Colors: com.sahur.app.ui.theme.Palette, Main: androidx.compose.ui.graphics.Color, IsChosen: Boolean, OnRemove: (() -> Unit)? = null, OnClick: () -> Unit) {
+		Column(Modifier.width(132.dp), Arrangement.spacedBy(6.dp)) {
+
+			Box(Modifier.fillMaxWidth().height(84.dp).clip(Corner.Menu).background(Colors.Background).border(if (IsChosen) 2.dp else 1.dp, if (IsChosen) com.sahur.app.ui.theme.Accent else com.sahur.app.ui.theme.LineColor, Corner.Menu).clickable(onClick = OnClick)) {
+
+				Column(Modifier.fillMaxWidth().height(64.dp).padding(start = 30.dp, top = 10.dp, end = 10.dp).clip(AppShape(6.dp)).background(Colors.Surface).border(1.dp, Colors.Line, AppShape(6.dp)).padding(8.dp), Arrangement.spacedBy(5.dp)) {
+
+					Box(Modifier.size(38.dp, 6.dp).background(Colors.Text, Corner.Round))
+					Box(Modifier.size(56.dp, 4.dp).background(Colors.TextMuted, Corner.Round))
+					Box(Modifier.size(26.dp, 4.dp).background(Main, Corner.Round))
+
+				}
+				Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 7.dp).size(10.dp).background(Colors.Text, Corner.Round))
+
+			}
+			Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+
+				Text(Name, color = if (IsChosen) LightText else SecondaryText, style = Type.Strong, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+				if (OnRemove != null) com.sahur.app.ui.design.IconAction(Glyphs.Close, stringResource(Res.string.shell_remove), Side = 22.dp, Glyph = 12.dp, OnClick = OnRemove)
+
+			}
+
+		}
+	}
+
 	SettingsGroup(stringResource(Res.string.look_theme)) {
-		com.sahur.app.ui.design.Segments(
-			listOf("system" to stringResource(Res.string.theme_system), "light" to stringResource(Res.string.theme_light), "dark" to stringResource(Res.string.theme_dark), "graphite" to stringResource(Res.string.look_graphite), "black" to stringResource(Res.string.look_black)),
-			Appearance.PaletteId,
-		) { Appearance.SetPalette(it) }
+
+		FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+
+			listOf("dark" to Res.string.theme_dark, "light" to Res.string.theme_light, "black" to Res.string.look_black, "graphite" to Res.string.look_graphite).forEach { (Id, Label) ->
+				ThemeCard(stringResource(Label), Appearance.Palettes.first { it.Id == Id }, Appearance.ChosenAccent, Appearance.PaletteId == Id) { Appearance.SetPalette(Id) }
+			}
+			Appearance.SavedLooks.forEach { Saved ->
+				ThemeCard(Saved.Name, Saved.ToPalette(), Saved.Accent, Appearance.PaletteId == "custom" && Appearance.Custom.Code == Saved.Code, { Appearance.RemoveLook(Saved) }) { Appearance.Customize(Saved) }
+			}
+			if (Appearance.PaletteId == "custom" && Appearance.SavedLooks.none { it.Code == Appearance.Custom.Code }) ThemeCard(stringResource(Res.string.look_custom), Appearance.CurrentPalette, Appearance.ChosenAccent, true) {}
+
+		}
+		SettingSwitchRow(stringResource(Res.string.theme_system), stringResource(Res.string.look_system_desc), Appearance.PaletteId == "system") { Appearance.SetPalette(if (it) "system" else Appearance.CurrentPalette.Id) }
+
+	}
+
+	SettingsGroup(stringResource(Res.string.look_colors)) {
+
+		val Now = Appearance.CurrentLook()
+		Text(stringResource(Res.string.look_colors_desc), color = SecondaryText, style = Type.Meta)
+
+		listOf(
+			Triple("background", Res.string.look_color_background, Now.Background), Triple("surface", Res.string.look_color_surface, Now.Surface),
+			Triple("text", Res.string.look_color_text, Now.Text), Triple("accent", Res.string.look_accent, Now.Accent),
+		).forEach { (Id, Label, Value) ->
+
+			Row(Modifier.fillMaxWidth().height(40.dp).Press(IsSelected = OpenColor == Id) { OpenColor = if (OpenColor == Id) null else Id }.padding(horizontal = 10.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+
+				Box(Modifier.size(24.dp).background(Value, Corner.Round).border(1.dp, com.sahur.app.ui.theme.LineColor, Corner.Round))
+				Text(stringResource(Label), color = LightText, style = Type.Body, modifier = Modifier.weight(1f))
+				Text("#" + com.sahur.app.ui.theme.HexOf(Value), color = SecondaryText, style = Type.Meta)
+
+			}
+			if (OpenColor == Id) com.sahur.app.ui.design.ColorPicker(Value, Modifier.padding(start = 10.dp, bottom = 8.dp)) { Picked, IsKept ->
+
+				val Before = Appearance.CurrentLook()
+				Appearance.Customize(
+					when (Id) {
+						"background" -> Before.copy(Background = Picked)
+						"surface" -> Before.copy(Surface = Picked)
+						"text" -> Before.copy(Text = Picked)
+						else -> Before.copy(Accent = Picked)
+					},
+					IsKept,
+				)
+
+			}
+
+		}
+
+		val Levels = listOf(Now.Text.luminance(), Now.Surface.luminance()).sorted()
+		if ((Levels[1] + .05f) / (Levels[0] + .05f) < 4.5f) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+
+			Text(stringResource(Res.string.look_unreadable), color = LightText, style = Type.Meta, modifier = Modifier.weight(1f))
+			com.sahur.app.ui.design.ActionButton(stringResource(Res.string.look_fix)) { Appearance.Customize(Appearance.CurrentLook().run { copy(Text = if (Surface.luminance() > .3f) Appearance.Light.Text else Appearance.Dark.Text) }) }
+
+		}
+
+		Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+
+			com.sahur.app.ui.design.ActionButton(stringResource(Res.string.look_save), IsPrimary = true) { IsNaming = true }
+			com.sahur.app.ui.design.ActionButton(stringResource(Res.string.look_copy)) {
+
+				Platform.copyToClipboard("theme", Appearance.CurrentLook().Code)
+				Platform.toast(Res.string.share_copied)
+
+			}
+			com.sahur.app.ui.design.ActionButton(stringResource(Res.string.look_paste)) {
+
+				val Pasted = com.sahur.app.ui.theme.LookOf("", Platform.readClipboard().orEmpty())
+				if (Pasted != null) Appearance.Customize(Pasted) else Platform.toast(Res.string.look_paste_bad)
+
+			}
+
+		}
+
 	}
 
 	SettingsGroup(stringResource(Res.string.look_accent)) {
@@ -134,14 +240,21 @@ fun AppearanceSection() {
 
 	}
 
+	SettingsGroup(stringResource(Res.string.look_font)) {
+		com.sahur.app.ui.design.Segments(listOf("sofia" to "Sofia Sans", "system" to stringResource(Res.string.look_font_system), "serif" to stringResource(Res.string.look_font_serif), "mono" to stringResource(Res.string.look_font_mono)), Appearance.FontChoice) { Appearance.SetFont(it) }
+	}
+
 	SettingsGroup(stringResource(Res.string.look_layout)) {
 
 		SliderRow(stringResource(Res.string.look_scale), "${(Appearance.InterfaceScale * 100).roundToInt()}%", (Appearance.InterfaceScale - .8f) / .6f) { Appearance.SetInterfaceScale(((.8f + it * .6f) * 20).roundToInt() / 20f) }
 		SliderRow(stringResource(Res.string.look_corners), "${(Appearance.CornerScale * 100).roundToInt()}%", Appearance.CornerScale / 2f) { Appearance.SetCornerScale((it * 20).roundToInt() / 10f) }
+		SliderRow(stringResource(Res.string.look_rows), "${Appearance.RowHeight}", (Appearance.RowHeight - 40) / 32f) { Appearance.SetRowHeight(40 + (it * 16).roundToInt() * 2) }
 		SliderRow(stringResource(Res.string.look_cards), "${Appearance.CardSize}", (Appearance.CardSize - 120) / 120f) { Appearance.SetCardSize(120 + (it * 12).roundToInt() * 10) }
 
 		SettingSwitchRow(stringResource(Res.string.look_ambient), stringResource(Res.string.look_ambient_desc), Appearance.IsAmbient) { Appearance.SetAmbient(it) }
 		SettingSwitchRow(stringResource(Res.string.look_motion), stringResource(Res.string.look_motion_desc), Appearance.IsAnimated) { Appearance.SetAnimated(it) }
+		SettingSwitchRow(stringResource(Res.string.look_sidebar_right), "", Appearance.IsSidebarRight) { Appearance.SetSidebarRight(it) }
+		SettingSwitchRow(stringResource(Res.string.look_player_top), "", Appearance.IsPlayerOnTop) { Appearance.SetPlayerOnTop(it) }
 		SettingSwitchRow(stringResource(Res.string.look_compact), "", Appearance.IsSidebarCompact) { Appearance.SetSidebarCompact(it) }
 		SettingSwitchRow(stringResource(Res.string.look_panel), "", Appearance.IsPanelOpen) { Appearance.SetPanelOpen(it) }
 

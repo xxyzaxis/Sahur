@@ -51,6 +51,7 @@ pub(crate) enum Role {
     Current { play: bool },
     /// Queued behind the current track, for a gapless hand-over.
     Next,
+    Warm,
 }
 
 /// How often a position is reported while playing. The UI's progress bar; not a clock anyone syncs to.
@@ -149,6 +150,12 @@ struct Crossfade {
     outgoing_done: bool,
 }
 
+struct Warm {
+    uri: String,
+    level: Level,
+    decoder: Decoder,
+}
+
 pub(crate) struct Player<E: Env> {
     rx: Receiver<Msg>,
     tx: Sender<Msg>,
@@ -169,6 +176,8 @@ pub(crate) struct Player<E: Env> {
     loading: Option<Token>,
     /// The most recent `Preload`, likewise.
     preloading: Option<Token>,
+    warm: VecDeque<Warm>,
+    warming: Vec<String>,
     wants_play: bool,
     volume: f32,
     fade_ms: u32,
@@ -206,6 +215,8 @@ impl<E: Env> Player<E> {
             pending_from: 0,
             loading: None,
             preloading: None,
+            warm: VecDeque::new(),
+            warming: Vec::new(),
             wants_play: false,
             volume: 1.0,
             fade_ms: 0,
@@ -308,6 +319,9 @@ impl<E: Env> Player<E> {
                 replay_gain,
                 album_run,
             }) => {
+                if let Some(track) = self.current.take() {
+                    self.keep_warm(track.uri, track.level, track.decoder);
+                }
                 self.clear_playing();
                 self.loading = Some(token);
                 self.wants_play = play;
@@ -339,8 +353,17 @@ impl<E: Env> Player<E> {
                 };
                 self.open(token, uri, 0, level, Role::Next);
             }
+            Msg::Cmd(Command::Warm { uri }) => {
+                if self.is_open(&uri) {
+                    return true;
+                }
+                self.warming.push(uri.clone());
+                self.open(0, uri, 0, Level::default(), Role::Warm);
+            }
             Msg::Cmd(Command::ClearNext) => {
-                self.next = None;
+                if let Some(track) = self.next.take() {
+                    self.keep_warm(track.uri, track.level, track.decoder);
+                }
                 self.preloading = None;
             }
             Msg::Cmd(Command::Play) => {
@@ -462,7 +485,39 @@ impl<E: Env> Player<E> {
         Some(position_of(seg, played, format))
     }
 
-    fn open(&self, token: Token, uri: String, start_ms: u64, level: Level, role: Role) {
+    fn is_open(&self, uri: &str) -> bool {
+        self.warm.iter().any(|w| w.uri == uri)
+            || self.warming.iter().any(|w| w == uri)
+            || self.current.as_ref().is_some_and(|t| t.uri == uri)
+            || self.next.as_ref().is_some_and(|t| t.uri == uri)
+    }
+
+    fn keep_warm(&mut self, uri: String, level: Level, mut decoder: Decoder) {
+        if self.warm.iter().any(|w| w.uri == uri) || decoder.seek(0).is_err() {
+            return;
+        }
+        self.warm.push_back(Warm { uri, level, decoder });
+        while self.warm.len() > 3 {
+            self.warm.pop_front();
+        }
+    }
+
+    fn open(&mut self, token: Token, uri: String, start_ms: u64, level: Level, role: Role) {
+        if !matches!(role, Role::Warm) {
+            if let Some(at) = self.warm.iter().position(|w| w.uri == uri) {
+                if let Some(mut warm) = self.warm.remove(at) {
+                    if warm.decoder.seek(start_ms).is_ok() {
+                        let level = Level {
+                            replay_gain: level.replay_gain.or(warm.level.replay_gain),
+                            ..level
+                        };
+                        self.opened(token, role, Ok(warm.decoder), uri, level, start_ms);
+                        return;
+                    }
+                }
+            }
+        }
+
         let tx = self.tx.clone();
         let spawned = std::thread::Builder::new()
             .name("sahur-audio-open".into())
@@ -501,19 +556,31 @@ impl<E: Env> Player<E> {
         level: Level,
         start_ms: u64,
     ) {
+        if matches!(role, Role::Warm) {
+            self.warming.retain(|w| *w != uri);
+            if let (Ok(decoder), false) = (result, self.is_open(&uri)) {
+                self.keep_warm(uri, level, decoder);
+            }
+            return;
+        }
+
         let expected = match role {
+            Role::Warm => None,
             Role::Current { .. } => self.loading,
             Role::Next => self.preloading,
         };
         if expected != Some(token) {
-            return; // Superseded while it was opening.
+            if let (Ok(decoder), false) = (result, self.is_open(&uri)) {
+                self.keep_warm(uri, level, decoder);
+            }
+            return;
         }
         let decoder = match result {
             Ok(decoder) => decoder,
             Err(e) => {
                 match role {
                     Role::Current { .. } => self.loading = None,
-                    Role::Next => self.preloading = None,
+                    Role::Next | Role::Warm => self.preloading = None,
                 }
                 self.emit(Event::error(Some(token), &e));
                 return;
@@ -522,7 +589,9 @@ impl<E: Env> Player<E> {
         let duration_ms = decoder.duration_ms();
         let track = Track::new(token, uri, decoder, level, start_ms, &self.effects.level);
         match role {
-            Role::Current { play } => {
+            Role::Warm => {}
+            Role::Current { .. } => {
+                let play = self.wants_play;
                 self.loading = None;
                 if let Err(e) = self.ensure_output(Format {
                     sample_rate: track.decoder.sample_rate(),

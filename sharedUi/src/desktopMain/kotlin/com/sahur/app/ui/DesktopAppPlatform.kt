@@ -67,13 +67,15 @@ class DesktopAppPlatform(override val systemCountry: String) : AppPlatform {
 				?.substringAfter('"')?.substringBefore('"')?.replace("\$HOME", Home.path)
 		}.getOrNull()
 
-		listOfNotNull(Named?.let { File(it) }, File(Home, "Music"), File(Home, "OneDrive/Music"))
+		(com.sahur.app.engine.MusicFolders.Ask(0).map { File(it) } + listOfNotNull(Named?.let { File(it) }, File(Home, "Music"), File(Home, "OneDrive/Music"), File(Home, "Downloads"), File(Home, "Desktop")))
 			.filter { it.isDirectory && it != Home }
 			.distinctBy { it.canonicalPath }
 			.map { it.path }
 			.toSet()
 
 	}
+
+	override suspend fun FindMusicFolders(): Set<String> = com.sahur.app.engine.MusicFolders.Ask(1).toSet()
 
     private val _toasts = MutableStateFlow<ToastMessage?>(null)
 

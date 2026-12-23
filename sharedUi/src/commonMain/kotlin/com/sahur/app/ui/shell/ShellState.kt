@@ -15,8 +15,18 @@ import com.sahur.app.bridge.FullTrack
 import com.sahur.app.player.PlayerController
 import com.sahur.app.ui.theme.Appearance
 
+class WindowActions(
+	val IsMaximized: () -> Boolean,
+	val Minimize: () -> Unit,
+	val ToggleSize: () -> Unit,
+	val Close: () -> Unit,
+	val Drag: () -> Unit,
+	val ResizeTop: () -> Unit,
+)
+
 object ShellState {
 
+	var Window by mutableStateOf<WindowActions?>(null)
 	var IsPaletteOpen by mutableStateOf(false)
 	var IsKeyboardUsed by mutableStateOf(false)
 	var PressedAt = androidx.compose.ui.unit.IntOffset.Zero

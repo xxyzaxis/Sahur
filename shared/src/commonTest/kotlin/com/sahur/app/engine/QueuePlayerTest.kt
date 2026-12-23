@@ -90,6 +90,38 @@ class QueuePlayerTest {
         assertEquals(4, player.ui.value.queue.size)
     }
 
+	@Test
+	fun `pausing while a song loads keeps it paused`() {
+
+		val Backend = FakeBackend()
+		val Player = QueuePlayer(CoroutineScope(Dispatchers.Unconfined), Backend)
+		Player.start()
+		Player.playAll(listOf(ytm("aaaaaaaaaaa", "A"), ytm("bbbbbbbbbbb", "B")), 0)
+
+		Player.togglePause()
+		assertEquals(EngineCommand.Pause, Backend.sent.last())
+		assertEquals(false, Player.ui.value.loading)
+
+		Player.play()
+		assertEquals(EngineCommand.Play, Backend.sent.last())
+		assertEquals(true, Player.ui.value.loading)
+
+	}
+
+	@Test
+	fun `the songs on both sides are opened early and asked for once`() {
+
+		val Backend = FakeBackend()
+		val Player = QueuePlayer(CoroutineScope(Dispatchers.Unconfined), Backend)
+		Player.start()
+		Player.playAll(listOf(ytm("aaaaaaaaaaa", "A"), ytm("bbbbbbbbbbb", "B"), ytm("ccccccccccc", "C")), 1)
+		Backend.incoming.tryEmit(EngineEvent.Ready(Backend.sent.filterIsInstance<EngineCommand.Load>().last().token))
+
+		assertEquals("https://audio.test/ccccccccccc", Backend.sent.filterIsInstance<EngineCommand.Preload>().last().uri)
+		assertEquals("https://audio.test/aaaaaaaaaaa", Backend.sent.filterIsInstance<EngineCommand.Warm>().last().uri)
+
+	}
+
     @Test
     fun `editing the queue does not load the playing song again`() {
         val backend = FakeBackend()

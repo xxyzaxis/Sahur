@@ -117,6 +117,9 @@ pub fn ring(capacity: usize) -> (Producer, Consumer) {
             gain: 0.0,
             declick_in: 0,
             quick: false,
+            ramp_target: f32::NAN,
+            ramp_fade: 0,
+            ramp_step: f32::INFINITY,
         },
     )
 }
@@ -188,6 +191,9 @@ pub struct Consumer {
     /// length, not the pause fade's. A skip pauses, flushes and plays the next song; that is not a
     /// pause the listener asked for, and the new song must not take the pause fade to come in.
     quick: bool,
+    ramp_target: f32,
+    ramp_fade: usize,
+    ramp_step: f32,
 }
 
 impl Consumer {
@@ -244,11 +250,16 @@ impl Consumer {
             (s.transport.fade_samples.load(Ordering::Acquire) as usize).max(declick)
         };
         let target = if paused { 0.0 } else { volume };
-        let step = if fade == 0 {
-            f32::INFINITY
-        } else {
-            volume.max(f32::EPSILON) / fade as f32
-        };
+        if target != self.ramp_target || fade != self.ramp_fade {
+            self.ramp_target = target;
+            self.ramp_fade = fade;
+            self.ramp_step = if fade == 0 {
+                f32::INFINITY
+            } else {
+                ((self.gain - target).abs() / fade as f32).max(f32::EPSILON)
+            };
+        }
+        let step = self.ramp_step;
 
         // Paused and already silent: hold the queue where it is, so resuming continues from here.
         if paused && self.gain <= 0.0 {
@@ -429,6 +440,28 @@ mod tests {
         assert_eq!(out, [0.75, 0.5, 0.25, 0.0, 0.0, 0.0]);
         assert!(out.windows(2).all(|w| w[1] <= w[0]), "monotonic");
         assert_eq!(prod.played(), 8 + 3, "consumption stops once silent");
+    }
+
+    #[test]
+    fn sliding_to_zero_goes_silent() {
+        let (mut prod, mut cons) = ring(400_000);
+        prod.push(&vec![0.5; 200_000]);
+        cons.transport().set_paused(false);
+        cons.transport().set_fade_samples(26_460);
+        let mut out = vec![0.0; 1024];
+        for _ in 0..60 {
+            cons.fill(&mut out);
+        }
+        assert!((out[1023] - 0.5).abs() < 1e-3);
+
+        for level in [0.6, 0.2, 0.0] {
+            cons.transport().set_volume(level);
+            cons.fill(&mut out);
+        }
+        for _ in 0..30 {
+            cons.fill(&mut out);
+        }
+        assert!(out.iter().all(|x| *x == 0.0), "still audible: {}", out[0]);
     }
 
     #[test]

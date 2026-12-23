@@ -50,6 +50,8 @@ interface AppPlatform {
 
 	val DefaultMusicFolders: Set<String> get() = emptySet()
 
+	suspend fun FindMusicFolders(): Set<String> = emptySet()
+
 	fun MusicFolders(): Set<String> = prefs().getStringSet("local_music_directories", DefaultMusicFolders)
 
     /** A short message over the interface (Android's `Toast`). */

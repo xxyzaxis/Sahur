@@ -799,7 +799,7 @@
     <string name="settings_cat_advanced_desc">Обновления, журналы и инструменты</string>
     <string name="look_theme">Тема</string>
     <string name="look_graphite">Графит</string>
-    <string name="look_black">Чёрная</string>
+    <string name="look_black">OLED</string>
     <string name="look_accent">Акцентный цвет</string>
     <string name="look_accent_cover">Цвет обложки</string>
     <string name="look_accent_cover_desc">Приложение берёт цвет у текущей песни.</string>
@@ -911,7 +911,7 @@
     <string name="artist_singles">Синглы и EP</string>
     <string name="artist_related">Похожие исполнители</string>
     <string name="theme_system">Как в системе</string>
-    <string name="theme_light">Светлая</string>
+    <string name="theme_light">Белая</string>
     <string name="theme_dark">Тёмная</string>
     <string name="set_playback_detail">Что играет и как песни сменяют друг друга</string>
     <string name="set_sound">Звук</string>
@@ -942,4 +942,27 @@
     <string name="play_failed">Не удалось включить «%1$s»</string>
     <string name="settings_lang_ru">Русский</string>
     <string name="artist_albums">Альбомы</string>
+    <string name="look_colors">Свои цвета</string>
+    <string name="look_colors_desc">Выберите любой цвет. Приложение меняется сразу, пока вы двигаете.</string>
+    <string name="look_color_background">Фон приложения</string>
+    <string name="look_color_surface">Страницы и панели</string>
+    <string name="look_color_text">Текст и значки</string>
+    <string name="look_custom">Не сохранена</string>
+    <string name="look_save">Сохранить тему</string>
+    <string name="look_copy">Скопировать тему</string>
+    <string name="look_paste">Вставить тему</string>
+    <string name="look_paste_bad">В буфере обмена нет темы</string>
+    <string name="look_unreadable">Текст плохо читается на этом цвете.</string>
+    <string name="look_fix">Исправить текст</string>
+    <string name="look_system_desc">Белая или тёмная, как в Windows.</string>
+    <string name="look_font">Шрифт</string>
+    <string name="look_font_system">Системный</string>
+    <string name="look_font_serif">С засечками</string>
+    <string name="look_font_mono">Моноширинный</string>
+    <string name="look_rows">Высота строк</string>
+    <string name="look_sidebar_right">Боковая панель справа</string>
+    <string name="look_player_top">Плеер сверху</string>
+    <string name="window_minimize">Свернуть</string>
+    <string name="window_maximize">Развернуть или восстановить</string>
+    <string name="local_find">Найти музыку на компьютере</string>
 </resources>

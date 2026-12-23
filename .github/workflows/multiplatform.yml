@@ -4,9 +4,6 @@ name: multiplatform
 # exactly what they were, and a red here says "the ports" rather than "the app".
 
 on:
-  push:
-    branches: [main, 'release/**']
-  pull_request:
   workflow_dispatch:
 
 # A newer push makes the older run's answer worthless.

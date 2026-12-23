@@ -30,6 +30,7 @@ pub mod ffi;
 pub mod media_controls;
 #[cfg(feature = "window-style")]
 pub mod window_style;
+pub mod music_folders;
 #[cfg(feature = "secure-store")]
 pub mod secrets;
 pub mod tempo;
@@ -3680,4 +3681,29 @@ pub extern "system" fn Java_com_sahur_app_engine_WindowStyle_frameNative<'local>
     is_dark: jni::sys::jboolean,
 ) -> jni::sys::jboolean {
     window_style::frame(hwnd as isize, caption as u32, text as u32, is_dark)
+}
+
+#[cfg(feature = "window-style")]
+#[no_mangle]
+pub extern "system" fn Java_com_sahur_app_engine_WindowStyle_installNative<'local>(_env: EnvUnowned<'local>, _class: JClass<'local>, hwnd: jlong) -> jni::sys::jboolean {
+    window_style::install(hwnd as isize)
+}
+
+#[cfg(feature = "window-style")]
+#[no_mangle]
+pub extern "system" fn Java_com_sahur_app_engine_WindowStyle_grabNative<'local>(_env: EnvUnowned<'local>, _class: JClass<'local>, hwnd: jlong, action: jni::sys::jint) {
+    window_style::grab(hwnd as isize, action as u32)
+}
+
+#[cfg(feature = "window-style")]
+#[no_mangle]
+pub extern "system" fn Java_com_sahur_app_engine_MusicFolders_askNative<'local>(mut env_unowned: EnvUnowned<'local>, _class: JClass<'local>, what: jni::sys::jint) -> jstring {
+    jni_bridge!(env_unowned, |env| {
+        let folders = match what {
+            0 => music_folders::known(),
+            1 => music_folders::search(&music_folders::drives(), std::time::Duration::from_secs(25)),
+            _ => music_folders::pick().into_iter().collect(),
+        };
+        serde_json::to_string(&folders).unwrap_or_default()
+    })
 }

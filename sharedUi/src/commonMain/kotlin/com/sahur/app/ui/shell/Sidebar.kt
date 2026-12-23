@@ -126,9 +126,9 @@ fun Sidebar(
 
 	}
 
-	Column(Modifier.width(Width).fillMaxHeight().clipToBounds().padding(start = 10.dp, end = 10.dp, top = 14.dp, bottom = 8.dp)) {
+	Column(Modifier.width(Width).fillMaxHeight().clipToBounds().padding(start = 10.dp, end = 10.dp, top = if (ShellState.Window == null) 14.dp else 0.dp, bottom = 8.dp)) {
 
-		Row(Modifier.fillMaxWidth().height(36.dp).padding(start = 9.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+		if (ShellState.Window == null) Row(Modifier.fillMaxWidth().height(36.dp).padding(start = 9.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
 
 			SunMark(24.dp)
 			if (Width > 120.dp) {
@@ -140,7 +140,7 @@ fun Sidebar(
 
 		}
 
-		LazyColumn(Modifier.weight(1f).padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+		LazyColumn(Modifier.weight(1f).padding(top = if (ShellState.Window == null) 14.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
 
 			item { Entry(Glyphs.Home, stringResource(Res.string.nav_home), CurrentScreen == Screen.Home) { OnRoot(Screen.Home) } }
 			item { Entry(Glyphs.Search, stringResource(Res.string.nav_search), CurrentScreen == Screen.Search) { OnRoot(Screen.Search) } }
@@ -215,7 +215,7 @@ fun Sidebar(
 			Entry(Glyphs.BarChart, stringResource(Res.string.shell_stats), CurrentScreen == Screen.Metrics) { Host.navigate(Screen.Metrics) }
 			Entry(Glyphs.Download, stringResource(Res.string.home_downloads), CurrentScreen == Screen.Downloads, Downloads) { Host.navigate(Screen.Downloads) }
 			Entry(Glyphs.Settings, stringResource(Res.string.home_settings), CurrentScreen == Screen.Settings) { if (CurrentScreen != Screen.Settings) Host.navigate(Screen.Settings) }
-			if (IsCompact && !IsNarrow) Entry(Glyphs.PanelLeft, stringResource(Res.string.shell_expand), false) { Appearance.SetSidebarCompact(false) }
+			if (IsCompact && !IsNarrow && ShellState.Window == null) Entry(Glyphs.PanelLeft, stringResource(Res.string.shell_expand), false) { Appearance.SetSidebarCompact(false) }
 
 		}
 

@@ -1086,7 +1086,7 @@
     <string name="settings_cat_advanced_desc">Updates, logs and tools</string>
     <string name="look_theme">Theme</string>
     <string name="look_graphite">Graphite</string>
-    <string name="look_black">Pure black</string>
+    <string name="look_black">OLED</string>
     <string name="look_ocean">Ocean</string>
     <string name="look_forest">Forest</string>
     <string name="look_plum">Plum</string>
@@ -1204,7 +1204,7 @@
     <string name="artist_singles">Singles and EPs</string>
     <string name="artist_related">Fans also like</string>
     <string name="theme_system">Match system</string>
-    <string name="theme_light">Light</string>
+    <string name="theme_light">White</string>
     <string name="theme_dark">Dark</string>
     <string name="set_playback_detail">What plays, and how songs follow each other</string>
     <string name="set_sound">Sound</string>
@@ -1233,4 +1233,27 @@
     <string name="metrics_empty_detail">Play something and your listening shows up here.</string>
     <string name="downloads_empty_detail">Songs you download show their progress here.</string>
     <string name="play_failed">Could not play “%1$s”</string>
+    <string name="look_colors">Your colors</string>
+    <string name="look_colors_desc">Pick any color. The whole app changes as you drag.</string>
+    <string name="look_color_background">App background</string>
+    <string name="look_color_surface">Pages and panels</string>
+    <string name="look_color_text">Text and icons</string>
+    <string name="look_custom">Not saved yet</string>
+    <string name="look_save">Save as my theme</string>
+    <string name="look_copy">Copy theme</string>
+    <string name="look_paste">Paste theme</string>
+    <string name="look_paste_bad">There is no theme in the clipboard</string>
+    <string name="look_unreadable">The text is hard to read on this color.</string>
+    <string name="look_fix">Fix the text</string>
+    <string name="look_system_desc">White by day and dark by night, as Windows does.</string>
+    <string name="look_font">Font</string>
+    <string name="look_font_system">System</string>
+    <string name="look_font_serif">Serif</string>
+    <string name="look_font_mono">Monospace</string>
+    <string name="look_rows">Song row height</string>
+    <string name="look_sidebar_right">Sidebar on the right</string>
+    <string name="look_player_top">Player at the top</string>
+    <string name="window_minimize">Minimize</string>
+    <string name="window_maximize">Maximize or restore</string>
+    <string name="local_find">Search this computer for music</string>
 </resources>

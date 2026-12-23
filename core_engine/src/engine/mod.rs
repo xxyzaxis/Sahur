@@ -88,6 +88,9 @@ pub enum Command {
         #[serde(default)]
         album_run: bool,
     },
+    Warm {
+        uri: String,
+    },
     /// Forget the preloaded track (the queue changed under it).
     ClearNext,
     Play,

@@ -1,6 +1,8 @@
 // desktopApp/src/jvmMain/kotlin/com/sahur/app/desktop/Main.kt
 package com.sahur.app.desktop
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
 import com.sahur.app.ui.toast
 import com.sahur.app.ui.resources.*
 import androidx.compose.ui.graphics.toArgb
@@ -296,7 +298,23 @@ fun main(args: Array<String>) {
             }
             // The window's native handle is what Windows attaches the media overlay to.
             val handle = window.windowHandle
+			LaunchedEffect(handle) {
+
+				if (!com.sahur.app.engine.WindowStyle.Install(handle) && System.getProperty("sahur.topbar") == null) return@LaunchedEffect
+				val IsMaximized = { windowState.placement == androidx.compose.ui.window.WindowPlacement.Maximized }
+				com.sahur.app.ui.shell.ShellState.Window = com.sahur.app.ui.shell.WindowActions(
+					IsMaximized = IsMaximized,
+					Minimize = { windowState.isMinimized = true },
+					ToggleSize = { windowState.placement = if (IsMaximized()) androidx.compose.ui.window.WindowPlacement.Floating else androidx.compose.ui.window.WindowPlacement.Maximized },
+					Close = ::closeRequested,
+					Drag = { if (com.sahur.app.engine.WindowStyle.IsWindows) com.sahur.app.engine.WindowStyle.Drag(handle) },
+					ResizeTop = { if (com.sahur.app.engine.WindowStyle.IsWindows) com.sahur.app.engine.WindowStyle.ResizeTop(handle) },
+				)
+
+			}
+			androidx.compose.runtime.remember { com.sahur.app.ui.theme.Appearance.Load(appPlatform.prefs()) }
 			val Look = com.sahur.app.ui.theme.Appearance.CurrentPalette
+			androidx.compose.runtime.remember(Look) { java.awt.Color(Look.Background.toArgb()).also { Shade -> window.background = Shade; window.contentPane.background = Shade } }
 			LaunchedEffect(handle, Look) { com.sahur.app.engine.WindowStyle.Frame(handle, Look.Background.toArgb(), Look.Text.toArgb(), !Look.IsLight) }
             LaunchedEffect(handle) {
                 MediaKeys.run(
@@ -319,7 +337,7 @@ fun main(args: Array<String>) {
                 androidx.compose.runtime.key(language) {
                     com.sahur.app.ui.RememberStringEnvironment()
                     SahurTheme {
-                        androidx.compose.foundation.layout.Box {
+                        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize().background(com.sahur.app.ui.theme.DarkBackground)) { com.sahur.app.ui.shell.ShellState.Window?.let { com.sahur.app.ui.shell.TopBar(it) }; androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f)) {
                             // The phone's app, as the tablet lays it out (docs serie-4.x/26).
                             if (repo != null) {
                                 com.sahur.app.ui.SahurApp(
@@ -329,7 +347,7 @@ fun main(args: Array<String>) {
                                 )
                             }
                             com.sahur.app.ui.Toasts(appPlatform.toasts, androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.BottomCenter))
-                        }
+                        } }
                     }
                 }
             }

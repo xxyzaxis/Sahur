@@ -1083,7 +1083,7 @@
     <string name="settings_cat_advanced_desc">アップデート、ログ、ツール</string>
     <string name="look_theme">テーマ</string>
     <string name="look_graphite">グラファイト</string>
-    <string name="look_black">ブラック</string>
+    <string name="look_black">OLED</string>
     <string name="look_ocean">オーシャン</string>
     <string name="look_forest">フォレスト</string>
     <string name="look_plum">プラム</string>
@@ -1200,7 +1200,7 @@
     <string name="artist_singles">シングルとEP</string>
     <string name="artist_related">関連アーティスト</string>
     <string name="theme_system">システムに合わせる</string>
-    <string name="theme_light">ライト</string>
+    <string name="theme_light">ホワイト</string>
     <string name="theme_dark">ダーク</string>
     <string name="set_playback_detail">再生の仕方と曲のつながり</string>
     <string name="set_sound">サウンド</string>
@@ -1229,4 +1229,27 @@
     <string name="metrics_empty_detail">曲を再生すると、ここに記録が表示されます。</string>
     <string name="downloads_empty_detail">ダウンロードの進行状況がここに表示されます。</string>
     <string name="play_failed">「%1$s」を再生できませんでした</string>
+    <string name="look_colors">自分の色</string>
+    <string name="look_colors_desc">好きな色を選べます。ドラッグ中にアプリ全体が変わります。</string>
+    <string name="look_color_background">アプリの背景</string>
+    <string name="look_color_surface">ページとパネル</string>
+    <string name="look_color_text">文字とアイコン</string>
+    <string name="look_custom">未保存</string>
+    <string name="look_save">マイテーマとして保存</string>
+    <string name="look_copy">テーマをコピー</string>
+    <string name="look_paste">テーマを貼り付け</string>
+    <string name="look_paste_bad">クリップボードにテーマがありません</string>
+    <string name="look_unreadable">この色では文字が読みにくくなります。</string>
+    <string name="look_fix">文字を直す</string>
+    <string name="look_system_desc">Windowsに合わせてホワイトとダークを切り替えます。</string>
+    <string name="look_font">フォント</string>
+    <string name="look_font_system">システム</string>
+    <string name="look_font_serif">セリフ</string>
+    <string name="look_font_mono">等幅</string>
+    <string name="look_rows">曲の行の高さ</string>
+    <string name="look_sidebar_right">サイドバーを右に</string>
+    <string name="look_player_top">プレーヤーを上に</string>
+    <string name="window_minimize">最小化</string>
+    <string name="window_maximize">最大化と復元</string>
+    <string name="local_find">このPCの音楽を探す</string>
 </resources>

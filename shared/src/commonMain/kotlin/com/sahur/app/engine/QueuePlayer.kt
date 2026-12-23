@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -581,25 +582,41 @@ class QueuePlayer(
     }
 
     fun play() {
-        if (!_ui.value.playing) togglePause()
+        if (!_ui.value.playing && (!_ui.value.loading || _is_held)) togglePause()
     }
 
     fun pause() {
-        if (_ui.value.playing) togglePause()
+        if (_ui.value.playing || _ui.value.loading && !_is_held) togglePause()
     }
 
     fun togglePause() {
         when {
             // A restored queue has nothing loaded yet: play starts it where it was left.
             currentToken == 0L && tracks.isNotEmpty() -> load(state.index, state.positionMs)
+            _ui.value.loading && !_is_held -> {
+
+				_is_held = true
+				backend.send(EngineCommand.Pause)
+				_ui.update { it.copy(playing = false, loading = false) }
+
+			}
             _ui.value.playing -> {
                 backend.send(EngineCommand.Pause)
                 save()
                 rememberHeardPlace()
             }
-            else -> backend.send(EngineCommand.Play)
+            else -> {
+
+				if (_is_held && _ready_token != currentToken) _ui.update { it.copy(loading = true) }
+				_is_held = false
+				backend.send(EngineCommand.Play)
+
+			}
         }
     }
+
+	private var _is_held = false
+	private var _ready_token = 0L
 
     fun seek(positionMs: Long) {
         // Within an audition, which is not the queue's song: the queue keeps its own position.
@@ -690,6 +707,7 @@ class QueuePlayer(
     private fun load(index: Int, startMs: Long, isAutoRetry: Boolean = false) {
         val track = tracks.getOrNull(index) ?: return
         val trackId = track.id
+        if (isAutoRetry) _streams.remove(trackId)
         if (_resumedAt.value?.first != trackId) {
             _resumedAt.value = null
         }
@@ -701,6 +719,7 @@ class QueuePlayer(
         indexOfToken[token] = index
         currentToken = token
         auditionToken = 0
+        _is_held = false
         dropPreload()
         _ui.update { it.copy(loading = true, positionMs = startMs, durationMs = null, error = null) }
         scope.launch {
@@ -721,7 +740,7 @@ class QueuePlayer(
                 failed("Could not resolve \"${track.name}\"")
                 return@launch
             }
-            backend.send(EngineCommand.Load(token, audio.url, startAt, gainOf(audio), play = true))
+            backend.send(EngineCommand.Load(token, audio.url, startAt, gainOf(audio), play = !_is_held))
         }
     }
 
@@ -770,9 +789,11 @@ class QueuePlayer(
         when (event) {
             is EngineEvent.Ready -> if (event.token == currentToken) {
                 failuresInARow = 0
+                _ready_token = event.token
                 startListening(event.token)
                 _ui.update { it.copy(loading = false, durationMs = event.durationMs) }
                 preloadNext()
+                warmPrevious()
             }
             is EngineEvent.State -> _ui.update { it.copy(playing = event.playing) }
             is EngineEvent.Position -> if (event.token == currentToken) {
@@ -793,6 +814,7 @@ class QueuePlayer(
                 indexOfToken[event.to]?.let { to -> state = state.copy(index = to) }
                 _ui.update { it.copy(index = state.index, positionMs = 0, durationMs = null) }
                 preloadNext()
+                warmPrevious()
             }
             is EngineEvent.Ended -> if (event.token == currentToken) {
                 finishListening(completed = true, errored = false)
@@ -805,6 +827,7 @@ class QueuePlayer(
             }
             is EngineEvent.Error -> if (event.token == currentToken) {
                 finishListening(completed = false, errored = true)
+                _streams.remove(tracks.getOrNull(state.index)?.id)
                 failed(event.message)
             }
             is EngineEvent.Loading, is EngineEvent.Preloaded -> Unit
@@ -885,8 +908,40 @@ class QueuePlayer(
             resolver.keptCopy = value
         }
 
-    private suspend fun resolve(track: FullTrack, hint: String? = null): StreamResolver.Stream? =
-        resolver.resolve(track, localCopy, hint)
+	private val _streams = HashMap<String, Pair<Long, kotlinx.coroutines.Deferred<StreamResolver.Stream?>>>()
+
+	private suspend fun resolve(track: FullTrack, hint: String? = null): StreamResolver.Stream? {
+
+		val Id = track.id ?: return null
+		if (hint != null) {
+			_streams.remove(Id)
+			return resolver.resolve(track, localCopy, hint)
+		}
+
+		val Now = com.sahur.app.platform.currentTimeMillis()
+		_streams.entries.removeAll { Now - it.value.first > 900_000 }
+
+		val Pending = _streams.getOrPut(Id) { Now to scope.async { runCatching { resolver.resolve(track, localCopy) }.getOrNull() } }
+		val Audio = Pending.second.await()
+		if (Audio == null) _streams.remove(Id)
+		return Audio
+
+	}
+
+	private fun warmPrevious() {
+
+		if (auditioning) return
+		val Track = tracks.getOrNull(state.index - 1) ?: return
+		val Token = currentToken
+
+		scope.launch {
+
+			val Audio = resolve(Track) ?: return@launch
+			if (Token == currentToken) backend.send(EngineCommand.Warm(Audio.url))
+
+		}
+
+	}
 
     /** YouTube's own player turns a loud recording down by its `loudnessDb`, and never up. */
     private fun gainOf(audio: StreamResolver.Stream): Float {

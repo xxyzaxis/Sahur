@@ -850,13 +850,6 @@ val localAlbumTracks = mutableMapOf<String, List<FullTrack>>()
 
         // Load cache and trigger background sync
         repositoryScope.launch {
-            // Pointing the Spotify client at its cache directory reads the stored GQL hashes off
-            // disk, synchronously, inside the JNI call. This is a repository constructed from a
-            // composable, so until 3.1 that file read happened on the main thread on every launch.
-            NativeEngine.initSpotifyCacheDir(cacheDirPath)
-            // After it: with the hashes on disk read, it only checks that they are still the current ones.
-            NativeEngine.warmupSpotifyHashesNative()
-
             withContext(Dispatchers.IO) {
                 loadLikedTracksFromCache()
                 launch { loadLocalTracksFromCache() }
@@ -865,13 +858,20 @@ val localAlbumTracks = mutableMapOf<String, List<FullTrack>>()
                 launch { loadLibraryItemsFromCache(platform.filesDir.child("spotify_saved_albums_cache.json"), savedAlbums, FullAlbum.serializer()) }
                 launch { loadLibraryItemsFromCache(platform.filesDir.child("spotify_followed_artists_cache.json"), followedArtists, FullArtist.serializer()) }
             }
+            scanLocalMusic()
+
+            // Pointing the Spotify client at its cache directory reads the stored GQL hashes off
+            // disk, synchronously, inside the JNI call. This is a repository constructed from a
+            // composable, so until 3.1 that file read happened on the main thread on every launch.
+            NativeEngine.initSpotifyCacheDir(cacheDirPath)
+            // After it: with the hashes on disk read, it only checks that they are still the current ones.
+            NativeEngine.warmupSpotifyHashesNative()
             if (isAuthenticated()) {
                 syncLikedTracks()
                 syncPlaylists()
                 syncAlbums()
                 syncArtists()
             }
-            scanLocalMusic()
             pages.prune()
         }
     }
@@ -899,8 +899,27 @@ val localAlbumTracks = mutableMapOf<String, List<FullTrack>>()
         }
     }
 
+	private var _is_rescan_asked = false
+
+	fun findLocalMusic() {
+		repositoryScope.launch(Dispatchers.IO) {
+
+			isScanningLocalTracks = true
+			val Found = runCatching { platform.FindMusicFolders() }.getOrDefault(emptySet())
+			isScanningLocalTracks = false
+			if (Found.isEmpty()) return@launch
+
+			platform.prefs().putStringSet("local_music_directories", platform.MusicFolders() + Found)
+			scanLocalMusic()
+
+		}
+	}
+
     fun scanLocalMusic() {
-        if (isScanningLocalTracks) return
+        if (isScanningLocalTracks) {
+			_is_rescan_asked = true
+			return
+		}
         repositoryScope.launch(Dispatchers.IO) {
             isScanningLocalTracks = true
             try {
@@ -915,7 +934,7 @@ val localAlbumTracks = mutableMapOf<String, List<FullTrack>>()
                 }
 
                 // Folder view (4.10): folders the user excluded, and a floor for voice notes.
-                val minDurationMs = settingsPrefs.getInt(LOCAL_MIN_DURATION_S, 0) * 1000L
+                val minDurationMs = settingsPrefs.getInt(LOCAL_MIN_DURATION_S, 30) * 1000L
                 // A change of artist separators re-reads every file once: the cached track holds the
                 // artists already split, not the tag they came from.
                 val separators = settingsPrefs.getString(ArtistSeparators.PREF) ?: ArtistSeparators.DEFAULT
@@ -933,7 +952,7 @@ val localAlbumTracks = mutableMapOf<String, List<FullTrack>>()
                 val scanned = scanner.scan(
                     LocalScanRequest(
                         dirs = localMusicDirs,
-                        existing = localTracks.associateBy { it.id },
+                        existing = withContext(Dispatchers.Main) { localTracks.associateBy { it.id } },
                         excludedFolders = settingsPrefs.getStringSet(LOCAL_EXCLUDED_FOLDERS, emptySet()),
                         separators = separators,
                         resplit = settingsPrefs.getString(SEPARATORS_APPLIED) != separators,
@@ -959,10 +978,21 @@ val localAlbumTracks = mutableMapOf<String, List<FullTrack>>()
                 saveLocalTracksToCache(newLocalTracks)
                 settingsPrefs.putString(SEPARATORS_APPLIED, separators)
 
+				if (newLocalTracks.isEmpty() && !settingsPrefs.getBoolean("local_search_done", false)) {
+
+					settingsPrefs.putBoolean("local_search_done", true)
+					findLocalMusic()
+
+				}
+
             } catch (e: Exception) {
                 e.printStackTrace()
             } finally {
                 isScanningLocalTracks = false
+				if (_is_rescan_asked) {
+					_is_rescan_asked = false
+					scanLocalMusic()
+				}
             }
         }
     }

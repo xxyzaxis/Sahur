@@ -1,6 +1,10 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/screens/SettingsLocalMusicSections.kt
 package com.sahur.app.ui.screens
 
+import androidx.compose.runtime.LaunchedEffect
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.resources.local_find
+import com.sahur.app.ui.resources.common_searching
 import com.sahur.app.ui.theme.LightText
 import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.OnAccent
@@ -85,13 +89,14 @@ fun LocalMusicSection() {
     var ytmScraper by remember { mutableStateOf((prefs.getString("ytm_search_mode") ?: "api") == "scraper") }
     var localMusicDirs by remember { mutableStateOf(platform.MusicFolders()) }
     var excludedFolders by remember { mutableStateOf(prefs.getStringSet(SpotifyRepository.LOCAL_EXCLUDED_FOLDERS, emptySet())) }
-    var minDurationS by remember { mutableIntStateOf(prefs.getInt(SpotifyRepository.LOCAL_MIN_DURATION_S, 0)) }
+    var minDurationS by remember { mutableIntStateOf(prefs.getInt(SpotifyRepository.LOCAL_MIN_DURATION_S, 30)) }
     var separators by remember { mutableStateOf(prefs.getString(ArtistSeparators.PREF) ?: ArtistSeparators.DEFAULT) }
     val addDir = rememberPickFolder(write = false) { dir ->
         if (dir != null) {
             val newSet = localMusicDirs.toMutableSet().apply { add(dir) }
             localMusicDirs = newSet
             prefs.putStringSet("local_music_directories", newSet)
+			SpotifyRepository.instance?.scanLocalMusic()
         }
     }
 
@@ -160,6 +165,9 @@ fun LocalMusicSection() {
                     }
                 }
                 Spacer(Modifier.height(16.dp))
+				com.sahur.app.ui.design.ActionButton(stringResource(if (SpotifyRepository.instance?.isScanningLocalTracks == true) Res.string.common_searching else Res.string.local_find), IsEnabled = SpotifyRepository.instance?.isScanningLocalTracks != true, Symbol = Glyphs.Search) { SpotifyRepository.instance?.findLocalMusic() }
+				LaunchedEffect(SpotifyRepository.instance?.isScanningLocalTracks) { localMusicDirs = platform.MusicFolders() }
+				Spacer(Modifier.height(16.dp))
                 Text(stringResource(Res.string.settings_min_duration), color = LightText, fontSize = 16.sp)
                 Text(stringResource(Res.string.settings_min_duration_desc), color = SecondaryText, fontSize = 13.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {

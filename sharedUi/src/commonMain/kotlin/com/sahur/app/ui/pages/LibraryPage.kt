@@ -299,6 +299,7 @@ fun LibraryPage(
 						if (Tab == LibraryTab.PLAYLISTS) ActionButton(stringResource(Res.string.local_playlist_create), IsPrimary = true) { IsNaming = true }
 
 						if (!IsSignedIn) ActionButton(stringResource(Res.string.spotify_sign_in), IsPrimary = Tab != LibraryTab.PLAYLISTS) { Host.signIn() }
+						if (Tab != LibraryTab.PLAYLISTS && Tab != LibraryTab.TRACKS) ActionButton(stringResource(if (Repo.isScanningLocalTracks) Res.string.common_searching else Res.string.local_find), IsEnabled = !Repo.isScanningLocalTracks) { Repo.findLocalMusic() }
 						if (Tab != LibraryTab.PLAYLISTS && Tab != LibraryTab.TRACKS) ActionButton(stringResource(Res.string.merged_add_folder)) {
 
 							Host.onSettingsCategory("library")

@@ -1084,7 +1084,7 @@
     <string name="settings_cat_advanced_desc">Actualizaciones, registros y herramientas</string>
     <string name="look_theme">Tema</string>
     <string name="look_graphite">Grafito</string>
-    <string name="look_black">Negro puro</string>
+    <string name="look_black">OLED</string>
     <string name="look_ocean">Océano</string>
     <string name="look_forest">Bosque</string>
     <string name="look_plum">Ciruela</string>
@@ -1203,7 +1203,7 @@
     <string name="artist_singles">Sencillos y EP</string>
     <string name="artist_related">También gustan</string>
     <string name="theme_system">Según el sistema</string>
-    <string name="theme_light">Claro</string>
+    <string name="theme_light">Blanco</string>
     <string name="theme_dark">Oscuro</string>
     <string name="set_playback_detail">Qué suena y cómo se suceden las canciones</string>
     <string name="set_sound">Sonido</string>
@@ -1232,4 +1232,27 @@
     <string name="metrics_empty_detail">Reproduce algo y tu actividad aparecerá aquí.</string>
     <string name="downloads_empty_detail">Aquí verás el progreso de tus descargas.</string>
     <string name="play_failed">No se pudo reproducir «%1$s»</string>
+    <string name="look_colors">Tus colores</string>
+    <string name="look_colors_desc">Elige cualquier color. Toda la app cambia mientras arrastras.</string>
+    <string name="look_color_background">Fondo de la app</string>
+    <string name="look_color_surface">Páginas y paneles</string>
+    <string name="look_color_text">Texto e iconos</string>
+    <string name="look_custom">Sin guardar</string>
+    <string name="look_save">Guardar como mi tema</string>
+    <string name="look_copy">Copiar tema</string>
+    <string name="look_paste">Pegar tema</string>
+    <string name="look_paste_bad">No hay ningún tema en el portapapeles</string>
+    <string name="look_unreadable">El texto se lee mal sobre este color.</string>
+    <string name="look_fix">Corregir el texto</string>
+    <string name="look_system_desc">Blanco o oscuro, igual que Windows.</string>
+    <string name="look_font">Fuente</string>
+    <string name="look_font_system">Del sistema</string>
+    <string name="look_font_serif">Con serifa</string>
+    <string name="look_font_mono">Monoespaciada</string>
+    <string name="look_rows">Altura de las canciones</string>
+    <string name="look_sidebar_right">Barra lateral a la derecha</string>
+    <string name="look_player_top">Reproductor arriba</string>
+    <string name="window_minimize">Minimizar</string>
+    <string name="window_maximize">Maximizar o restaurar</string>
+    <string name="local_find">Buscar música en este equipo</string>
 </resources>

@@ -88,7 +88,7 @@ fun SettingsScreen(shell: AppShell, host: ShellHost) {
 	val IsWide = com.sahur.app.ui.IsWideWindow()
 	val IsWeb = LocalAppPlatform.current.kind == com.sahur.app.ui.AppPlatform.Kind.WEB
 	val Edge = com.sahur.app.ui.design.Space.Page
-	val Categories = listOf(
+	val Categories = androidx.compose.runtime.remember(IsWide) { listOf(
 		Category("appearance", Glyphs.Palette, Res.string.settings_cat_appearance, Res.string.settings_cat_appearance_desc),
 		Category("playback", Glyphs.PlayCircle, Res.string.settings_cat_playback, Res.string.set_playback_detail),
 		Category("sound", Glyphs.Equalizer, Res.string.set_sound, Res.string.set_sound_detail),
@@ -101,7 +101,7 @@ fun SettingsScreen(shell: AppShell, host: ShellHost) {
 		Category("data", Glyphs.Shield, Res.string.set_data, Res.string.set_data_detail),
 		Category("general", Glyphs.Settings, Res.string.settings_cat_general, Res.string.set_general_detail),
 		Category("advanced", Glyphs.Build, Res.string.settings_cat_advanced, Res.string.settings_cat_advanced_desc),
-	).filter { IsWide || it.Id != "shortcuts" }
+	).filter { IsWide || it.Id != "shortcuts" } }
 
 	val Chosen = Categories.firstOrNull { it.Id == host.settingsCategory } ?: if (IsWide) Categories.first() else null
 	PlatformBackHandler(enabled = !IsWide && Chosen != null) { host.onSettingsCategory(null) }
@@ -191,7 +191,7 @@ fun SettingsScreen(shell: AppShell, host: ShellHost) {
 
 		}
 
-		androidx.compose.animation.AnimatedContent(Open, Modifier.weight(1f), transitionSpec = { fadeIn(com.sahur.app.ui.design.Motion.Normal()) togetherWith fadeOut(com.sahur.app.ui.design.Motion.Fast()) }) { Shown ->
+		androidx.compose.animation.AnimatedContent(Open, Modifier.weight(1f), contentKey = { it.Id }, transitionSpec = { fadeIn(com.sahur.app.ui.design.Motion.Normal()) togetherWith fadeOut(com.sahur.app.ui.design.Motion.Fast()) }) { Shown ->
 			Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = Edge, end = Edge, top = if (IsWide) 20.dp else 8.dp, bottom = 32.dp).wrapContentWidth(Alignment.Start).widthIn(max = 760.dp).fillMaxWidth()) {
 
 				if (!IsWide) com.sahur.app.ui.pages.BackRow({ host.onSettingsCategory(null) })

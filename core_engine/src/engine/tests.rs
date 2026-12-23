@@ -116,6 +116,48 @@ fn a_preloaded_track_follows_without_an_end_in_between() {
 }
 
 #[test]
+fn pausing_while_a_song_opens_keeps_it_paused() {
+    let song = TempWav::new(44_100, 2, 1.0);
+    let engine = engine(NullOutput::new(Pace::RealTime { speed: 4.0 }));
+    engine.send(load(1, song.uri(), true));
+    engine.send(Command::Pause);
+    collect_until(&engine, |e| matches!(e, Event::Ready { token: 1, .. }));
+    std::thread::sleep(Duration::from_millis(500));
+
+    engine.send(Command::Play);
+    let events = collect_until(&engine, |e| matches!(e, Event::Ended { token: 1 }));
+    assert_eq!(events.iter().filter(|e| matches!(e, Event::State { playing: true })).count(), 1, "{events:?}");
+}
+
+#[test]
+fn neighbors_kept_open_start_without_opening_again() {
+    let songs = [1.0, 1.0, 1.0].map(|s| TempWav::new(44_100, 2, s));
+    let uris: Vec<String> = songs.iter().map(|s| s.uri()).collect();
+    let engine = engine(NullOutput::new(Pace::RealTime { speed: 1.0 }));
+
+    engine.send(load(1, uris[1].clone(), true));
+    collect_until(&engine, |e| matches!(e, Event::Ready { token: 1, .. }));
+    engine.send(Command::Preload {
+        token: 2,
+        uri: uris[2].clone(),
+        gain_db: 0.0,
+        replay_gain: None,
+        album_run: false,
+    });
+    engine.send(Command::Warm { uri: uris[0].clone() });
+    collect_until(&engine, |e| matches!(e, Event::Preloaded { token: 2, .. }));
+    std::thread::sleep(Duration::from_millis(200));
+    drop(songs);
+
+    for (token, uri) in [(3, &uris[2]), (4, &uris[1]), (5, &uris[0])] {
+        engine.send(Command::ClearNext);
+        engine.send(load(token, uri.clone(), true));
+        let events = collect_until(&engine, |e| matches!(e, Event::Ready { .. } | Event::Error { .. }));
+        assert!(matches!(events.last(), Some(Event::Ready { token: t, .. }) if *t == token), "{events:?}");
+    }
+}
+
+#[test]
 fn a_different_rate_and_channel_count_still_plays_through() {
     // A mono 22.05 kHz file into a 48 kHz stereo "device": the conversion path end to end.
     let track = TempWav::new(22_050, 1, 0.4);

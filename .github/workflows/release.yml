@@ -11,8 +11,6 @@ name: release
 # Run it from a tag push (v*) or by hand with the tag to build.
 
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       tag:

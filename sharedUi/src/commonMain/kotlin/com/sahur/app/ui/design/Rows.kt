@@ -127,7 +127,7 @@ fun TrackRow(
 	val Width = windowWidthDp()
 
 	Row(
-		modifier.fillMaxWidth().height(if (IsCompact) 36.dp else 54.dp).hoverable(Source).OnSecondaryClick(OnMenu)
+		modifier.fillMaxWidth().height(if (IsCompact) (com.sahur.app.ui.theme.Appearance.RowHeight * .68f).dp else com.sahur.app.ui.theme.Appearance.RowHeight.dp).hoverable(Source).OnSecondaryClick(OnMenu)
 			.Press(IsSelected = false, OnSecondary = OnMenu, OnClick = OnClick).padding(horizontal = 10.dp),
 		Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
 	) {
@@ -139,7 +139,7 @@ fun TrackRow(
 				else -> Text("$Index", color = FaintText, style = Type.Meta, textAlign = TextAlign.Center)
 			}
 		}
-		if (HasCover && !IsCompact) Art(CoverUrl, Modifier.size(40.dp))
+		if (HasCover && !IsCompact) Art(CoverUrl, Modifier.size((com.sahur.app.ui.theme.Appearance.RowHeight * .74f).dp))
 
 		Column(Modifier.weight(1.5f)) {
 

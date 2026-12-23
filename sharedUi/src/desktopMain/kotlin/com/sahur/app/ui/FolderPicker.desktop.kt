@@ -30,6 +30,7 @@ private fun pickFolder(): String? {
             if (before == null) System.clearProperty(key) else System.setProperty(key, before)
         }
     }
+	if (System.getProperty("os.name").orEmpty().startsWith("Windows")) return com.sahur.app.engine.MusicFolders.Ask(2).firstOrNull()
     val chooser = JFileChooser(File(System.getProperty("user.home").orEmpty())).apply {
         fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
         isAcceptAllFileFilterUsed = false

@@ -24,7 +24,13 @@ fun SahurTheme(content: @Composable () -> Unit) {
 	val Palette = Appearance.CurrentPalette
 	val Main = Accent
 
-	val Family = AppFamily()
+	val Sofia = AppFamily()
+	val Family = when (Appearance.FontChoice) {
+		"system" -> androidx.compose.ui.text.font.FontFamily.Default
+		"serif" -> androidx.compose.ui.text.font.FontFamily.Serif
+		"mono" -> androidx.compose.ui.text.font.FontFamily.Monospace
+		else -> Sofia
+	}
 	val SystemDark = isSystemInDarkTheme()
 	androidx.compose.runtime.SideEffect { Appearance.IsSystemDark = SystemDark }
 

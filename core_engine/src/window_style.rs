@@ -31,6 +31,90 @@ pub fn frame(_hwnd: isize, _caption: u32, _text: u32, _is_dark: bool) -> bool {
     false
 }
 
+#[cfg(windows)]
+mod chrome {
+    use std::sync::atomic::{AtomicIsize, Ordering};
+    use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetCapture, ReleaseCapture};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        CallWindowProcW, DefWindowProcW, GetSystemMetrics, IsZoomed, PostMessageW, SetWindowLongPtrW, SetWindowPos,
+        GWLP_WNDPROC, NCCALCSIZE_PARAMS, SM_CXPADDEDBORDER, SM_CYSIZEFRAME, SWP_FRAMECHANGED, SWP_NOACTIVATE,
+        SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, WM_APP, WM_LBUTTONUP, WM_NCCALCSIZE, WM_SYSCOMMAND,
+    };
+
+    static ORIGINAL: AtomicIsize = AtomicIsize::new(0);
+
+    unsafe fn original(hwnd: HWND, message: u32, w: WPARAM, l: LPARAM) -> LRESULT {
+        match ORIGINAL.load(Ordering::Acquire) {
+            0 => DefWindowProcW(hwnd, message, w, l),
+            address => CallWindowProcW(std::mem::transmute(address), hwnd, message, w, l),
+        }
+    }
+
+    unsafe extern "system" fn procedure(hwnd: HWND, message: u32, w: WPARAM, l: LPARAM) -> LRESULT {
+        if message == WM_NCCALCSIZE && w != 0 {
+            let top = (*(l as *const NCCALCSIZE_PARAMS)).rgrc[0].top;
+            let answer = original(hwnd, message, w, l);
+            let inset = if IsZoomed(hwnd) != 0 {
+                GetSystemMetrics(SM_CYSIZEFRAME) + GetSystemMetrics(SM_CXPADDEDBORDER)
+            } else {
+                0
+            };
+            (*(l as *mut NCCALCSIZE_PARAMS)).rgrc[0].top = top + inset;
+            return answer;
+        }
+
+        if message == WM_APP + 0x51 {
+            let captured = GetCapture();
+            ReleaseCapture();
+            original(hwnd, WM_SYSCOMMAND, w, l);
+            if !captured.is_null() {
+                PostMessageW(captured, WM_LBUTTONUP, 0, 0);
+            }
+            return 0;
+        }
+
+        original(hwnd, message, w, l)
+    }
+
+    pub fn install(hwnd: isize) -> bool {
+        if hwnd == 0 || ORIGINAL.load(Ordering::Acquire) != 0 {
+            return false;
+        }
+
+        unsafe {
+            let previous = SetWindowLongPtrW(hwnd as HWND, GWLP_WNDPROC, procedure as *const () as isize);
+            if previous == 0 {
+                return false;
+            }
+            ORIGINAL.store(previous, Ordering::Release);
+            SetWindowPos(
+                hwnd as HWND, std::ptr::null_mut(), 0, 0, 0, 0,
+                SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE,
+            );
+        }
+
+        true
+    }
+
+    pub fn grab(hwnd: isize, action: u32) {
+        unsafe {
+            PostMessageW(hwnd as HWND, WM_APP + 0x51, action as WPARAM, 0);
+        }
+    }
+}
+
+#[cfg(windows)]
+pub use chrome::{grab, install};
+
+#[cfg(not(windows))]
+pub fn install(_hwnd: isize) -> bool {
+    false
+}
+
+#[cfg(not(windows))]
+pub fn grab(_hwnd: isize, _action: u32) {}
+
 #[cfg(any(windows, test))]
 fn colorref(rgb: u32) -> u32 {
     (rgb & 0xFF) << 16 | rgb & 0xFF00 | rgb >> 16 & 0xFF

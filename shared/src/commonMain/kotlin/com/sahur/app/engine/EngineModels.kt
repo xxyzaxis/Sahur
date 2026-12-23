@@ -53,6 +53,10 @@ sealed class EngineCommand {
     ) : EngineCommand()
 
     @Serializable
+    @SerialName("warm")
+    data class Warm(val uri: String) : EngineCommand()
+
+    @Serializable
     @SerialName("clearNext")
     data object ClearNext : EngineCommand()
 
