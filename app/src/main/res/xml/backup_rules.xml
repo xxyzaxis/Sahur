@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Auto Backup on Android 11 and older (minSdk 29 covers 10 and 11); 12+ reads
+   data_extraction_rules.xml. Same rule: the Spotify session and the WebView's cookies stay out.
+   https://developer.android.com/guide/topics/data/autobackup
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="sahur_spotify_prefs.xml" />
+    <exclude domain="sharedpref" path="sahur_secrets.xml" />
+    <exclude domain="root" path="app_webview/" />
+    <exclude domain="file" path="offline/" />
+</full-backup-content>

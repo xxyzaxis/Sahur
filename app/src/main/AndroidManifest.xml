@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="ForegroundServicePermission">
+    <!-- Android TV (docs serie-4.x/31 §12): the same APK. None of these is needed to play music, and a
+         permission below would otherwise imply each as required (location, the microphone for the
+         DJ's voice, wifi for casting), which hides the app from televisions on Google Play. -->
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.location.network" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Bit-perfect output: AudioManager.setPreferredMixerAttributes (API 34). A normal permission. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Local network access (Android 17+ / SDK 37): gates LAN discovery (SSDP casting) and
+         own music servers on the local network (Subsonic/Navidrome on a home NAS).
+         On Android < 17, standard INTERNET covers local network. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <!-- Casting (E16): finding a speaker or TV is an SSDP multicast question, and without this
+         permission the socket never sees the answers — which looks exactly like "no devices on this
+         network" rather than like a missing permission. Normal permission: not prompted, and it
+         grants nothing beyond receiving multicast. Nothing here is used unless the user turns
+         casting on in Settings, which is off by default. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:ignore="all" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Required by ExoPlayer's C.WAKE_MODE_NETWORK and by the lock held across track resolution.
+         Without them the CPU can suspend between tracks, so the work that follows STATE_ENDED
+         (resolving and buffering the next stream) never runs until the screen is woken. Media3 only
+         holds its lock while actually playing, so it costs nothing when idle. Note this is only half
+         the story: once the device is in Doze the system IGNORES wake locks outright, and only the
+         battery-optimisation exemption helps — see REQUEST_IGNORE_BATTERY_OPTIMIZATIONS below. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Lets Settings offer the Doze exemption prompt directly. Without the exemption Android
+         "suspends network access" and "ignores wake locks" in Doze, so resolving the next track's
+         stream never completes and playback stops at the track boundary until the device is woken.
+         A wake lock cannot work around that; only the exemption list can. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Voice control (speech recognition). Requested at runtime. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Travel playlist: current location to compute the route/ETA. Requested at runtime. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- In-app updater: install the downloaded APK via the system package installer. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!-- Android 11+ package visibility: without this, setPackage("com.google.android.apps.maps") and
+         resolving activities for http/geo are invisible, so the "Open in Google Maps" button opens
+         nothing. Declares that we query apps handling VIEW http(s)/geo and the Maps package. -->
+    <queries>
+        <package android:name="com.google.android.apps.maps" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+        <!-- Discover APK installers (system installer, Install With Options/Shizuku, SAI, …) for the
+             in-app updater on Android 11+ (package visibility). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/vnd.android.package-archive" />
+        </intent>
+        <!-- Resolving the Doze exemption prompt, and the battery optimization settings screen some
+             OEM builds fall back to. Without this, resolveActivity() returns null on Android 11+ and
+             the button would look broken. -->
+        <intent>
+            <action android:name="android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".SahurApplication"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/sahur"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/sahur_round"
+        android:banner="@drawable/tv_banner"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
+        android:theme="@style/Theme.Sahur">
+        <!-- Android Auto: declare the media browse capability. -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|locale|layoutDirection"
+            android:theme="@style/Theme.Sahur">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+
+            <!-- Deep links for Spotify URLs (all entity types + intl-). -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="open.spotify.com" />
+                <data android:pathPrefix="/track/" />
+                <data android:pathPrefix="/album/" />
+                <data android:pathPrefix="/playlist/" />
+                <data android:pathPrefix="/artist/" />
+                <data android:pathPrefix="/intl-" />
+            </intent-filter>
+
+            <!-- YouTube Music deep links. autoVerify="false": these are not our own domains (not
+                 verifiable App Links), just open-in-app deep links. Separate <data> attributes
+                 (scheme/host/path) keep the same semantics without the "split data tag" warning. -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <!-- Scope to real YTM entities so we don't hijack every music.youtube.com URL. -->
+                <data android:scheme="https" />
+                <data android:host="music.youtube.com" />
+                <data android:pathPrefix="/watch" />
+                <data android:pathPrefix="/playlist" />
+                <data android:pathPrefix="/browse" />
+                <data android:pathPrefix="/channel" />
+            </intent-filter>
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="youtu.be" />
+            </intent-filter>
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="www.youtube.com" />
+                <data android:pathPrefix="/watch" />
+            </intent-filter>
+
+            <!-- Verifiable Sahur wrapper App Links.
+                 Each host MUST serve https://<host>/.well-known/assetlinks.json with the signature's
+                 SHA-256 fingerprint. Without that JSON, autoVerify simply does not verify.
+                 The host is fixed at build time (not runtime).
+                 Hosts are kept in sync with util/AppLinksHosts.kt — add/remove in both places. -->
+
+            <!-- xxyzaxis.github.io (GitHub Pages) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="xxyzaxis.github.io" android:pathPrefix="/r" />
+            </intent-filter>
+
+
+            <!-- Reference placeholder (does NOT verify: sahur.example.com does not exist). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="sahur.example.com" android:pathPrefix="/r" />
+            </intent-filter>
+
+            <!-- Fallback without strong verification (any app can claim the scheme).
+                 Registers sahur:// so the extractDeepLink branch is reachable. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="sahur" />
+            </intent-filter>
+
+            <!-- Share Target: intercept shared Spotify links from other apps -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <!-- Intercept geo: links (Android standard) and Google Maps URLs. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="geo" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".player.SahurForegroundService"
+            android:foregroundServiceType="mediaPlayback"
+            android:exported="true"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaLibraryService"/>
+                <action android:name="androidx.media3.session.MediaSessionService"/>
+                <!-- Android Auto / legacy media browsers connect via MediaBrowserService. -->
+                <action android:name="android.media.browse.MediaBrowserService"/>
+            </intent-filter>
+        </service>
+
+        <!-- Home-screen widget (4.9). -->
+        <receiver
+            android:name=".widget.PlayerWidgetReceiver"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/player_widget_info" />
+        </receiver>
+
+        <!-- Quick Settings tile: play/pause from the shade (4.9). -->
+        <service
+            android:name=".player.PlaybackTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_music"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="false" />
+        </service>
+
+        <!-- AppAuth OAuth redirect. Uses an HTTPS App Link on our already-verified
+             domain (same host as the /r/ share links) so the OAuth client is NOT tied to the APK
+             signing certificate; one client works on any build. Requires an assetlinks.json on the
+             host and https://xxyzaxis.github.io/oauth2redirect to exist (a blank page is fine).
+             tools:node="replace" overrides AppAuth's default custom-scheme intent-filter. -->
+        <activity
+            android:name="net.openid.appauth.RedirectUriReceiverActivity"
+            android:exported="true"
+            tools:node="replace">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https"
+                    android:host="xxyzaxis.github.io"
+                    android:pathPrefix="/oauth2redirect" />
+            </intent-filter>
+        </activity>
+
+        <!-- FileProvider that exposes local cover art (filesDir/covers) to other processes (e.g. the
+             Android Auto renderer, which runs in its own process and can't read our private storage via
+             file://). Maps covers/ to a temporary content:// URI with read permission. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+    </application>
+
+</manifest>

@@ -1,0 +1,463 @@
+package com.sahur.app.ui.screens
+
+import com.sahur.app.ui.theme.AppShape
+import com.sahur.app.ui.theme.Accent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import com.sahur.app.ui.resources.*
+import com.sahur.app.bridge.FullTrack
+import com.sahur.app.bridge.YtMusicRepository
+import com.sahur.app.bridge.YtmSearchResults
+import com.sahur.app.bridge.YtmTrack
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/**
+ * YouTube Music library content, embedded inside LibraryScreen's own header.
+ *
+ * This is not a full screen: it has no back button, no search bar and no background of
+ * its own — the outer LibraryScreen provides the search bar and tabs. It shows only the
+ * user's local YTM library (favorites, saved playlists, saved albums, saved artists)
+ * plus an entry point that navigates to the standalone [YtMusicSearchScreen].
+ *
+ * All navigation (search, album, artist, playlist detail) is delegated to the NavHost
+ * in MainActivity via callbacks; there is no local navigation state here.
+ */
+
+private enum class YtmLibSection { EXPLORE, FAVORITES, PLAYLISTS, ALBUMS, ARTISTS }
+
+private val Green: androidx.compose.ui.graphics.Color get() = Accent
+
+@Composable
+fun YtMusicLibraryContent(
+    repo: YtMusicRepository,
+    onTrackClick: (List<FullTrack>, Int) -> Unit,
+    onOpenAlbum: (browseId: String, title: String) -> Unit,
+    onOpenArtist: (channelId: String, name: String) -> Unit,
+    onOpenLocalPlaylist: (localId: String) -> Unit,
+    modifier: Modifier = Modifier,
+    searchQuery: String = "",
+    onPasteLink: () -> Unit = {},
+    onOpenPlaylist: (playlistId: String, title: String) -> Unit = { _, _ -> },
+    onAddToQueue: (List<FullTrack>) -> Unit = {},
+    onGoToQueue: () -> Unit = {},
+    onAddToPlaylist: (YtmTrack) -> Unit = {},
+    resultFilter: String = "all",
+    onFilterChanged: (String) -> Unit = {},
+    useScraper: Boolean = false,
+    onToggleScraper: () -> Unit = {},
+    currentTrackId: String?
+) {
+    var section by rememberSaveable { mutableStateOf(YtmLibSection.EXPLORE) }
+
+    // ── Inline search for the Explore tab (driven by the parent's search bar) ──
+    var exploreResults by remember { mutableStateOf<YtmSearchResults?>(null) }
+    var exploreSearching by remember { mutableStateOf(false) }
+    val resultCache = remember { mutableMapOf<String, YtmSearchResults?>() }
+
+    val effectiveQuery = searchQuery.trim()
+    LaunchedEffect(effectiveQuery, useScraper) {
+        if (effectiveQuery.isBlank()) {
+            exploreResults = null
+            exploreSearching = false
+        } else {
+            val cacheKey = "$effectiveQuery|$useScraper"
+            val cached = resultCache[cacheKey]
+            if (cached != null) {
+                exploreResults = cached
+                exploreSearching = false
+            } else {
+                exploreSearching = true
+                delay(400)
+                val r = if (useScraper) repo.searchScraper(effectiveQuery) else repo.search(effectiveQuery)
+                resultCache[cacheKey] = r
+                exploreResults = r
+                exploreSearching = false
+            }
+        }
+    }
+
+    LaunchedEffect(section) { com.sahur.app.bridge.YtmAccountSession.refreshIfOld() }
+
+    Column(modifier.fillMaxSize()) {
+        // ── Section chips ──
+        LazyRow(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            val chips = listOf(
+                YtmLibSection.EXPLORE to Res.string.ytm_tab_explore,
+                YtmLibSection.FAVORITES to Res.string.ytm_tab_favorites,
+                YtmLibSection.PLAYLISTS to Res.string.ytm_tab_playlists,
+                YtmLibSection.ALBUMS to Res.string.ytm_tab_albums,
+                YtmLibSection.ARTISTS to Res.string.ytm_tab_artists
+            )
+            items(chips.size) { i ->
+                val (s, label) = chips[i]
+                FilterChip(
+                    selected = section == s,
+                    onClick = { section = s },
+                    label = { Text(stringResource(label)) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = Green,
+                        selectedLabelColor = Color.White
+                    )
+                )
+            }
+        }
+
+        when (section) {
+            YtmLibSection.EXPLORE -> ExploreSection(
+                results = exploreResults,
+                searching = exploreSearching,
+                query = effectiveQuery,
+                repo = repo,
+                onTrackClick = onTrackClick,
+                onOpenAlbum = onOpenAlbum,
+                onOpenArtist = onOpenArtist,
+                onOpenPlaylist = onOpenPlaylist,
+                onAddToQueue = onAddToQueue,
+                onGoToQueue = onGoToQueue,
+                onAddToPlaylist = onAddToPlaylist,
+                resultFilter = resultFilter,
+                currentTrackId = currentTrackId
+            )
+            YtmLibSection.FAVORITES -> FavoritesSection(
+                repo, onTrackClick, onAddToQueue, onGoToQueue, onAddToPlaylist,
+                onOpenArtist, onOpenAlbum, currentTrackId
+            )
+            YtmLibSection.PLAYLISTS -> PlaylistsSection(repo, onOpenLocalPlaylist, onOpenPlaylist)
+            YtmLibSection.ALBUMS -> AlbumsSection(repo, onOpenAlbum)
+            YtmLibSection.ARTISTS -> ArtistsSection(repo, onOpenArtist)
+        }
+    }
+}
+
+@Composable
+private fun FavoritesSection(
+    repo: YtMusicRepository,
+    onTrackClick: (List<FullTrack>, Int) -> Unit,
+    onAddToQueue: (List<FullTrack>) -> Unit,
+    onGoToQueue: () -> Unit,
+    onAddToPlaylist: (YtmTrack) -> Unit,
+    onOpenArtist: (channelId: String, name: String) -> Unit,
+    onOpenAlbum: (browseId: String, title: String) -> Unit,
+    currentTrackId: String?
+) {
+    val favorites = repo.allFavorites
+    if (favorites.isEmpty()) {
+        EmptyMessage(stringResource(Res.string.ytm_no_favorites)); return
+    }
+    val full = favorites.map { it.toFullTrack() }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 100.dp)) {
+        itemsIndexed(favorites) { i, t ->
+            YtmTrackListItem(
+                track = t, index = i, currentTrackId = currentTrackId,
+                isFavorite = true,
+                onFavoriteToggle = { repo.toggleFavorite(t) },
+                onClick = { onTrackClick(full, i) },
+                onAddToQueue = { onAddToQueue(listOf(t.toFullTrack())) },
+                onGoToQueue = onGoToQueue,
+                onAddToPlaylist = { onAddToPlaylist(t) },
+                onOpenArtist = { id, name -> onOpenArtist(id, name) },
+                onOpenAlbum = { id, _ -> if (id.isNotBlank()) onOpenAlbum(id, "") }
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlaylistsSection(
+    repo: YtMusicRepository,
+    onOpenLocalPlaylist: (String) -> Unit,
+    onOpenPlaylist: (String, String) -> Unit
+) {
+    val platform = com.sahur.app.ui.LocalAppPlatform.current
+    var showDialog by remember { mutableStateOf(false) }
+    var name by remember { mutableStateOf("") }
+    val playlists = repo.playlists
+
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 100.dp)) {
+        item {
+            Row(
+                Modifier.fillMaxWidth().clickable { showDialog = true }.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Default.Add, null, tint = Green)
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(Res.string.ytm_create_playlist), color = Color.White,
+                    fontWeight = FontWeight.Medium)
+            }
+        }
+        val ofAccount = com.sahur.app.bridge.YtmAccountSession.library.playlists
+        items(ofAccount, key = { "account:${it.playlistId}" }) { pl ->
+            YtmResultRow(
+                title = pl.title, subtitle = pl.author ?: stringResource(Res.string.ytm_account),
+                imageUrl = pl.thumbnailUrl, isCircle = false,
+                onClick = { onOpenPlaylist(pl.playlistId, pl.title) }
+            )
+        }
+        if (playlists.isEmpty() && ofAccount.isEmpty()) {
+            item { EmptyMessage(stringResource(Res.string.ytm_no_playlists)) }
+        } else {
+            items(playlists.toList(), key = { it.localId }) { pl ->
+                Row(
+                    Modifier.fillMaxWidth().clickable { onOpenLocalPlaylist(pl.localId) }
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(Modifier.size(56.dp).clip(AppShape(8.dp)), color = Color.DarkGray) {
+                        val covers = pl.items.mapNotNull { it.thumbnailUrl.takeIf { u -> u.isNotBlank() } }.distinct().take(4)
+                        if (covers.isEmpty()) {
+                            Box(Modifier.fillMaxSize(), Alignment.Center) {
+                                Text(pl.name.take(2).uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
+                            }
+                        } else if (covers.size == 1) {
+                            AsyncImage(covers[0], null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        } else {
+                            val rows = covers.chunked(2)
+                            Column(Modifier.fillMaxSize()) {
+                                rows.forEach { row ->
+                                    Row(Modifier.weight(1f)) {
+                                        row.forEach { url ->
+                                            AsyncImage(url, null, Modifier.weight(1f).fillMaxHeight(),
+                                                contentScale = ContentScale.Crop)
+                                        }
+                                        if (row.size == 1) Box(Modifier.weight(1f).fillMaxHeight().background(Color.DarkGray))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(pl.name, color = Color.White, fontWeight = FontWeight.SemiBold,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("${pl.items.size}", color = Color.LightGray,
+                            style = MaterialTheme.typography.bodyMedium)
+                    }
+                    IconButton(onClick = { repo.deletePlaylist(pl.localId) }) {
+                        Icon(Icons.Default.Delete, stringResource(Res.string.ytm_delete), tint = Color.Gray)
+                    }
+                }
+            }
+        }
+    }
+
+    if (showDialog) {
+        AlertDialog(
+            onDismissRequest = { showDialog = false; name = "" },
+            title = { Text(stringResource(Res.string.ytm_create_playlist)) },
+            text = {
+                OutlinedTextField(
+                    value = name, onValueChange = { name = it }, singleLine = true,
+                    placeholder = { Text(stringResource(Res.string.ytm_playlist_name_hint)) },
+                    colors = TextFieldDefaults.colors(cursorColor = Green)
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (name.isNotBlank()) {
+                        repo.createPlaylist(name.trim())
+                        platform.ytmToast(Res.string.ytm_playlist_created)
+                    }
+                    name = ""; showDialog = false
+                }) { Text(stringResource(Res.string.ytm_create_playlist), color = Green) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDialog = false; name = "" }) {
+                    Text(stringResource(Res.string.cancel))
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun AlbumsSection(
+    repo: YtMusicRepository,
+    onOpenAlbum: (String, String) -> Unit
+) {
+    val albums = repo.allAlbums
+    if (albums.isEmpty()) { EmptyMessage(stringResource(Res.string.ytm_no_albums)); return }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 100.dp)) {
+        items(albums, key = { it.browseId }) { a ->
+            YtmResultRow(
+                title = a.title, subtitle = a.year?.toString() ?: "", imageUrl = a.thumbnailUrl,
+                isCircle = false,
+                trailing = {
+                    // One that is only the account's is taken out there.
+                    if (repo.isAlbumSaved(a.browseId)) IconButton(onClick = { repo.toggleSavedAlbum(a) }) {
+                        Icon(Icons.Default.Delete, stringResource(Res.string.ytm_delete), tint = Color.Gray)
+                    }
+                },
+                onClick = { onOpenAlbum(a.browseId, a.title) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ArtistsSection(
+    repo: YtMusicRepository,
+    onOpenArtist: (String, String) -> Unit
+) {
+    val artists = repo.allArtists
+    if (artists.isEmpty()) { EmptyMessage(stringResource(Res.string.ytm_no_artists)); return }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 100.dp)) {
+        items(artists, key = { it.id }) { a ->
+            YtmResultRow(
+                title = a.name, subtitle = stringResource(Res.string.ytm_artist_detail),
+                imageUrl = null, isCircle = true,
+                trailing = {
+                    if (repo.isArtistSaved(a.id)) IconButton(onClick = { repo.toggleSavedArtist(a) }) {
+                        Icon(Icons.Default.Delete, stringResource(Res.string.ytm_delete), tint = Color.Gray)
+                    }
+                },
+                onClick = { onOpenArtist(a.id, a.name) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ExploreSection(
+    results: YtmSearchResults?,
+    searching: Boolean,
+    query: String,
+    repo: YtMusicRepository,
+    onTrackClick: (List<FullTrack>, Int) -> Unit,
+    onOpenAlbum: (browseId: String, title: String) -> Unit,
+    onOpenArtist: (channelId: String, name: String) -> Unit,
+    onOpenPlaylist: (playlistId: String, title: String) -> Unit,
+    onAddToQueue: (List<FullTrack>) -> Unit,
+    onGoToQueue: () -> Unit,
+    onAddToPlaylist: (YtmTrack) -> Unit,
+    resultFilter: String,
+    currentTrackId: String?
+) {
+    if (query.isBlank()) {
+        // Default browse home so Explore isn't empty when you have nothing saved / no query yet.
+        YtmHomeFeed(repo, onTrackClick, onOpenAlbum, onOpenArtist, onOpenPlaylist, currentTrackId)
+        return
+    }
+    if (searching) {
+        Box(Modifier.fillMaxSize(), Alignment.Center) {
+            CircularProgressIndicator(color = Green)
+        }
+        return
+    }
+    if (results == null || results.isEmpty()) {
+        Box(Modifier.fillMaxSize(), Alignment.Center) {
+            Text(stringResource(Res.string.ytm_no_results), color = Color.Gray)
+        }
+        return
+    }
+    val r = results
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 100.dp)) {
+        if (r.tracks.isNotEmpty() && (resultFilter == "all" || resultFilter == "tracks")) {
+            item { YtmSectionHeader(stringResource(Res.string.ytm_section_tracks)) }
+            itemsIndexed(r.tracks) { i, t ->
+                YtmTrackListItem(
+                    track = t, index = i, currentTrackId = currentTrackId,
+                    isFavorite = repo.isFavorite(t.videoId),
+                    onFavoriteToggle = { repo.toggleFavorite(t) },
+                    onClick = { onTrackClick(r.tracks.map { it.toFullTrack() }, i) },
+                    onAddToQueue = { onAddToQueue(listOf(t.toFullTrack())) },
+                    onGoToQueue = onGoToQueue,
+                    onAddToPlaylist = { onAddToPlaylist(t) },
+                    onOpenArtist = { id, name -> onOpenArtist(id, name) },
+                    onOpenAlbum = { id, _ -> if (id.isNotBlank()) onOpenAlbum(id, "") }
+                )
+            }
+        }
+        if (r.albums.isNotEmpty() && (resultFilter == "all" || resultFilter == "albums")) {
+            item { YtmSectionHeader(stringResource(Res.string.ytm_section_albums)) }
+            items(r.albums) { a ->
+                YtmResultRow(a.title, a.year?.toString() ?: "", a.thumbnailUrl, false) {
+                    onOpenAlbum(a.browseId, a.title)
+                }
+            }
+        }
+        if (r.artists.isNotEmpty() && (resultFilter == "all" || resultFilter == "artists")) {
+            item { YtmSectionHeader(stringResource(Res.string.ytm_section_artists)) }
+            items(r.artists) { a ->
+                YtmResultRow(a.name, stringResource(Res.string.ytm_artist_detail), null, true) {
+                    onOpenArtist(a.id, a.name)
+                }
+            }
+        }
+        if (r.playlists.isNotEmpty() && (resultFilter == "all" || resultFilter == "playlists")) {
+            item { YtmSectionHeader(stringResource(Res.string.ytm_section_playlists)) }
+            items(r.playlists) { p ->
+                YtmResultRow(p.title, p.author ?: "", p.thumbnailUrl, false) {
+                    onOpenPlaylist(p.playlistId, p.title)
+                }
+            }
+        }
+    }
+}
+
+private fun YtmSearchResults.isEmpty() =
+    tracks.isEmpty() && albums.isEmpty() && artists.isEmpty() && playlists.isEmpty()
+
+@Composable
+private fun EmptyMessage(msg: String) {
+    Box(Modifier.fillMaxSize(), Alignment.Center) {
+        Text(msg, color = Color.Gray, modifier = Modifier.padding(24.dp))
+    }
+}

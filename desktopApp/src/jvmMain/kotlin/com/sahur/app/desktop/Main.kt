@@ -1,0 +1,332 @@
+// desktopApp/src/jvmMain/kotlin/com/sahur/app/desktop/Main.kt
+package com.sahur.app.desktop
+
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
+import com.sahur.app.bridge.NativeEngine
+import com.sahur.app.ui.theme.SahurTheme
+import com.sahur.app.engine.JvmPlayerBackend
+import com.sahur.app.engine.QueuePlayer
+import com.sahur.app.jam.JamSession
+import com.sahur.app.jam.JvmJamCore
+import com.sahur.app.platform.AppDirs
+import com.sahur.app.platform.FileStore
+import com.sahur.app.platform.DesktopStores
+import com.sahur.app.platform.Log
+import com.sahur.app.platform.defaultLanguage
+import com.sahur.app.ui.DesktopLinks
+import com.sahur.app.ui.DesktopSettings
+import com.sahur.app.ui.DesktopTray
+import com.sahur.app.ui.SingleInstance
+import com.sahur.app.ui.UrlScheme
+import java.io.File
+import kotlin.concurrent.thread
+import kotlin.system.exitProcess
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+
+// The computer's locale, before Settings' language replaces the JVM's default.
+private val systemLocale: java.util.Locale = java.util.Locale.getDefault()
+
+private fun applyLocale(code: String) {
+    java.util.Locale.setDefault(if (code == "system") systemLocale else java.util.Locale.forLanguageTag(code))
+}
+
+// The app itself, started by the MCP relay when it was not running: its own process, not holding the
+// agent's pipes, outliving the relay. Only from an installed launcher; a Gradle run has none.
+private fun launchDetached() {
+    val launcher = System.getProperty("jpackage.app-path") ?: return
+    ProcessBuilder(launcher)
+        .redirectInput(ProcessBuilder.Redirect.from(File(if (System.getProperty("os.name").startsWith("Windows")) "NUL" else "/dev/null")))
+        .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+        .redirectError(ProcessBuilder.Redirect.DISCARD)
+        .start()
+}
+
+/** What the MCP tools act on: the window's own player and repository (docs serie-4.x/34). */
+private class DesktopMcpHost(
+    override val player: com.sahur.app.player.PlayerController,
+    private val queuePlayer: QueuePlayer,
+) : com.sahur.app.mcp.McpHost {
+    val repo = java.util.concurrent.atomic.AtomicReference<com.sahur.app.bridge.SpotifyRepository?>(null)
+    override fun repository() = repo.get()
+    override val filesDir: java.io.File get() = AppDirs.data
+    override fun openLink(url: String): Boolean = DesktopLinks.offer(url).also { if (it) DesktopLinks.raise() }
+    override val volume: Float get() = queuePlayer.ui.value.volume
+    override fun setVolume(level: Float): Boolean {
+        queuePlayer.setVolume(level)
+        return true
+    }
+}
+
+fun main(args: Array<String>) {
+    // `--mcp`: the stdio relay an AI agent starts (docs serie-4.x/34). It talks to the Sahur already
+    // running — starting it if need be — and loads neither the core nor a window of its own.
+    if ("--mcp" in args) {
+        com.sahur.app.mcp.StdioBridge(AppDirs.data, launchApp = ::launchDetached)
+            .run(System.`in`.bufferedReader(Charsets.UTF_8), java.io.PrintStream(java.io.FileOutputStream(java.io.FileDescriptor.out), true, Charsets.UTF_8))
+        exitProcess(0)
+    }
+
+    // One Sahur per data folder. A second launch (the browser opening a sahur:// link, a link on
+    // the command line) hands its arguments to the first and leaves, before loading anything.
+    val instance = SingleInstance.claim(AppDirs.data)
+    if (instance == null && !SingleInstance.unlockable) {
+        val forwarded = SingleInstance.forward(AppDirs.data, args.toList())
+        if (!forwarded) System.err.println("Sahur is already running for ${AppDirs.data} and did not answer.")
+        exitProcess(if (forwarded) 0 else 1)
+    }
+
+    // Before anything names NativeEngine: on the desktop the library is not on java.library.path.
+    CoreLoader.install()
+    // The log viewer's buffer, from the first line on.
+    com.sahur.app.util.DesktopLogBook.install()
+    // The macOS title bar in dark, as Windows' (WindowStyle): AWT reads it before the first window.
+    System.setProperty("apple.awt.application.appearance", "NSAppearanceNameDarkAqua")
+
+    coil3.SingletonImageLoader.setSafe {
+        com.sahur.app.ui.newSahurImageLoader(
+            coil3.PlatformContext.INSTANCE,
+            AppDirs.cache,
+            DesktopStores.named(com.sahur.app.ui.AppPlatform.SETTINGS),
+        )
+    }
+
+    // The links this launch was for, and the ones later launches and macOS hand over, in the
+    // phone's `intentFlow`: the root opens them once it is up (DesktopLinks).
+    DesktopLinks.installSystemHandlers()
+    args.forEach { DesktopLinks.offer(it) }
+    instance?.let {
+        runCatching {
+            it.listen { forwarded ->
+                forwarded.forEach { link -> DesktopLinks.offer(link) }
+                DesktopLinks.raise()
+            }
+        }.onFailure { e -> Log.w("Main", "a second launch will not reach this one", e) }
+    }
+    // sahur:// for this user where the installer could not register it (Windows, Linux).
+    thread(name = "sahur-url-scheme", isDaemon = true) { UrlScheme.registerIfNeeded() }
+
+    application {
+        val scope = rememberCoroutineScope()
+        val player = remember {
+            QueuePlayer(scope, JvmPlayerBackend, FileStore(File(AppDirs.data, "player"))).also { it.restore() }
+        }
+
+        // What the shared screens (docs serie-4.x/26) take from the platform: the phone has these
+        // over Android; here they are over the desktop's folders, preferences and the core's engine.
+        val appPlatform = remember {
+            com.sahur.app.ui.DesktopAppPlatform(systemCountry = systemLocale.country).also { DesktopLinks.toasts = it }
+        }
+        val controller = remember { com.sahur.app.player.DesktopPlayerController(player, scope, appPlatform) }
+        // AI agents' tools over the same player (off until Settings turns the endpoint on).
+        val mcpHost = remember {
+            DesktopMcpHost(controller, player).also { host ->
+                com.sahur.app.mcp.DesktopMcp.install(AppDirs.data) {
+                    com.sahur.app.mcp.sahurMcpServer(host, appPlatform.appVersion)
+                }
+            }
+        }
+
+        // The language picked in Settings ("system" = the computer's), the phone's `app_language`.
+        // Applied as the JVM's default locale, which is what Compose's resources read; the window's
+        // content is recomposed under it, as Android recreates the activity.
+        var language by remember {
+            mutableStateOf(appPlatform.prefs().getString("app_language") ?: "system").also { applyLocale(it.value) }
+        }
+        val shell = remember {
+            com.sahur.app.ui.DesktopAppShell(onLanguage = { code ->
+                applyLocale(code)
+                NativeEngine.setLanguageNative(defaultLanguage())
+                language = code
+            })
+        }
+
+        // The computer's name is what the others in a Jam see, unless one is set in the Jam tab. From
+        // the environment, not InetAddress.getLocalHost(): that can wait on a reverse DNS lookup, and
+        // this runs on the UI thread.
+        val jam = remember {
+            val host = System.getenv("COMPUTERNAME") ?: System.getenv("HOSTNAME")
+            JamSession(scope, JvmJamCore, player, DesktopStores.named(null), host?.takeIf { it.isNotBlank() } ?: "Sahur desktop")
+        }
+        val appServices = remember {
+            // While the DJ speaks the music goes down to about a fifth, as on the phone, and back.
+            var volumeBeforeVoice = 1f
+            com.sahur.app.ui.DesktopAppServices(platform = appPlatform, onVoice = { speaking ->
+                if (speaking) {
+                    volumeBeforeVoice = player.ui.value.volume
+                    player.setVolume(volumeBeforeVoice * 0.22f)
+                } else {
+                    player.setVolume(volumeBeforeVoice)
+                }
+            }, jamRoom = jam, inJam = { jam.ui.collectAsState().value.role != JamSession.Role.NONE }, jamDialog = { onDismiss ->
+                androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+                    androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)) {
+                        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.size(560.dp, 640.dp)) {
+                            com.sahur.app.ui.screens.JamSection(jam)
+                        }
+                    }
+                }
+            })
+        }
+
+        // Size, place and maximised as the last run left them (WindowMemory).
+        val savedWindow = remember { WindowMemory.load() }
+        val windowState = rememberWindowState(
+            placement = savedWindow.placement,
+            position = savedWindow.position,
+            size = savedWindow.size,
+        )
+        // Hidden, not closed, when closing keeps the music playing: the tray brings it back.
+        var windowVisible by remember { mutableStateOf(true) }
+        val traySupported = remember { DesktopSettings.traySupported }
+
+        // Closing waits, briefly, for the last listen to be stored and scrobbled and the Jam room to
+        // be told: launched and then exited, all three were lost.
+        fun quit() {
+            runCatching { WindowMemory.save(windowState) }
+            // The next launch is the first again.
+            instance?.close()
+            com.sahur.app.mcp.DesktopMcp.stop()
+            // The DJ's model server is a child process: it goes with the window.
+            appServices.close()
+            runBlocking {
+                withTimeoutOrNull(3_000) {
+                    jam.leaveNow()
+                    player.close()
+                    controller.awaitScrobbles()
+                }
+            }
+            exitApplication()
+        }
+
+        // The screens wait for the core's start-up: restoring the Spotify session before the client
+        // knows its cache folder would work, and then forget what it learned.
+        var ready by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            // The same start-up the Android app does, with the desktop's folders.
+            NativeEngine.initCacheDir(AppDirs.data.absolutePath)
+            NativeEngine.initSpotifyCacheDir(AppDirs.cache.absolutePath)
+            NativeEngine.setLanguageNative(defaultLanguage())
+            player.start()
+            ready = true
+            com.sahur.app.mcp.DesktopMcp.apply(appPlatform.prefs().getBoolean(com.sahur.app.mcp.DesktopMcp.ENABLED, false))
+        }
+
+        // Closing quits, as it always did, unless Settings says to keep playing (and there is a tray
+        // to come back from).
+        fun closeRequested() {
+            if (traySupported && appPlatform.prefs().getBoolean(DesktopSettings.CLOSE_TO_TRAY, false)) {
+                runCatching { WindowMemory.save(windowState) }
+                windowVisible = false
+            } else {
+                quit()
+            }
+        }
+
+        // The phone's launcher icon, in the title bar, the taskbar and the tray.
+        val icon = androidx.compose.ui.res.painterResource("sahur.png")
+
+        // The phone's widget, as a tray icon (docs serie-4.x/27 §2.11), in the interface's language.
+        if (traySupported) {
+            key(language) {
+                DesktopTray(icon = icon, player = controller, onShow = DesktopLinks::raise, onQuit = ::quit)
+            }
+        }
+
+        Window(
+            onCloseRequest = ::closeRequested,
+            title = "Сахур",
+            icon = icon,
+            state = windowState,
+            visible = windowVisible,
+            onPreviewKeyEvent = com.sahur.app.ui.shell.ShellState::HandleKey,
+        ) {
+			val IsFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
+			androidx.compose.runtime.SideEffect {
+				com.sahur.app.ui.theme.Appearance.IsWindowActive = IsFocused && !windowState.isMinimized
+			}
+            // Narrower or shorter than this and the tablet layout gives way to the phone's.
+            LaunchedEffect(Unit) {
+                window.minimumSize = java.awt.Dimension(
+                    WindowMemory.MIN_SIZE.width.value.toInt(),
+                    WindowMemory.MIN_SIZE.height.value.toInt(),
+                )
+            }
+            // Kept as the user leaves it, a moment after they stop moving it.
+            LaunchedEffect(windowState) {
+                snapshotFlow { listOf(windowState.placement, windowState.position, windowState.size, windowState.isMinimized) }
+                    .collectLatest {
+                        delay(500)
+                        runCatching { WindowMemory.save(windowState) }
+                    }
+            }
+            // Up and in front: a second launch, a link, the tray, the Dock, the media overlay.
+            LaunchedEffect(Unit) {
+                DesktopLinks.raiseRequests.collect {
+                    windowVisible = true
+                    window.isVisible = true
+                    windowState.isMinimized = false
+                    window.toFront()
+                    // Windows keeps a window from taking the foreground on its own; a moment on top
+                    // is what lets it come up over the browser that opened the link.
+                    window.isAlwaysOnTop = true
+                    window.isAlwaysOnTop = false
+                    window.requestFocus()
+                }
+            }
+            // The window's native handle is what Windows attaches the media overlay to.
+            val handle = window.windowHandle
+            LaunchedEffect(handle) { com.sahur.app.engine.WindowStyle.darkFrame(handle) }
+            LaunchedEffect(handle) {
+                MediaKeys.run(
+                    player = player,
+                    windowHandle = handle,
+                    onRaise = DesktopLinks::raise,
+                    onQuit = ::quit,
+                )
+            }
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.sahur.app.ui.LocalAppPlatform provides appPlatform,
+                com.sahur.app.ui.LocalAppServices provides appServices,
+                com.sahur.app.player.LocalPlayer provides controller,
+            ) {
+                // The repository the phone's screens read, created once the core knows its folders.
+                val repo = remember(ready) {
+                    if (ready) com.sahur.app.bridge.SpotifyRepository(appPlatform, com.sahur.app.ui.DesktopLocalMusicScanner()) else null
+                }
+                androidx.compose.runtime.SideEffect { mcpHost.repo.set(repo) }
+                androidx.compose.runtime.key(language) {
+                    com.sahur.app.ui.RememberStringEnvironment()
+                    SahurTheme {
+                        androidx.compose.foundation.layout.Box {
+                            // The phone's app, as the tablet lays it out (docs serie-4.x/26).
+                            if (repo != null) {
+                                com.sahur.app.ui.SahurApp(
+                                    spotifyRepo = repo,
+                                    shell = shell,
+                                    intentFlow = DesktopLinks.intents,
+                                )
+                            }
+                            com.sahur.app.ui.Toasts(appPlatform.toasts, androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.BottomCenter))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

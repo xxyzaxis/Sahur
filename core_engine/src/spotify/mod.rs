@@ -1,0 +1,18 @@
+// core_engine/src/spotify/mod.rs
+//
+// Spotify plugin module: complete metadata provider with auth, user library,
+// albums, artists, playlists, tracks, search, and browse functionality.
+
+pub mod client;
+pub mod models;
+pub mod user;
+pub mod album;
+pub mod artist;
+pub mod playlist;
+pub mod track;
+pub mod search;
+pub mod browse;
+pub mod canvas;
+pub mod lyrics;
+pub mod credits;
+pub mod about;

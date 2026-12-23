@@ -1,0 +1,8 @@
+// sharedUi/src/androidMain/kotlin/com/sahur/app/ui/PlatformBackHandler.android.kt
+package com.sahur.app.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.Composable
+
+@Composable
+actual fun PlatformBackHandler(enabled: Boolean, onBack: () -> Unit) = BackHandler(enabled, onBack)

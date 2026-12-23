@@ -1,0 +1,489 @@
+@file:Suppress("SpellCheckingInspection")
+@file:SuppressLint("UseKtx")
+
+package com.sahur.app.ui.screens
+
+import com.sahur.app.ui.theme.AppShape
+import com.sahur.app.ui.theme.DarkSurface
+import com.sahur.app.ui.theme.Accent
+import android.annotation.SuppressLint
+import android.content.Context
+import android.widget.Toast
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.edit
+import com.sahur.app.R
+import com.sahur.app.Screen
+import com.sahur.app.bridge.SpotifyRepository
+import com.sahur.app.bridge.YtMusicRepository
+import com.sahur.app.ui.SettingsSlot
+import com.sahur.app.ui.ShellHost
+import com.yausername.youtubedl_android.YoutubeDL
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/**
+ * The Settings sections only Android has, at the shared screen's slots (docs serie-4.x/27, phase E):
+ * what SettingsScreen drew inline before its frame, the menu and the portable sections (language,
+ * Sahur link, session, version) moved to :sharedUi.
+ */
+@Composable
+fun AndroidSettingsSections(slot: SettingsSlot, host: ShellHost) {
+    val context = LocalContext.current
+    when (slot) {
+        SettingsSlot.GENERAL -> GeneralCategory(
+            spotifyRepository = host.spotifyRepo,
+            ytmRepository = host.ytmRepo,
+            onNavigateMatchEditor = { host.navigate(Screen.MatchEditor) },
+        )
+        SettingsSlot.GENERAL_DJ -> DjSettingsSection()
+        SettingsSlot.AUDIO -> {
+            // First: without the Doze exemption nothing below matters, because playback stops
+            // between songs with the screen off no matter which backend resolves the stream.
+            BatteryOptimizationSection(context)
+        }
+        // After the lyrics providers, which the shared screen draws between the two.
+        SettingsSlot.AUDIO_SOURCES -> {
+            // Order: local music, then the audio backends.
+            LocalMusicSection()
+            AudioBackendsSection(context)
+            // Right after the chain: it is the same decision ("what plays my music"), even
+            // though it cannot live inside the chain itself.
+            WebPlayerSection(context)
+            // Shared with the desktop (SettingsAudioSourcesSections.kt).
+            InvidiousBackendSection()
+            DeezerBackendSection()
+            SubsonicBackendSection()
+        }
+        SettingsSlot.DOWNLOADS -> DownloadsCategory(context) { host.navigate(Screen.CustomDownload) }
+        SettingsSlot.INTEGRATIONS -> {
+            AndroidAutoPreviewSection(context)
+            TravelMapSection(context)
+        }
+        SettingsSlot.ADVANCED -> {
+            UpdatesSection(context)
+            LoggingSection(context) { host.navigate(Screen.LogViewer) }
+            SpotifyHashInspectorSection()
+        }
+    }
+}
+
+/** The update check in Settings' top bar (only in the root menu), with the dialog it opens. */
+@Composable
+fun AndroidSettingsActions() {
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    // State for the update checker (refresh icon in the top bar).
+    var isCheckingUpdate by remember { mutableStateOf(false) }
+    var manualUpdate by remember { mutableStateOf<com.sahur.app.update.AppUpdate.UpdateInfo?>(null) }
+    val updateUpToDateMsg = stringResource(R.string.update_up_to_date)
+    val updateCheckFailedMsg = stringResource(R.string.update_check_failed)
+
+    manualUpdate?.let { info ->
+        com.sahur.app.update.UpdateAvailableDialog(info = info, onDismiss = { manualUpdate = null })
+    }
+    if (isCheckingUpdate) {
+        CircularProgressIndicator(
+            color = Accent, strokeWidth = 2.dp,
+            modifier = Modifier.size(20.dp).padding(end = 4.dp)
+        )
+        Spacer(Modifier.width(8.dp))
+    } else {
+        IconButton(onClick = {
+            isCheckingUpdate = true
+            coroutineScope.launch {
+                val res = runCatching { com.sahur.app.update.AppUpdate.check(context) }
+                isCheckingUpdate = false
+                res.onSuccess { info ->
+                    if (info != null) manualUpdate = info
+                    else Toast.makeText(context, updateUpToDateMsg, Toast.LENGTH_SHORT).show()
+                }.onFailure {
+                    Toast.makeText(context, updateCheckFailedMsg, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }) {
+            Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.update_check), tint = Color.White)
+        }
+    }
+}
+
+/**
+ * The "General" category's sections only Android has: the yt-dlp engine, storage and caches, data
+ * import/export and Drive. It was the `else` branch of SettingsScreen, inline — 1,400 lines plus 280
+ * of state declared at the top of a function that used none of it anywhere else (4.7). The language,
+ * the Sahur link, the session and the version moved to :sharedUi (docs serie-4.x/27), and the DJ to
+ * [DjSettingsSection], which the shared screen draws between them.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun GeneralCategory(
+    spotifyRepository: SpotifyRepository,
+    ytmRepository: YtMusicRepository?,
+    onNavigateMatchEditor: () -> Unit,
+) {
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val prefs = context.getSharedPreferences("sahur_settings", Context.MODE_PRIVATE)
+    var isUpdatingYtDlp by remember { mutableStateOf(false) }
+    var ytDlpVersion by remember { mutableStateOf(YoutubeDL.getInstance().version(context) ?: "Unknown") }
+    var isNightly by remember { mutableStateOf(prefs.getString("ytdlp_channel", "NIGHTLY") == "NIGHTLY") }
+
+    // The downloads folder, local music, and log capture moved to their own categories
+    // (Downloads / Audio and backends / Advanced), each with its own state in the extracted section.
+
+
+
+
+    // Update dialog launched from the manual check (refresh icon).
+    Column {
+                val ytDlpUpdatedMsg = stringResource(R.string.settings_ytdlp_updated)
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = stringResource(R.string.settings_extraction_engine),
+                    color = Accent,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = DarkSurface),
+                    shape = AppShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text("yt-dlp", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.settings_ytdlp_current_version, ytDlpVersion), color = Color.Gray, fontSize = 14.sp)
+                            }
+                            IconButton(
+                                onClick = {
+                                    if (isUpdatingYtDlp) return@IconButton
+                                    isUpdatingYtDlp = true
+                                    coroutineScope.launch {
+                                        withContext(Dispatchers.IO) {
+                                            try {
+                                                val channel = if (isNightly) YoutubeDL.UpdateChannel.NIGHTLY else YoutubeDL.UpdateChannel.STABLE
+                                                YoutubeDL.getInstance().updateYoutubeDL(context, channel)
+                                            } catch (e: Exception) {
+                                                e.printStackTrace()
+                                            }
+                                        }
+                                        ytDlpVersion = YoutubeDL.getInstance().version(context) ?: "Unknown"
+                                        isUpdatingYtDlp = false
+                                        Toast.makeText(context, ytDlpUpdatedMsg, Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            ) {
+                                if (isUpdatingYtDlp) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(24.dp),
+                                        color = Accent,
+                                        strokeWidth = 2.dp
+                                    )
+                                } else {
+                                    Icon(Icons.Default.Refresh, contentDescription = "Actualizar", tint = Color.White)
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(stringResource(R.string.settings_nightly_version), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                Text(stringResource(R.string.settings_nightly_desc), color = Color.Gray, fontSize = 12.sp)
+                            }
+                            Switch(
+                                checked = isNightly,
+                                onCheckedChange = { checked ->
+                                    isNightly = checked
+                                    prefs.edit { putString("ytdlp_channel", if (checked) "NIGHTLY" else "STABLE") }
+                                },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = Color.White,
+                                    checkedTrackColor = Accent
+                                )
+                            )
+                        }
+                    
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        var highQualityVideo by remember { mutableStateOf(prefs.getBoolean("high_quality_video", true)) }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(stringResource(R.string.settings_max_video_quality), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                Text(stringResource(R.string.settings_max_video_quality_desc), color = Color.Gray, fontSize = 12.sp)
+                            }
+                            Switch(
+                                checked = highQualityVideo,
+                                onCheckedChange = { checked ->
+                                    highQualityVideo = checked
+                                    prefs.edit { putBoolean("high_quality_video", checked) }
+                                },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = Color.White,
+                                    checkedTrackColor = Accent
+                                )
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        var canvasFitWidth by remember { mutableStateOf(prefs.getBoolean("canvas_fit_width", true)) }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(stringResource(R.string.settings_canvas_fit_title), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                Text(stringResource(R.string.settings_canvas_fit_desc), color = Color.Gray, fontSize = 12.sp)
+                            }
+                            Switch(
+                                checked = canvasFitWidth,
+                                onCheckedChange = { checked ->
+                                    canvasFitWidth = checked
+                                    prefs.edit { putBoolean("canvas_fit_width", checked) }
+                                },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = Color.White,
+                                    checkedTrackColor = Accent
+                                )
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            stringResource(R.string.settings_ytdlp_desc),
+                            color = Color.Gray,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+
+
+
+                CacheStorageSection(onReloadLocalData = { spotifyRepository.reloadLocalUserData() })
+
+                AdvancedDataSection(onNavigateMatchEditor = onNavigateMatchEditor)
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Google Drive sync (shared with the desktop and iOS since 5.x).
+                com.sahur.app.ui.screens.DriveSyncSection(spotifyRepository, ytmRepository)
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Storage breakdown section.
+                Text(
+                    text = stringResource(R.string.settings_storage),
+                    color = Accent,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = DarkSurface),
+                    shape = AppShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        // Measured off the main thread, once per visit (4.7). It walks every file the app
+                        // keeps - the yt-dlp Python install alone is thousands of them - and opens the APK
+                        // as a zip. Done inline in composition, as it was, that ran on the main thread on
+                        // every recomposition: most of the seconds this screen took to appear.
+                        val sizes by androidx.compose.runtime.produceState<StorageSizes?>(null) {
+                            value = withContext(Dispatchers.IO) { measureStorage(context) }
+                        }
+                        val measured = sizes ?: StorageSizes()
+                        val ytdlpBinaryBytes = measured.ytdlp
+                        val ffmpegBinaryBytes = measured.ffmpeg
+                        val ffprobeBinaryBytes = measured.ffprobe
+                        val localMusicCacheBytes = measured.localMusic
+                        val spotifyCacheBytes = measured.spotify
+                        val userDataBytes = measured.userData
+                        val audioCacheBytes = measured.audioCache
+                        val imageCacheBytes = measured.imageCache
+                        val totalBytes = measured.total
+
+                        fun formatBytesLocal(bytes: Long): String = when {
+                            bytes >= 1024L * 1024 * 1024 -> "%.1f GB".format(bytes / (1024.0 * 1024 * 1024))
+                            bytes >= 1024 * 1024 -> "%.1f MB".format(bytes / (1024.0 * 1024))
+                            bytes >= 1024 -> "%.1f KB".format(bytes / 1024.0)
+                            else -> "$bytes B"
+                        }
+
+                        // Storage breakdown rows
+                        @Composable
+                        fun StorageRow(label: String, bytes: Long, color: Color) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(modifier = Modifier.size(10.dp).clip(AppShape(2.dp)).background(color))
+                                    Spacer(modifier = Modifier.padding(start = 8.dp).width(8.dp))
+                                    Text(label, color = Color.LightGray, fontSize = 13.sp)
+                                }
+                                Text(formatBytesLocal(bytes), color = Color.White, fontSize = 13.sp)
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(4.dp))
+                        if (ytdlpBinaryBytes > 0) StorageRow("yt-dlp (Python Env)", ytdlpBinaryBytes, Color(0xFFE91E63))
+                        if (ffmpegBinaryBytes > 0) StorageRow("FFmpeg Binary", ffmpegBinaryBytes, Color(0xFF9C27B0))
+                        if (ffprobeBinaryBytes > 0) StorageRow("FFprobe Binary", ffprobeBinaryBytes, Color(0xFF673AB7))
+                        if (localMusicCacheBytes > 0) StorageRow("Local Music Cache", localMusicCacheBytes, Color(0xFF00BCD4))
+                        if (spotifyCacheBytes > 0) StorageRow("Spotify Cache", spotifyCacheBytes, Color(0xFF8BC34A))
+                        StorageRow("Other User Data", userDataBytes, Accent)
+                        StorageRow("Audio Cache", audioCacheBytes, Color(0xFFFF9800))
+                        StorageRow("Image Cache", imageCacheBytes, Color(0xFF2196F3))
+                        Spacer(modifier = Modifier.height(4.dp))
+                        StorageRow("Total", totalBytes, Color.White)
+
+                        Spacer(modifier = Modifier.height(16.dp))
+                        // Storage donut chart.
+                        val chartColors = listOf(Color(0xFFE91E63), Color(0xFF9C27B0), Color(0xFF673AB7), Color(0xFF00BCD4), Color(0xFF8BC34A), Accent, Color(0xFFFF9800), Color(0xFF2196F3))
+                        val chartValues = listOf(ytdlpBinaryBytes.toFloat(), ffmpegBinaryBytes.toFloat(), ffprobeBinaryBytes.toFloat(), localMusicCacheBytes.toFloat(), spotifyCacheBytes.toFloat(), userDataBytes.toFloat(), audioCacheBytes.toFloat(), imageCacheBytes.toFloat())
+                        val totalForChart = chartValues.sum()
+                        if (totalForChart > 0) {
+                            Box(
+                                modifier = Modifier.fillMaxWidth().height(160.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Canvas(modifier = Modifier.size(140.dp)) {
+                                    val strokeWidth = 14.dp.toPx()
+                                    val radius = (size.minDimension - strokeWidth) / 2
+                                    val topLeft = Offset(
+                                        (size.width - radius * 2) / 2,
+                                        (size.height - radius * 2) / 2
+                                    )
+                                    val arcSize = Size(radius * 2, radius * 2)
+                                    var startAngle = -90f
+                                    for (i in chartValues.indices) {
+                                        if (chartValues[i] > 0) {
+                                            val sweep = (chartValues[i] / totalForChart) * 360f
+                                            drawArc(
+                                                color = chartColors[i],
+                                                startAngle = startAngle,
+                                                sweepAngle = sweep,
+                                                useCenter = false,
+                                                topLeft = topLeft,
+                                                size = arcSize,
+                                                style = Stroke(width = strokeWidth)
+                                            )
+                                            startAngle += sweep
+                                        }
+                                    }
+                                }
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(formatBytesLocal(totalBytes), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.common_total), color = Color.Gray, fontSize = 11.sp)
+                                }
+                            }
+                        }
+
+                    }
+                }
+
+    }
+}
+
+/** What the storage breakdown in General shows, in bytes. All zero until measured. */
+private data class StorageSizes(
+    val ytdlp: Long = 0, val ffmpeg: Long = 0, val ffprobe: Long = 0,
+    val localMusic: Long = 0, val spotify: Long = 0, val userData: Long = 0,
+    val audioCache: Long = 0, val imageCache: Long = 0, val total: Long = 0,
+)
+
+/** Walks the app's directories and reads the bundled binaries' sizes. Disk-heavy: call it off the main thread. */
+private fun measureStorage(context: Context): StorageSizes {
+    fun File.dirSize(): Long {
+        if (!exists()) return 0L
+        return if (isDirectory) listFiles()?.sumOf { it.dirSize() } ?: 0L else length()
+    }
+    val filesDir = context.filesDir
+    val cacheDir = context.cacheDir
+    val ytdlp = File(context.noBackupFilesDir, "youtubedl-android").dirSize()
+    var ffmpeg = 0L
+    var ffprobe = 0L
+    runCatching {
+        java.util.zip.ZipFile(context.applicationInfo.sourceDir).use { apk ->
+            for (entry in apk.entries()) {
+                if (entry.name.endsWith("libffmpeg.zip.so")) ffmpeg = entry.size
+                if (entry.name.endsWith("libffprobe.zip.so")) ffprobe = entry.size
+            }
+        }
+    }
+    val localMusic = File(filesDir, "covers").dirSize() + File(filesDir, "local_music_cache.json").length()
+    val spotify = listOf(
+        "spotify_liked_tracks_cache.json", "spotify_saved_playlists_cache.json",
+        "spotify_saved_albums_cache.json", "spotify_followed_artists_cache.json"
+    ).sumOf { File(filesDir, it).length() }
+    val allFiles = filesDir.dirSize()
+    val audio = File(cacheDir, "audio_cache").dirSize()
+    val images = File(cacheDir, "image_cache").dirSize()
+    return StorageSizes(
+        ytdlp = ytdlp, ffmpeg = ffmpeg, ffprobe = ffprobe,
+        localMusic = localMusic, spotify = spotify,
+        userData = maxOf(0L, allFiles - (localMusic + spotify)),
+        audioCache = audio, imageCache = images,
+        total = allFiles + audio + images + ytdlp + ffmpeg,
+    )
+}

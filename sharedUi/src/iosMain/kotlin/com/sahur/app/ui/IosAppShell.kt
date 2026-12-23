@@ -1,0 +1,248 @@
+// sharedUi/src/iosMain/kotlin/com/sahur/app/ui/IosAppShell.kt
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
+package com.sahur.app.ui
+
+import com.sahur.app.ui.theme.DarkBackground
+import com.sahur.app.ui.theme.Accent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.UIKitView
+import com.sahur.app.Screen
+import com.sahur.app.ui.resources.Res
+import com.sahur.app.ui.resources.cancel
+import com.sahur.app.ui.resources.desktop_sign_in_cookie
+import com.sahur.app.ui.resources.desktop_sign_in_help
+import com.sahur.app.ui.resources.desktop_sign_in_paste_instead
+import com.sahur.app.ui.resources.feature_not_on_platform
+import com.sahur.app.ui.resources.spotify_sign_in
+import kotlinx.cinterop.cValue
+import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.stringResource
+import platform.CoreGraphics.CGRectZero
+import platform.Foundation.NSHTTPCookie
+import platform.Foundation.NSURL
+import platform.Foundation.NSURLRequest
+import platform.WebKit.WKWebView
+import platform.WebKit.WKWebViewConfiguration
+import platform.WebKit.WKWebsiteDataStore
+
+private val Background: androidx.compose.ui.graphics.Color get() = DarkBackground
+
+/**
+ * [AppShell] on iOS. Signing in is the phone's: Spotify's login page, here in a WKWebView over a
+ * cookie jar of its own, and the `sp_dc` cookie it leaves. Pasting the cookie stays, for whoever
+ * prefers it. The screens not moved yet say so, with a way back.
+ */
+class IosAppShell(private val onLanguage: (String) -> Unit) : AppShell {
+    @Composable
+    override fun SignIn(onLogin: (String) -> Unit, onCancel: () -> Unit) {
+        var pasting by remember { mutableStateOf(false) }
+        if (pasting) {
+            PasteSignIn(onLogin, onCancel)
+        } else {
+            WebSignIn(onLogin, onCancel, onPaste = { pasting = true })
+        }
+    }
+
+    @Composable
+    private fun WebSignIn(onLogin: (String) -> Unit, onCancel: () -> Unit, onPaste: () -> Unit) {
+        val loggedIn by rememberUpdatedState(onLogin)
+        // A jar of its own that dies with the view: every sign-in starts clean, and the cookie goes
+        // nowhere but the Keychain.
+        val web = remember {
+            val config = WKWebViewConfiguration().apply { websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore() }
+            WKWebView(frame = cValue { CGRectZero }, configuration = config).apply {
+                val url = "https://accounts.spotify.com/${IosLocale.languageCode}/login?continue=https%3A%2F%2Fopen.spotify.com%2F"
+                loadRequest(NSURLRequest(uRL = NSURL(string = url)))
+            }
+        }
+        // The cookie store has no "changed" a Kotlin caller can rely on; this looks every half second
+        // while the page is up, and the answer is one cookie.
+        LaunchedEffect(web) {
+            var done = false
+            while (!done) {
+                web.configuration.websiteDataStore.httpCookieStore.getAllCookies { cookies ->
+                    val spDc = cookies?.mapNotNull { it as? NSHTTPCookie }?.firstOrNull { it.name == "sp_dc" }?.value
+                    if (!done && !spDc.isNullOrBlank()) {
+                        done = true
+                        loggedIn(spDc)
+                    }
+                }
+                delay(500)
+            }
+        }
+        DisposableEffect(web) { onDispose { web.stopLoading() } }
+        Column(Modifier.fillMaxSize().background(Background).statusBarsPadding()) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel), color = Accent) }
+                TextButton(onClick = onPaste) { Text(stringResource(Res.string.desktop_sign_in_paste_instead), color = Accent) }
+            }
+            UIKitView(factory = { web }, modifier = Modifier.fillMaxSize())
+        }
+    }
+
+    /** Google's page for the YouTube Music account, over a jar that dies with it. */
+    override val ytmSignIn: @Composable (onCookie: (String) -> Unit, onCancel: () -> Unit) -> Unit = { onCookie, onCancel ->
+        val signedIn by rememberUpdatedState(onCookie)
+        val web = remember {
+            val config = WKWebViewConfiguration().apply { websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore() }
+            WKWebView(frame = cValue { CGRectZero }, configuration = config).apply {
+                val url = "https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fmusic.youtube.com%2F"
+                loadRequest(NSURLRequest(uRL = NSURL(string = url)))
+            }
+        }
+        LaunchedEffect(web) {
+            var done = false
+            while (!done) {
+                // Only once back on the site: Google sets part of them before the sign-in ends.
+                if (web.URL?.host == "music.youtube.com") {
+                    web.configuration.websiteDataStore.httpCookieStore.getAllCookies { cookies ->
+                        val ofSite = cookies.orEmpty().mapNotNull { it as? NSHTTPCookie }.filter { it.domain.endsWith("youtube.com") }
+                        if (!done && ofSite.any { it.name == "SAPISID" }) {
+                            done = true
+                            signedIn(ofSite.joinToString("; ") { "${it.name}=${it.value}" })
+                        }
+                    }
+                }
+                delay(500)
+            }
+        }
+        DisposableEffect(web) { onDispose { web.stopLoading() } }
+        Column(Modifier.fillMaxSize().background(Background).statusBarsPadding()) {
+            TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel), color = Accent) }
+            UIKitView(factory = { web }, modifier = Modifier.fillMaxSize())
+        }
+    }
+
+    /** The `sp_dc` cookie pasted by hand. */
+    @Composable
+    private fun PasteSignIn(onLogin: (String) -> Unit, onCancel: () -> Unit) {
+        var cookie by remember { mutableStateOf("") }
+        Column(
+            Modifier.fillMaxSize().background(Background).statusBarsPadding().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(stringResource(Res.string.desktop_sign_in_help), color = Color.LightGray)
+            OutlinedTextField(
+                value = cookie,
+                onValueChange = { cookie = it.trim() },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = { Text(stringResource(Res.string.desktop_sign_in_cookie)) },
+                visualTransformation = PasswordVisualTransformation(),
+            )
+            Button(
+                enabled = cookie.isNotBlank(),
+                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
+                onClick = { onLogin(cookie) },
+            ) { Text(stringResource(Res.string.spotify_sign_in)) }
+            TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel), color = Accent) }
+        }
+    }
+
+    // Each sign-in's jar dies with its view: nothing to clear.
+    override fun onLoginFailed() = Unit
+
+    @Composable
+    override fun StartupEffects(host: ShellHost) = com.sahur.app.ui.screens.DriveAutoSync(host.spotifyRepo, host.ytmRepo)
+
+    @Composable
+    override fun SystemBars(landscape: Boolean) = Unit
+
+    override suspend fun resolveMapsLink(url: String): Screen.TravelWithDestination? = null
+
+    @Composable
+    override fun PlatformScreen(screen: Screen, host: ShellHost) {
+        if (screen is Screen.AudioLab) {
+            com.sahur.app.ui.screens.AudioLabScreen(onBack = host.back)
+            return
+        }
+        Column(
+            Modifier.fillMaxSize().background(Background).statusBarsPadding().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(stringResource(Res.string.feature_not_on_platform), color = Color.LightGray)
+            TextButton(onClick = host.back) { Text(stringResource(Res.string.cancel), color = Accent) }
+        }
+    }
+
+    // The sections iOS has, in the phone's order; what is not here is said at the end of the category.
+    @Composable
+    override fun SettingsSections(slot: SettingsSlot, host: ShellHost) {
+        when (slot) {
+            SettingsSlot.GENERAL -> {
+                com.sahur.app.ui.screens.CacheStorageSection()
+                com.sahur.app.ui.screens.AdvancedDataSection()
+                com.sahur.app.ui.screens.DriveSyncSection(host.spotifyRepo, host.ytmRepo)
+            }
+            SettingsSlot.AUDIO -> Unit
+            SettingsSlot.GENERAL_DJ -> com.sahur.app.ui.screens.DjSettingsSection()
+            SettingsSlot.AUDIO_SOURCES -> {
+                com.sahur.app.ui.screens.LocalMusicSection()
+                com.sahur.app.ui.screens.AudioSourcesOrderSection()
+                com.sahur.app.ui.screens.AutoplayRadioSection()
+                com.sahur.app.ui.screens.BlocklistSection()
+                com.sahur.app.ui.screens.NormalizeVolumeSection()
+                com.sahur.app.ui.screens.EqualizerSection()
+                com.sahur.app.ui.screens.AutoEqSection()
+                com.sahur.app.ui.screens.StereoToolsSection()
+                com.sahur.app.ui.screens.FadeBetweenSongsSection()
+                com.sahur.app.ui.screens.PreviousButtonSection()
+                com.sahur.app.ui.screens.ShuffleSection()
+                com.sahur.app.ui.screens.PauseFadeSection()
+                com.sahur.app.ui.screens.SkipSilenceSection()
+                com.sahur.app.ui.screens.DataExportSection()
+                com.sahur.app.ui.screens.ListenBrainzSection()
+                com.sahur.app.ui.screens.LastFmSection()
+                com.sahur.app.ui.screens.InvidiousBackendSection()
+                com.sahur.app.ui.screens.DeezerBackendSection()
+                com.sahur.app.ui.screens.SubsonicBackendSection()
+            }
+            SettingsSlot.DOWNLOADS -> com.sahur.app.ui.screens.DownloadFolderSection()
+            SettingsSlot.INTEGRATIONS ->
+                Text(stringResource(Res.string.feature_not_on_platform), color = Color.Gray)
+            SettingsSlot.ADVANCED -> {
+                com.sahur.app.ui.screens.DiagnosticsSection(onViewLogs = { host.navigate(Screen.LogViewer) })
+                com.sahur.app.ui.screens.SpotifyHashInspectorSection()
+            }
+        }
+    }
+
+    @Composable
+    override fun EasterEggPage(url: String, onClose: () -> Unit) {
+        val platform = LocalAppPlatform.current
+        LaunchedEffect(url) {
+            platform.openUrl(url)
+            onClose()
+        }
+    }
+
+    @Composable
+    override fun SettingsActions(host: ShellHost) = Unit
+
+    override fun applyLanguage(code: String) = onLanguage(code)
+}

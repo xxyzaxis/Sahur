@@ -1,0 +1,195 @@
+name: windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the build as a release
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      DRIVE_APPAUTH_CLIENT_ID: ${{ secrets.DRIVE_APPAUTH_CLIENT_ID }}
+      DRIVE_APPAUTH_CLIENT_SECRET: ${{ secrets.DRIVE_APPAUTH_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            core_engine -> target/desktop
+            desktopApp/login -> ../build/login-target
+            desktopApp/installer
+          key: desktop
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v5
+      - shell: bash
+        run: ./gradlew -Psahur.desktop=true :desktopApp:createDistributable --no-daemon
+      - name: Launch the app
+        shell: pwsh
+        run: |
+          $app = "desktopApp/build/compose/binaries/main/app/Sahur"
+          New-Item -ItemType Directory -Force check, "$HOME/Music" | Out-Null
+          python -c "import math,struct,sys,wave;w=wave.open(sys.argv[1],'wb');w.setparams((1,2,22050,0,'NONE',''));w.writeframes(b''.join(struct.pack('<h',int(3000*math.sin(i/20))) for i in range(22050*40)))" "$HOME/Music/Test Tone.wav"
+          foreach ($run in 1..4) {
+            $watch = [Diagnostics.Stopwatch]::StartNew()
+            Start-Process "$app/Sahur.exe"
+            $window = $null
+            while (-not $window -and $watch.Elapsed.TotalSeconds -lt 60) {
+              Start-Sleep -Milliseconds 50
+              $window = Get-Process Sahur -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+            }
+            if (-not $window) { throw "no window after 60 s" }
+            "run ${run}: window after $([math]::Round($watch.Elapsed.TotalSeconds, 2)) s"
+            Start-Sleep 12
+            if ($window.HasExited) { throw "the app closed by itself" }
+            if ($run -eq 1) {
+              Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+              $area = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+              $image = [Drawing.Bitmap]::new($area.Width, $area.Height)
+              [Drawing.Graphics]::FromImage($image).CopyFromScreen(0, 0, 0, 0, $image.Size)
+              $image.Save("$PWD/check/windows.png")
+            }
+            $window.Refresh()
+            $before = $window.TotalProcessorTime.TotalMilliseconds
+            Start-Sleep 10
+            $window.Refresh()
+            "run ${run}: idle CPU $([math]::Round(($window.TotalProcessorTime.TotalMilliseconds - $before) / 100, 2))% of one core, private memory $([int]($window.PrivateMemorySize64 / 1MB)) MB, working set $([int]($window.WorkingSet64 / 1MB)) MB"
+            $window.CloseMainWindow() | Out-Null
+            if (-not $window.WaitForExit(30000)) { throw "the app did not close" }
+            Get-Process Sahur -ErrorAction SilentlyContinue | Wait-Process -Timeout 20
+          }
+          "class archive: $(Test-Path "$app/app/sahur.jsa")"
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ver = [regex]::Match((Get-Content app/build.gradle.kts -Raw), 'versionName = "([^"]+)"').Groups[1].Value
+          New-Item -ItemType Directory -Force release-out, check | Out-Null
+          Push-Location desktopApp/installer
+          cargo test --release
+          if ($LASTEXITCODE) { throw "installer tests failed" }
+          cargo build --release --locked
+          if ($LASTEXITCODE) { throw "installer build failed" }
+          Pop-Location
+          $bin = "desktopApp/installer/target/release"
+          $setup = "$PWD/release-out/Sahur-$ver-windows-x86_64-setup.exe"
+          & "$bin/sahur-pack.exe" "--stub=$bin/sahur-setup.exe" "--app=desktopApp/build/compose/binaries/main/app/Sahur" "--version=$ver" "--out=$setup"
+          if ($LASTEXITCODE) { throw "packing failed" }
+          "SETUP=$setup" >> $env:GITHUB_ENV
+          "VER=$ver" >> $env:GITHUB_ENV
+          Get-ChildItem release-out | Format-Table Name, Length
+      - name: Check the installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dir = "$env:LOCALAPPDATA\Programs\Sahur"
+          $image = "desktopApp/build/compose/binaries/main/app/Sahur"
+          $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Sahur"
+          $name = -join [char[]](0x421, 0x430, 0x445, 0x443, 0x440)
+          $links = @("$([Environment]::GetFolderPath('Desktop'))\$name.lnk", "$([Environment]::GetFolderPath('Programs'))\$name.lnk")
+
+          function Run($exe, $options) {
+            $p = Start-Process $exe -ArgumentList $options -PassThru
+            $null = $p.Handle
+            if (-not $p.WaitForExit(180000)) { throw "$exe $options did not finish" }
+            if ($p.ExitCode) { Get-Content "$env:TEMP\sahur-setup.log"; throw "$exe $options answered $($p.ExitCode)" }
+          }
+          function WaitApp {
+            foreach ($i in 1..600) {
+              $w = Get-Process Sahur -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Path -like "$dir\*" } | Select-Object -First 1
+              if ($w) { return $w }
+              Start-Sleep -Milliseconds 50
+            }
+            throw "the installed app showed no window"
+          }
+          function Shot($file) {
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $i = [Drawing.Bitmap]::new($b.Width, $b.Height)
+            [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size)
+            $i.Save("$PWD/check/$file.png")
+          }
+
+          $ui = Start-Process $env:SETUP -PassThru
+          Start-Sleep 10
+          Shot "installer-welcome"
+          if ($ui.HasExited) { throw "the installer window closed by itself" }
+          $ui.CloseMainWindow() | Out-Null
+          if (-not $ui.WaitForExit(15000)) { throw "the installer window did not close" }
+
+          Run $env:SETUP @("--silent")
+          foreach ($f in "Sahur.exe", "app\sahur.jsa", "uninstall.exe", "sahur-install.json") { if (-not (Test-Path "$dir\$f")) { throw "$f is missing" } }
+          foreach ($f in Get-ChildItem "$image/app", "$image/runtime" -Recurse -File) {
+            $relative = $f.FullName.Substring((Resolve-Path $image).Path.Length)
+            $there = Get-Item "$dir$relative"
+            if ($there.Length -ne $f.Length -or ([DateTimeOffset]$there.LastWriteTimeUtc).ToUnixTimeSeconds() -ne ([DateTimeOffset]$f.LastWriteTimeUtc).ToUnixTimeSeconds()) { throw "$relative differs" }
+          }
+          $entry = Get-ItemProperty $key
+          if ($entry.DisplayName -ne $name -or $entry.DisplayVersion -ne $env:VER -or $entry.InstallLocation -ne $dir) { throw "wrong uninstall entry" }
+          foreach ($l in $links) { if (-not (Test-Path $l)) { throw "$l is missing" } }
+
+          $archive = (Get-Item "$dir\app\sahur.jsa").LastWriteTimeUtc
+          $watch = [Diagnostics.Stopwatch]::StartNew()
+          Start-Process "$dir\Sahur.exe"
+          $window = WaitApp
+          "first launch after installing: window after $([math]::Round($watch.Elapsed.TotalSeconds, 2)) s"
+          Start-Sleep 10
+          $window.CloseMainWindow() | Out-Null
+          if (-not $window.WaitForExit(30000)) { throw "the installed app did not close" }
+          Get-Process Sahur -ErrorAction SilentlyContinue | Wait-Process -Timeout 20
+          "class archive kept: $((Get-Item "$dir\app\sahur.jsa").LastWriteTimeUtc -eq $archive)"
+
+          Start-Process "$dir\Sahur.exe"
+          $null = WaitApp
+          Remove-Item $links[0]
+          $update = Start-Process $env:SETUP -ArgumentList "--update" -PassThru
+          $null = $update.Handle
+          Start-Sleep 3
+          Shot "installer-update"
+          if (-not $update.WaitForExit(180000) -or $update.ExitCode) { Get-Content "$env:TEMP\sahur-setup.log"; throw "the update failed" }
+          $null = WaitApp
+          if (Test-Path $links[0]) { throw "the update brought back a removed shortcut" }
+
+          Run "$dir\uninstall.exe" @("--uninstall", "--silent")
+          if ((Test-Path "$dir\Sahur.exe") -or (Test-Path $key) -or (Test-Path $links[1])) { throw "the uninstall left something behind" }
+          if (-not (Test-Path "$env:APPDATA\Sahur")) { throw "the uninstall deleted the user's data" }
+          Get-Content "$env:TEMP\sahur-setup.log"
+      - name: Make the portable package
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd desktopApp/build/compose/binaries/main/app
+          touch Sahur/portable
+          7z a -tzip "$GITHUB_WORKSPACE/release-out/Sahur-$VER-windows-x86_64-portable.zip" Sahur > /dev/null
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sahur-windows
+          path: release-out/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-check
+          path: check
+          if-no-files-found: ignore
+      - name: Publish the release
+        if: inputs.publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$VER" release-out/* --target "$GITHUB_SHA" --title "Сахур $VER" --notes-file RELEASE_NOTES.md
