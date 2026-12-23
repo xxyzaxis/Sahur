@@ -69,6 +69,7 @@ import com.sahur.app.ui.resources.update_available_title
 import com.sahur.app.ui.resources.update_cancel
 import com.sahur.app.ui.resources.update_check
 import com.sahur.app.ui.resources.update_check_failed
+import com.sahur.app.ui.resources.update_private
 import com.sahur.app.ui.resources.update_check_on_start
 import com.sahur.app.ui.resources.update_check_on_start_desc
 import com.sahur.app.ui.resources.update_checking
@@ -277,7 +278,7 @@ private class UpdateCheck(private val scope: CoroutineScope, private val platfor
                 if (info != null) found = info else platform.toast(Res.string.update_up_to_date)
             }.onFailure {
                 Log.w("DesktopUpdate", "the check failed: ${it.message}")
-                platform.toast(Res.string.update_check_failed)
+                platform.toast(if (it is DesktopUpdate.NotPublic) Res.string.update_private else Res.string.update_check_failed)
             }
         }
     }
@@ -299,7 +300,7 @@ internal fun DesktopUpdateDialog(info: DesktopUpdate.UpdateInfo, onDismiss: () -
 
 	val Platform = LocalAppPlatform.current
 	val Scope = rememberCoroutineScope()
-	val CanInstall = remember(info) { DesktopUpdate.CanInstall(info) && !com.sahur.app.platform.AppDirs.portable }
+	val CanInstall = remember(info) { DesktopUpdate.CanInstall(info) }
 	var Progress by remember { mutableStateOf<Float?>(null) }
 	var IsStarting by remember { mutableStateOf(false) }
 	var IsFailed by remember { mutableStateOf(false) }

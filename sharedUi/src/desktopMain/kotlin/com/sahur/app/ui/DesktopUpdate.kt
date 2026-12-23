@@ -41,6 +41,8 @@ object DesktopUpdate {
 
 	data class AssetFile(val Url: String, val Digest: String, val Size: Long)
 
+	class NotPublic : Exception("The releases are not public")
+
     /** A newer release with a package for this computer. */
     data class UpdateInfo(
         val tag: String,
@@ -66,10 +68,11 @@ object DesktopUpdate {
      * when neither endpoint answers.
      */
     suspend fun check(installed: String): UpdateInfo? = withContext(Dispatchers.IO) {
-        val listed = runCatching { JSONArray(getJson(RELEASES_API)).let { array -> (0 until array.length()).map { array.getJSONObject(it) } } }
-            .getOrDefault(emptyList())
+        val Listing = runCatching { JSONArray(getJson(RELEASES_API)).let { array -> (0 until array.length()).map { array.getJSONObject(it) } } }
+        val listed = Listing.getOrDefault(emptyList())
         val newest = runCatching { JSONObject(getJson(LATEST_API)) }.getOrNull()
-        if (listed.isEmpty() && newest == null) error("Could not reach the GitHub releases API")
+        if (Listing.exceptionOrNull()?.message == "GitHub HTTP 404") throw NotPublic()
+        if (Listing.isFailure && newest == null) error("Could not reach the GitHub releases API")
         val releases = (listOfNotNull(newest) + listed).mapNotNull { release(it) }
         pick(releases, installed, platformName(), packagePreference())
     }
@@ -144,7 +147,7 @@ object DesktopUpdate {
 	fun Install(Setup: File) {
 
 		val Launcher = System.getProperty("jpackage.app-path")?.let { File(it) }
-		val Arguments = listOfNotNull(Setup.path, "--update", "--launch", Launcher?.parentFile?.let { "--dir=${it.path}" })
+		val Arguments = listOfNotNull(Setup.path, "--update", "--launch", Launcher?.parentFile?.takeIf { File(it, "sahur-install.json").isFile }?.let { "--dir=${it.path}" })
 		ProcessBuilder(Arguments).redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start()
 
 	}
@@ -208,9 +211,7 @@ object DesktopUpdate {
     /** How this copy was installed, as the package endings to offer, best first. */
     private fun packagePreference(): List<String> {
         val os = System.getProperty("os.name").orEmpty().lowercase()
-        val portable = listOf("-portable.zip", "-portable.tar.gz")
         return when {
-            AppDirs.portable -> portable
             os.contains("win") -> listOf("-setup.exe", ".msi")
             os.contains("mac") -> listOf(".dmg")
             !System.getenv("APPIMAGE").isNullOrBlank() -> listOf(".AppImage")

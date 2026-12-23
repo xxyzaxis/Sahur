@@ -104,6 +104,12 @@ fun main(args: Array<String>) {
         exitProcess(if (forwarded) 0 else 1)
     }
 
+	val UserFolder = File(System.getProperty("user.home").orEmpty())
+	com.sahur.app.platform.DataMove.Run(
+		AppDirs.data, java.util.prefs.Preferences.userRoot(),
+		listOfNotNull(System.getProperty("jpackage.app-path")?.let { File(it).parentFile }) + listOf("Downloads", "Desktop", "Documents").map { File(UserFolder, it) },
+	)
+
     // Before anything names NativeEngine: on the desktop the library is not on java.library.path.
     CoreLoader.install()
     // The log viewer's buffer, from the first line on.

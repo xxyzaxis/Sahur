@@ -79,8 +79,6 @@ jobs:
             windows-*)
               cp "$bin"/msi/*.msi "$out/Sahur-$ver-$name.msi"
               cp "$bin"/exe/*.exe "$out/Sahur-$ver-$name-setup.exe"
-              # The marker that keeps settings and data in the folder itself (AppDirs.portable).
-              touch "$bin/app/Sahur/portable"
               (cd "$bin/app" && 7z a -tzip "../../../../../../$out/Sahur-$ver-$name-portable.zip" Sahur > /dev/null)
               ;;
             linux-*)
@@ -92,7 +90,6 @@ jobs:
               # No FUSE on the runners: the tool unpacks itself instead of mounting.
               PATH="$PWD:$PATH" APPIMAGE_EXTRACT_AND_RUN=1 tools/desktop/make-appimage.sh
               cp "desktopApp/build/appimage/Sahur-$arch.AppImage" "$out/Sahur-$ver-$name.AppImage"
-              touch "$bin/app/Sahur/portable"
               tar -C "$bin/app" -czf "$out/sahur-$ver-$name-portable.tar.gz" Sahur
               ;;
             macos-*)

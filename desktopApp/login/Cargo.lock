@@ -1601,7 +1601,7 @@ dependencies = [
 
 [[package]]
 name = "sahur_login"
-version = "6.2.0"
+version = "6.2.1"
 dependencies = [
  "tao",
  "wry",

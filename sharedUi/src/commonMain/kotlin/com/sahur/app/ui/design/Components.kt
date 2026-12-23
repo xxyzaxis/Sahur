@@ -75,6 +75,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -462,8 +463,10 @@ fun Toggle(IsOn: Boolean, Label: String, OnChange: (Boolean) -> Unit) {
 	val Fill by animateColorAsState(if (IsOn) Accent else DarkSurfaceVariant, Motion.Fast())
 	val Shift by animateFloatAsState(if (IsOn) 1f else 0f, Motion.Normal())
 
+	val Knob by animateColorAsState(if (IsOn && Accent.luminance() > .5f) com.sahur.app.ui.theme.OnAccent else Color.White, Motion.Fast())
+
 	Box(Modifier.size(38.dp, 22.dp).clip(Corner.Round).background(Fill).Fade { OnChange(!IsOn) }.semantics { contentDescription = Label }) {
-		Box(Modifier.padding(start = 3.dp + 16.dp * Shift, top = 3.dp).size(16.dp).background(Color.White, Corner.Round))
+		Box(Modifier.padding(start = 3.dp + 16.dp * Shift, top = 3.dp).size(16.dp).background(Knob, Corner.Round))
 	}
 
 }

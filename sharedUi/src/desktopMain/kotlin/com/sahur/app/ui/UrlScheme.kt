@@ -23,8 +23,7 @@ import java.util.concurrent.TimeUnit
  *   `xdg-mime` — again only when nothing handles `sahur://` yet or the entry is ours and stale. The
  *   AppImage's own `.desktop` declares the scheme as well (tools/desktop/make-appimage.sh).
  *
- * Only for a packaged launcher (jpackage's, or the AppImage), and never for a portable copy: carrying a
- * folder to a computer should not change what that computer does with links.
+ * Only for a packaged launcher (jpackage's, or the AppImage).
  */
 object UrlScheme {
     private const val TAG = "UrlScheme"
@@ -33,7 +32,6 @@ object UrlScheme {
 
     /** Registers the scheme for this user if it is not; slow (it runs tools), so off the UI thread. */
     fun registerIfNeeded() {
-        if (AppDirs.portable) return
         val os = System.getProperty("os.name").orEmpty().lowercase()
         val launcher = launcher() ?: return
         runCatching {

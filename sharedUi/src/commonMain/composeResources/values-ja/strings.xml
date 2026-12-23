@@ -1267,4 +1267,13 @@
     <string name="drop_nothing">曲が見つかりませんでした</string>
     <string name="taskbar_wheel">タスクバーでスクロール</string>
     <string name="taskbar_wheel_desc">タスクバーのСахурにポインターを合わせてホイールを回すと音量が変わります。</string>
+    <string name="update_private">更新はまだ公開されていません</string>
+    <string name="hash_title">Spotifyとの接続</string>
+    <string name="hash_count">リクエストキー %2$d 件中 %1$d 件が準備完了</string>
+    <string name="hash_last">最終更新: %1$s</string>
+    <string name="hash_refresh">キーを更新</string>
+    <string name="hash_hide">隠す</string>
+    <string name="hash_show">表示</string>
+    <string name="hash_none">キーがまだありません。更新してSpotifyから取得してください。</string>
+    <string name="hash_missing">なし</string>
 </resources>

@@ -10,7 +10,7 @@ account; your own Spotify session brings in your library and Home, plus whatever
 you pick asks for. It keeps everything it knows about you on your own devices, and Google Drive (your
 own, private app folder) can keep them in sync.
 
-> **Current:** app `6.2.0` · core `6.2.0` · Android `minSdk 29` · `targetSdk 37` · iOS 16+ · Android TV
+> **Current:** app `6.2.1` · core `6.2.1` · Android `minSdk 29` · `targetSdk 37` · iOS 16+ · Android TV
 >
 > The Rust core is built from the same commit as every app and carries the same version number.
 
@@ -24,7 +24,7 @@ signed with a paid certificate, so SmartScreen asks once: *More info → Run any
 | File | What it is |
 | --- | --- |
 | `Sahur-<version>-windows-x86_64-setup.exe` | The installer. The app updates itself from here on. |
-| `Sahur-<version>-windows-x86_64-portable.zip` | Unzip and run. It keeps its data next to itself. |
+| `Sahur-<version>-windows-x86_64-portable.zip` | Unzip and run. Its data goes to the same place as the installed app's. |
 
 The Android, Linux, macOS, iOS and web code is still in the repository and builds from source.
 

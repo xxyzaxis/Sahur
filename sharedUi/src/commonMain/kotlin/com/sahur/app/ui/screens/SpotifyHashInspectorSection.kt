@@ -1,6 +1,7 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/screens/SpotifyHashInspectorSection.kt
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.resources.*
 import com.sahur.app.ui.design.Glyphs
 import com.sahur.app.ui.theme.LightText
 import com.sahur.app.ui.theme.SecondaryText
@@ -90,7 +91,7 @@ fun SpotifyHashInspectorSection() {
 
     Spacer(modifier = Modifier.height(24.dp))
     Text(
-        "Spotify GQL Hashes",
+        org.jetbrains.compose.resources.stringResource(Res.string.hash_title),
         color = LightText,
         fontSize = 17.sp,
         fontWeight = FontWeight.Bold,
@@ -111,14 +112,14 @@ fun SpotifyHashInspectorSection() {
                 Column(Modifier.weight(1f)) {
                     val cachedCount = hashes.count { it.value.isNotBlank() }
                     Text(
-                        "$cachedCount / ${hashes.size} hashes cached",
+                        org.jetbrains.compose.resources.stringResource(Res.string.hash_count, cachedCount, hashes.size),
                         color = LightText,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
                     )
                     if (lastRefreshed.isNotEmpty()) {
                         Text(
-                            "Last refresh: $lastRefreshed",
+                            org.jetbrains.compose.resources.stringResource(Res.string.hash_last, lastRefreshed),
                             color = SecondaryText,
                             fontSize = 11.sp
                         )
@@ -156,7 +157,7 @@ fun SpotifyHashInspectorSection() {
                         } else {
                             Icon(
                                 Glyphs.Refresh,
-                                contentDescription = "Refresh hashes",
+                                contentDescription = org.jetbrains.compose.resources.stringResource(Res.string.hash_refresh),
                                 tint = Accent
                             )
                         }
@@ -164,7 +165,7 @@ fun SpotifyHashInspectorSection() {
                     // Expand/collapse toggle
                     TextButton(onClick = { expanded = !expanded }) {
                         Text(
-                            if (expanded) "Hide" else "Show",
+                            if (expanded) org.jetbrains.compose.resources.stringResource(Res.string.hash_hide) else org.jetbrains.compose.resources.stringResource(Res.string.hash_show),
                             color = Accent,
                             fontSize = 12.sp
                         )
@@ -181,7 +182,7 @@ fun SpotifyHashInspectorSection() {
                     if (hashes.isEmpty()) {
                         Spacer(Modifier.height(12.dp))
                         Text(
-                            "No hashes cached. Tap refresh to scrape them from Spotify.",
+                            org.jetbrains.compose.resources.stringResource(Res.string.hash_none),
                             color = SecondaryText,
                             fontSize = 13.sp
                         )
@@ -251,7 +252,7 @@ private fun HashEntryRow(operationName: String, hash: String) {
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             ) {
                 Text(
-                    "missing",
+                    org.jetbrains.compose.resources.stringResource(Res.string.hash_missing),
                     color = Color(0xFFEF5350),
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace,

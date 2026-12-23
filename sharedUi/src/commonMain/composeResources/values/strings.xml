@@ -1271,4 +1271,13 @@
     <string name="drop_nothing">There are no songs in what you dropped</string>
     <string name="taskbar_wheel">Scroll on the taskbar</string>
     <string name="taskbar_wheel_desc">Point at Сахур in the taskbar and turn the mouse wheel to change the volume.</string>
+    <string name="update_private">Updates aren't public yet</string>
+    <string name="hash_title">Spotify connection</string>
+    <string name="hash_count">%1$d of %2$d request keys ready</string>
+    <string name="hash_last">Last refresh: %1$s</string>
+    <string name="hash_refresh">Refresh the keys</string>
+    <string name="hash_hide">Hide</string>
+    <string name="hash_show">Show</string>
+    <string name="hash_none">There are no keys yet. Refresh to get them from Spotify.</string>
+    <string name="hash_missing">missing</string>
 </resources>

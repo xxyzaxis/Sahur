@@ -1,5 +1,9 @@
 package com.sahur.app.ui.shell
 
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Canvas
@@ -140,7 +144,17 @@ fun Sidebar(
 
 		}
 
-		LazyColumn(Modifier.weight(1f).padding(top = if (ShellState.Window == null) 14.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+		val Scroll = androidx.compose.foundation.lazy.rememberLazyListState()
+		val Fading = Modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.drawWithContent {
+
+			drawContent()
+			val Tall = 28.dp.toPx()
+			if (Scroll.canScrollForward) drawRect(Brush.verticalGradient(listOf(Color.Black, Color.Transparent), size.height - Tall, size.height), Offset(0f, size.height - Tall), Size(size.width, Tall), blendMode = BlendMode.DstIn)
+			if (Scroll.canScrollBackward) drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black), 0f, Tall), Offset.Zero, Size(size.width, Tall), blendMode = BlendMode.DstIn)
+
+		}
+
+		LazyColumn(Modifier.weight(1f).padding(top = if (ShellState.Window == null) 14.dp else 0.dp).then(Fading), Scroll, verticalArrangement = Arrangement.spacedBy(1.dp)) {
 
 			item { Entry(Glyphs.Home, stringResource(Res.string.nav_home), CurrentScreen == Screen.Home) { OnRoot(Screen.Home) } }
 			item { Entry(Glyphs.Search, stringResource(Res.string.nav_search), CurrentScreen == Screen.Search) { OnRoot(Screen.Search) } }
@@ -208,7 +222,6 @@ fun Sidebar(
 
 		}
 
-		if (windowHeightDp() < 780) Line()
 		Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(1.dp)) {
 
 			Entry(Glyphs.AutoAwesome, stringResource(Res.string.home_dj), CurrentScreen == Screen.Dj) { Host.navigate(Screen.Dj) }

@@ -1,21 +1,17 @@
-// shared/src/desktopMain/kotlin/com/sahur/app/platform/DesktopStores.kt
 package com.sahur.app.platform
 
 import java.io.File
-import java.util.prefs.Preferences
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.concurrent.thread
 
-/**
- * The desktop's settings stores, in one place so a portable copy ([AppDirs.portable]) keeps them in
- * its own folder instead of the user's (the registry on Windows, `~/.java` on Linux, a plist on
- * macOS). An installed copy reads the same `java.util.prefs` nodes it always did.
- */
 object DesktopStores {
-    /** The store called [name] (`sahur_settings`, …), or the root node when `null`. */
-    fun named(name: String?): KeyValueStore =
-        if (AppDirs.portable) {
-            FileStore(File(AppDirs.data, "settings/${name ?: "root"}"))
-        } else {
-            val path = if (name == null) "com/sahur/app" else "com/sahur/app/$name"
-            PreferencesStore(Preferences.userRoot().node(path))
-        }
+
+	private val _open = ConcurrentHashMap<String, SettingsFile>()
+
+	init {
+		Runtime.getRuntime().addShutdownHook(thread(start = false) { _open.values.forEach { it.SaveIfWaiting() } })
+	}
+
+	fun named(name: String?): KeyValueStore = _open.computeIfAbsent(name ?: "root") { SettingsFile(File(AppDirs.data, "settings/$it.json")) }
+
 }

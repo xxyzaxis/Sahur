@@ -174,7 +174,6 @@ jobs:
         run: |
           set -euo pipefail
           cd desktopApp/build/compose/binaries/main/app
-          touch Sahur/portable
           7z a -tzip "$GITHUB_WORKSPACE/release-out/Sahur-$VER-windows-x86_64-portable.zip" Sahur > /dev/null
       - uses: actions/upload-artifact@v7
         with:
