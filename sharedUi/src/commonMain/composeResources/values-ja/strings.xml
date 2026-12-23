@@ -61,6 +61,7 @@
     <string name="settings_lang_en">英語</string>
     <string name="settings_lang_es">スペイン語</string>
     <string name="settings_lang_ja">日本語</string>
+    <string name="settings_lang_ru">ロシア語</string>
     
     <string name="settings_session">セッション</string>
     <string name="settings_logout">ログアウト</string>

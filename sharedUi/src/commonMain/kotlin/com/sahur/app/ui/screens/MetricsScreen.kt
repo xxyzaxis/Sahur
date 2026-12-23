@@ -576,14 +576,10 @@ private suspend fun computeStats(platform: com.sahur.app.ui.AppPlatform, range: 
         .getOrDefault(Stats())
 }
 
-/** "24 min", "3 h 12 min": how long, in the units a person would say it. */
+@Composable
 private fun formatListened(ms: Long): String {
-    val totalMin = ms / 60_000L
-    val h = totalMin / 60
-    val m = totalMin % 60
-    return when {
-        h == 0L -> "$m min"
-        m == 0L -> "$h h"
-        else -> "$h h $m min"
-    }
+
+	val Minutes = (ms / 60_000L).toInt()
+	return if (Minutes >= 60) stringResource(Res.string.length_hours, Minutes / 60, Minutes % 60) else stringResource(Res.string.length_minutes, Minutes)
+
 }

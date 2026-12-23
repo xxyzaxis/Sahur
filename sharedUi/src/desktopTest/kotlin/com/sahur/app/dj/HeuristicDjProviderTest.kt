@@ -21,4 +21,14 @@ class HeuristicDjProviderTest {
         assertEquals(listOf(DjSeed(DjSeed.Type.ARTIST, "radiohead")), seeds("more like Radiohead"))
         assertEquals(listOf(DjSeed(DjSeed.Type.TRACK, playing.nowPlaying!!)), seeds(""))
     }
+
+	@Test
+	fun russianIsUnderstoodAndAnswered() = runBlocking {
+
+		assertEquals(listOf(DjSeed(DjSeed.Type.MOOD, "chill")), seeds("Что-нибудь спокойное"))
+		assertEquals(listOf(DjSeed(DjSeed.Type.ARTIST, "кино")), seeds("похоже на Кино"))
+		assertEquals("Сбавляем темп.", HeuristicDjProvider().plan(playing.copy(language = "ru"), "расслабиться").intro)
+
+	}
+
 }

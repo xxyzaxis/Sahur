@@ -93,4 +93,45 @@ class StringsTest {
         }
         kotlin.test.assertTrue(withDecimals.isNotEmpty(), "the strings were found")
         assertEquals(emptyList(), misuse)
-    }}
+    }
+
+	@Test
+	fun everyLanguageKeepsThePlaceholders() {
+
+		val Root = java.io.File(System.getProperty("user.dir"), "src/commonMain/composeResources")
+		fun Read(Folder: String) = Regex("""<string name="(\w+)"[^>]*>([^<]*)</string>""").findAll(java.io.File(Root, Folder).listFiles().orEmpty().filter { it.extension == "xml" }.joinToString("\n") { it.readText() })
+			.associate { Match -> Match.groupValues[1] to Regex("""%\d\$[.\d]*\w|%%""").findAll(Match.groupValues[2]).map { it.value }.sorted().toList() }
+
+		val English = Read("values")
+		for (Folder in listOf("values-es", "values-ja", "values-ru")) {
+			assertEquals(emptyList(), Read(Folder).filter { (Name, Holders) -> English[Name] != Holders }.map { "$Folder ${it.key}" })
+		}
+
+	}
+
+	@Test
+	fun everyShownTextIsInRussian() {
+
+		val Root = java.io.File(System.getProperty("user.dir"))
+		fun Read(Folder: String) = java.io.File(Root, "src/commonMain/composeResources/$Folder").listFiles().orEmpty().filter { it.extension == "xml" }
+			.flatMap { File -> Regex("""<(?:string|plurals) name="(\w+)"[^>]*>([^<]*)""").findAll(File.readText()).map { it.groupValues[1] to it.groupValues[2] } }.toMap()
+
+		val Source = java.io.File(Root, "src").walk().filter { it.extension == "kt" && "Test" !in it.path }.joinToString("\n") { it.readText() }
+		val Shown = Regex("""Res\.(?:string|plurals)\.(\w+)""").findAll(Source).map { it.groupValues[1] }.toSet()
+		val Names = setOf("DJ", "ARL", "Canvas", "EP", "LRCLIB", "Musixmatch", "Genius", "PetitLyrics", "Cookie", "YouTube Music", "Google Drive", "R&amp;B", "Сахур")
+		val Russian = Read("values-ru")
+
+		val Missing = Read("values").filter { (Name, Text) -> Name in Shown && Name !in Russian && Text !in Names && !Text.startsWith("%") && !Name.startsWith("backend_") && Name != "audio_lab_notes" }
+		assertEquals(emptyMap(), Missing)
+
+	}
+
+	@Test
+	fun russianCounts() = runBlocking {
+
+		Locale.setDefault(Locale.forLanguageTag("ru"))
+		assertEquals(listOf("1 песня", "3 песни", "5 песен", "21 песня"), listOf(1, 3, 5, 21).map { getPluralString(Res.plurals.track_count, it, it) })
+
+	}
+
+}

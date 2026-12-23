@@ -6,6 +6,10 @@
 - Works from a wide monitor down to a phone-sized window.
 - Settings has its own sections, with a live preview for appearance.
 
+## In Russian
+- The whole app is now in Russian as well as English, Spanish and Japanese. Choose it in Settings > General.
+- The DJ speaks and understands Russian.
+
 ## Quicker to use
 - Ctrl+K finds any song, page or setting. All shortcuts are listed in Settings.
 - Right-click any song for its menu.

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_diagnostics">Диагностика и журналы</string>
+    <string name="settings_view_logs">Открыть журналы</string>
+    <string name="settings_sahur_link">Ссылки Сахур</string>
+    <string name="settings_wrapper_host">Свой домен (например, user.github.io)</string>
+    <string name="settings_wrapper_host_desc">Ваш домен, на котором лежит assetlinks.json. Если оставить пустым, используется sahur://. Проверенный домен задаётся при сборке.</string>
+    <string name="settings_share_as_sahur">Делиться ссылками Сахур</string>
+    <string name="settings_share_as_sahur_desc">Ссылки Spotify будут открываться в Сахур.</string>
+    <string name="log_viewer_title">Журналы</string>
+    <string name="log_filter_tag">Фильтр по тегу</string>
+    <string name="log_level_all">Все</string>
+    <string name="log_level_help">Об уровнях журнала</string>
+    <string name="log_autoscroll">Автопрокрутка</string>
+    <string name="log_dump_now">Обновить</string>
+    <string name="log_share">Поделиться</string>
+    <string name="log_export">Экспорт</string>
+    <string name="log_clear">Очистить</string>
+    <string name="log_exported">Журналы сохранены</string>
+    <string name="log_capture_error">Журналы недоступны: %1$s</string>
+</resources>

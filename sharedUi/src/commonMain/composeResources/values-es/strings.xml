@@ -157,6 +157,7 @@
     <string name="settings_lang_en">Inglés</string>
     <string name="settings_lang_es">Español</string>
     <string name="settings_lang_ja">Japonés</string>
+    <string name="settings_lang_ru">Ruso</string>
     
     <string name="settings_session">Sesión</string>
     <string name="settings_logout">Cerrar Sesión</string>

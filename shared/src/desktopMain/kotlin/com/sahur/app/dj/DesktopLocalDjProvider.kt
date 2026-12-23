@@ -23,7 +23,11 @@ class DesktopLocalDjProvider(
         val target = LocalLlmSettings.target(prefs, managed)
         if (target == null) {
             val plan = fallback.plan(context, request)
-            val why = if (context.language.startsWith("es")) "no hay ningún modelo local en marcha" else "no local model is running"
+            val why = when (context.language.take(2)) {
+                "es" -> "no hay ningún modelo local en marcha"
+                "ru" -> "локальная модель не запущена"
+                else -> "no local model is running"
+            }
             return plan.copy(intro = "${plan.intro} ($why)")
         }
         Log.i(TAG, "asking ${target.kind.label} at ${target.baseUrl}, model ${target.model}")

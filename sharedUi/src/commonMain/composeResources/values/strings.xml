@@ -161,6 +161,7 @@
     <string name="settings_lang_en">English</string>
     <string name="settings_lang_es">Spanish</string>
     <string name="settings_lang_ja">Japanese</string>
+    <string name="settings_lang_ru">Russian</string>
     
     <string name="settings_session">Session</string>
     <string name="settings_logout">Logout</string>

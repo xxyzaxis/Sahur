@@ -17,6 +17,13 @@ object DjPhrases {
             "focus" to "algo para concentrarte",
             "melancholic" to "algo más melancólico",
         ),
+        "ru" to mapOf(
+            "chill" to "что-нибудь спокойное",
+            "energetic" to "что-нибудь энергичное",
+            "happy" to "что-нибудь весёлое",
+            "focus" to "музыка для работы",
+            "melancholic" to "что-нибудь грустное",
+        ),
         "en" to mapOf(
             "chill" to "something chill",
             "energetic" to "something energetic",
@@ -36,9 +43,17 @@ object DjPhrases {
         val l = lang(voiceLang)
         val mood = MOOD_NAME[l]?.get(moodId) ?: moodId
         return if (first) {
-            if (l == "es") "Aquí tu DJ. Empezamos con $mood." else "Here's your DJ. Let's start with $mood."
+            when (l) {
+                "es" -> "Aquí tu DJ. Empezamos con $mood."
+                "ru" -> "С вами ваш диджей. Для начала — $mood."
+                else -> "Here's your DJ. Let's start with $mood."
+            }
         } else {
-            if (l == "es") "Cambiamos de rollo: ahora $mood." else "Switching it up: now $mood."
+            when (l) {
+                "es" -> "Cambiamos de rollo: ahora $mood."
+                "ru" -> "Меняем настроение: теперь $mood."
+                else -> "Switching it up: now $mood."
+            }
         }
     }
 
@@ -47,6 +62,7 @@ object DjPhrases {
         val l = lang(voiceLang)
         return when (l) {
             "es" -> "Hola, esta es una prueba de mi voz. ¿Cómo sueno?"
+            "ru" -> "Привет, это проверка моего голоса. Как я звучу?"
             "ja" -> "こんにちは、これは声のテストです。どう聞こえますか？"
             else -> "Hi, this is a test of my voice. How do I sound?"
         }

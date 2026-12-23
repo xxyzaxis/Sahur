@@ -12,8 +12,12 @@ class HeuristicDjProvider : DjProvider {
 
     override suspend fun plan(context: DjContext, request: String): DjPlan {
         val req = request.trim().lowercase()
-        val es = context.language.startsWith("es")
-        fun l(esText: String, enText: String) = if (es) esText else enText
+        val language = context.language.take(2)
+        fun l(esText: String, enText: String, ruText: String) = when (language) {
+            "es" -> esText
+            "ru" -> ruText
+            else -> enText
+        }
 
         val seeds = mutableListOf<DjSeed>()
         val introParts = mutableListOf<String>()
@@ -21,75 +25,79 @@ class HeuristicDjProvider : DjProvider {
         // 1) "más de X" / "more X" / "like X".
         extractMoreOf(req)?.let { target ->
             seeds += DjSeed(DjSeed.Type.ARTIST, target)
-            introParts += l("Poniendo más de $target", "Playing more $target")
+            introParts += l("Poniendo más de $target", "Playing more $target", "Больше $target")
         }
 
         // 2) Approximate vibe from keywords (mood-by-text).
-        val vibe = detectVibe(req, es)
+        val vibe = detectVibe(req, language)
         if (vibe != null) {
             seeds += DjSeed(DjSeed.Type.MOOD, vibe.query)
             introParts += vibe.intro
         }
 
         // 3) Discovery vs familiar.
-        val discovery = req.containsAny("descubr", "discover", "nuevo", "new music", "sorpr", "surprise")
-        val familiar = req.containsAny("conocid", "familiar", "favorit", "lo de siempre", "my favor")
+        val discovery = req.containsAny("descubr", "discover", "nuevo", "new music", "sorpr", "surprise", "нов", "удиви")
+        val familiar = req.containsAny("conocid", "familiar", "favorit", "lo de siempre", "my favor", "любим", "знаком")
 
         if (discovery && context.topArtists.isNotEmpty()) {
             context.topArtists.take(3).forEach { seeds += DjSeed(DjSeed.Type.ARTIST, it) }
-            introParts += l("Buscando cosas nuevas para ti", "Digging up something new for you")
+            introParts += l("Buscando cosas nuevas para ti", "Digging up something new for you", "Ищем для вас что-то новое")
         }
         if (familiar) {
             context.topTracks.take(3).forEach { seeds += DjSeed(DjSeed.Type.TRACK, it) }
-            introParts += l("Volviendo a lo que ya te gusta", "Back to what you already love")
+            introParts += l("Volviendo a lo que ya te gusta", "Back to what you already love", "Возвращаемся к любимому")
         }
 
         // Anything else asked for is asked for as it was written; it used to be ignored in silence, and
         // "sunset drive" got more of whatever was playing.
         if (seeds.isEmpty() && req.isNotBlank()) {
             seeds += DjSeed(DjSeed.Type.QUERY, request.trim())
-            introParts += l("Buscando música para «${request.trim()}»", "Finding music for “${request.trim()}”")
+            introParts += l("Buscando música para «${request.trim()}»", "Finding music for “${request.trim()}”", "Ищем музыку по запросу «${request.trim()}»")
         }
 
         // 4) Base seed: now playing, or the user's top tracks if nothing is playing.
         if (seeds.isEmpty()) {
             context.nowPlaying?.let {
                 seeds += DjSeed(DjSeed.Type.TRACK, it)
-                introParts += l("Continuando el hilo de lo que suena", "Keeping the vibe of what's playing")
+                introParts += l("Continuando el hilo de lo que suena", "Keeping the vibe of what's playing", "Продолжаем в том же духе")
             }
             if (seeds.isEmpty()) {
                 context.topTracks.firstOrNull()?.let { seeds += DjSeed(DjSeed.Type.TRACK, it) }
                 context.topArtists.take(2).forEach { seeds += DjSeed(DjSeed.Type.ARTIST, it) }
-                if (seeds.isNotEmpty()) introParts += l("Montando una sesión con tu estilo", "Putting together a set in your style")
+                if (seeds.isNotEmpty()) introParts += l("Montando una sesión con tu estilo", "Putting together a set in your style", "Собираем микс в вашем стиле")
             }
         }
 
         val intro = when {
             introParts.isNotEmpty() -> introParts.joinToString(". ") + "."
-            else -> l("Aquí tu DJ. Vamos con una selección para ti.", "Here's your DJ. Let's spin a selection for you.")
+            else -> l("Aquí tu DJ. Vamos con una selección para ti.", "Here's your DJ. Let's spin a selection for you.", "С вами ваш диджей. Вот подборка для вас.")
         }
         return DjPlan(intro = intro, seeds = seeds)
     }
 
     private data class Vibe(val query: String, val intro: String)
 
-    private fun detectVibe(req: String, es: Boolean): Vibe? {
-        fun l(esText: String, enText: String) = if (es) esText else enText
+    private fun detectVibe(req: String, language: String): Vibe? {
+        fun l(esText: String, enText: String, ruText: String) = when (language) {
+            "es" -> esText
+            "ru" -> ruText
+            else -> enText
+        }
         return when {
             // Focus and workout are their own moods: folded into "chill" and "party" they got lo-fi beats
             // for studying and dance pop for the gym, which is close but not what was asked.
-            req.containsAny("study", "estudiar", "focus", "concentr", "trabaj", "work mode") ->
-                Vibe("focus", l("Algo para concentrarse", "Something to focus to"))
-            req.containsAny("workout", "gym", "entren", "correr", "running") ->
-                Vibe("workout", l("A tope para entrenar", "Workout mode"))
-            req.containsAny("tranquil", "chill", "relax", "calma", "suave") ->
-                Vibe("chill", l("Bajando el ritmo", "Slowing things down"))
-            req.containsAny("energí", "energy", "fiesta", "party", "hype", "baila", "dance") ->
-                Vibe("party", l("Subiendo la energía", "Turning up the energy"))
-            req.containsAny("triste", "sad", "melanc", "llov", "rain") ->
-                Vibe("sad", l("Poniendo algo más melancólico", "Going a bit more melancholic"))
-            req.containsAny("feliz", "happy", "alegr", "good vibes") ->
-                Vibe("happy", l("Poniendo buen rollo", "Bringing the good vibes"))
+            req.containsAny("study", "estudiar", "focus", "concentr", "trabaj", "work mode", "учёб", "учеб", "для работы", "сосредоточ") ->
+                Vibe("focus", l("Algo para concentrarse", "Something to focus to", "Музыка для работы"))
+            req.containsAny("workout", "gym", "entren", "correr", "running", "трениров", "спортзал", "пробежк") ->
+                Vibe("workout", l("A tope para entrenar", "Workout mode", "Режим тренировки"))
+            req.containsAny("tranquil", "chill", "relax", "calma", "suave", "спокойн", "расслаб", "тихое") ->
+                Vibe("chill", l("Bajando el ritmo", "Slowing things down", "Сбавляем темп"))
+            req.containsAny("energí", "energy", "fiesta", "party", "hype", "baila", "dance", "вечеринк", "энерг", "танц") ->
+                Vibe("party", l("Subiendo la energía", "Turning up the energy", "Добавляем энергии"))
+            req.containsAny("triste", "sad", "melanc", "llov", "rain", "груст", "печаль", "дожд") ->
+                Vibe("sad", l("Poniendo algo más melancólico", "Going a bit more melancholic", "Немного грустного"))
+            req.containsAny("feliz", "happy", "alegr", "good vibes", "весел", "весёл", "радост") ->
+                Vibe("happy", l("Poniendo buen rollo", "Bringing the good vibes", "Поднимаем настроение"))
             else -> null
         }
     }
@@ -99,7 +107,7 @@ class HeuristicDjProvider : DjProvider {
      * Returns the text after the marker, or null if it does not apply.
      */
     private fun extractMoreOf(req: String): String? {
-        val markers = listOf("más de ", "mas de ", "más como ", "mas como ", "more of ", "more like ", "more from ", "more ", "like ", "similar a ", "parecido a ")
+        val markers = listOf("más de ", "mas de ", "más como ", "mas como ", "more of ", "more like ", "more from ", "more ", "like ", "similar a ", "parecido a ", "похоже на ", "похожее на ", "больше ", "вроде ")
         for (m in markers) {
             val i = req.indexOf(m)
             if (i >= 0) {
