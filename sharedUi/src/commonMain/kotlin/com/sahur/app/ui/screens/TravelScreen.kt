@@ -1,5 +1,9 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.DarkSurfaceHigh
@@ -27,22 +31,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.DragHandle
-import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.LocationSearching
-import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.Navigation
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -51,16 +40,16 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ModalBottomSheet
+import com.sahur.app.ui.design.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Slider
+import com.sahur.app.ui.design.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
+import com.sahur.app.ui.design.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -188,7 +177,7 @@ fun TravelScreen(
     // Explicit segment colours: the default selected segment was dark with black text, and the
     // other was transparent over the map (4.7).
     val segColors = SegmentedButtonDefaults.colors(
-        activeContainerColor = green, activeContentColor = Color.Black,
+        activeContainerColor = green, activeContentColor = OnAccent,
         inactiveContainerColor = scrimColor, inactiveContentColor = onMapTextColor
     )
 
@@ -393,7 +382,7 @@ fun TravelScreen(
                     if (showManualCard) useManualDuration = true
                 }) {
                     Icon(
-                        Icons.Filled.AccessTime,
+                        Glyphs.AccessTime,
                         contentDescription = null,
                         tint = if (showManualCard) green else onMapIconColor
                     )
@@ -408,7 +397,7 @@ fun TravelScreen(
                     }
                 }) {
                     Icon(
-                        if (followUser) Icons.Filled.MyLocation else Icons.Filled.LocationSearching,
+                        if (followUser) Glyphs.MyLocation else Glyphs.LocationSearching,
                         contentDescription = null,
                         tint = if (followUser) green else onMapIconColor
                     )
@@ -416,7 +405,7 @@ fun TravelScreen(
                 // Custom compass (always visible, rotates with the bearing, click = north up).
                 IconButton(onClick = { camera.north() }) {
                     Icon(
-                        Icons.Filled.Explore,
+                        Glyphs.Explore,
                         contentDescription = null,
                         tint = onMapIconColor,
                         modifier = Modifier.rotate(camera.bearing.toFloat())
@@ -425,12 +414,12 @@ fun TravelScreen(
                 // Map style selector (layers). Opens a dropdown with the available styles.
                 Box {
                     IconButton(onClick = { showStyleMenu = true }) {
-                        Icon(Icons.Filled.Layers, contentDescription = null, tint = onMapIconColor)
+                        Icon(Glyphs.Layers, contentDescription = null, tint = onMapIconColor)
                     }
                     DropdownMenu(expanded = showStyleMenu, onDismissRequest = { showStyleMenu = false }) {
                         TravelSettings.STYLE_LABELS.forEachIndexed { idx, label ->
                             DropdownMenuItem(
-                                text = { Text(if (idx == mapStyleIndex) "✔ $label" else label, color = Color.Black) },
+                                text = { Text(if (idx == mapStyleIndex) "✔ $label" else label, color = OnAccent) },
                                 onClick = {
                                     mapStyleIndex = idx
                                     TravelSettings.setMapStyleIndex(prefs, idx)
@@ -443,7 +432,7 @@ fun TravelScreen(
             },
             navigationIcon = {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = onMapIconColor)
+                    Icon(Glyphs.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = onMapIconColor)
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
@@ -459,12 +448,12 @@ fun TravelScreen(
                     selected = pickMode == 0, onClick = { pickMode = 0 },
                     shape = SegmentedButtonDefaults.itemShape(0, 2),
                     colors = segColors
-                ) { Text(stringResource(Res.string.travel_pick_destination), color = if (pickMode == 0) Color.Black else onMapTextColor) }
+                ) { Text(stringResource(Res.string.travel_pick_destination), color = if (pickMode == 0) OnAccent else onMapTextColor) }
                 SegmentedButton(
                     selected = pickMode == 1, onClick = { pickMode = 1 },
                     shape = SegmentedButtonDefaults.itemShape(1, 2),
                     colors = segColors
-                ) { Text(stringResource(Res.string.travel_pick_origin), color = if (pickMode == 1) Color.Black else onMapTextColor) }
+                ) { Text(stringResource(Res.string.travel_pick_origin), color = if (pickMode == 1) OnAccent else onMapTextColor) }
             }
             Spacer(Modifier.height(4.dp))
             // Chip for the fixed origin (if any), with a button to return to the current location.
@@ -474,7 +463,7 @@ fun TravelScreen(
                         Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Filled.MyLocation, contentDescription = null, tint = Color(0xFF2196F3), modifier = Modifier.size(16.dp))
+                        Icon(Glyphs.MyLocation, contentDescription = null, tint = Color(0xFF2196F3), modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
                             stringResource(Res.string.travel_origin_prefix, o.label),
@@ -482,7 +471,7 @@ fun TravelScreen(
                             modifier = Modifier.weight(1f)
                         )
                         IconButton(onClick = { setOrigin(null) }, modifier = Modifier.size(24.dp)) {
-                            Icon(Icons.Filled.Clear, contentDescription = null, tint = onMapIconColor, modifier = Modifier.size(16.dp))
+                            Icon(Glyphs.Clear, contentDescription = null, tint = onMapIconColor, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -495,12 +484,12 @@ fun TravelScreen(
                     placeholder = { Text(stringResource(Res.string.travel_search_hint), color = onMapTextColor.copy(alpha = 0.6f)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    leadingIcon = { Icon(Icons.Filled.LocationOn, contentDescription = null, tint = onMapIconColor) },
+                    leadingIcon = { Icon(Glyphs.LocationOn, contentDescription = null, tint = onMapIconColor) },
                     trailingIcon = {
                         if (searching) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = green)
                         else if (query.isNotEmpty()) {
                             IconButton(onClick = { query = ""; suggestions = emptyList(); showSuggestions = false }) {
-                                Icon(Icons.Filled.Clear, contentDescription = null, tint = onMapIconColor)
+                                Icon(Glyphs.Clear, contentDescription = null, tint = onMapIconColor)
                             }
                         }
                     },
@@ -584,12 +573,12 @@ fun TravelScreen(
                                 selected = !useManualDuration, onClick = { useManualDuration = false },
                                 shape = SegmentedButtonDefaults.itemShape(0, 2),
                                 colors = segColors
-                            ) { Text(stringResource(Res.string.travel_route_mode), color = if (!useManualDuration) Color.Black else cardText) }
+                            ) { Text(stringResource(Res.string.travel_route_mode), color = if (!useManualDuration) OnAccent else cardText) }
                             SegmentedButton(
                                 selected = useManualDuration, onClick = { useManualDuration = true },
                                 shape = SegmentedButtonDefaults.itemShape(1, 2),
                                 colors = segColors
-                            ) { Text(stringResource(Res.string.travel_time_mode), color = if (useManualDuration) Color.Black else cardText) }
+                            ) { Text(stringResource(Res.string.travel_time_mode), color = if (useManualDuration) OnAccent else cardText) }
                         }
                         Spacer(Modifier.height(8.dp))
                     }
@@ -651,7 +640,7 @@ fun TravelScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                                 IconButton(onClick = { clearDestination() }) {
-                                    Icon(Icons.Filled.Clear, contentDescription = null, tint = cardText)
+                                    Icon(Glyphs.Clear, contentDescription = null, tint = cardText)
                                 }
                             }
                             pickedDestination?.let {
@@ -671,12 +660,12 @@ fun TravelScreen(
                             selected = !manualMode, onClick = { manualMode = false },
                             shape = SegmentedButtonDefaults.itemShape(0, 2),
                             colors = segColors
-                        ) { Text(stringResource(Res.string.travel_mode_auto), color = if (!manualMode) Color.Black else cardText) }
+                        ) { Text(stringResource(Res.string.travel_mode_auto), color = if (!manualMode) OnAccent else cardText) }
                         SegmentedButton(
                             selected = manualMode, onClick = { manualMode = true; ensureCache() },
                             shape = SegmentedButtonDefaults.itemShape(1, 2),
                             colors = segColors
-                        ) { Text(stringResource(Res.string.travel_mode_manual), color = if (manualMode) Color.Black else cardText) }
+                        ) { Text(stringResource(Res.string.travel_mode_manual), color = if (manualMode) OnAccent else cardText) }
                     }
 
                     val tMs = currentTargetMs()
@@ -701,7 +690,7 @@ fun TravelScreen(
                                 colors = ButtonDefaults.buttonColors(containerColor = if (isDarkMap) DarkSurfaceHigh else Color(0xFFEEEEEE)),
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Icon(Icons.Filled.Add, contentDescription = null, tint = cardText, modifier = Modifier.size(18.dp))
+                                Icon(Glyphs.Add, contentDescription = null, tint = cardText, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(stringResource(Res.string.travel_add_tracks), color = cardText, fontSize = 13.sp)
                             }
@@ -711,7 +700,7 @@ fun TravelScreen(
                                     colors = ButtonDefaults.buttonColors(containerColor = if (isDarkMap) DarkSurfaceHigh else Color(0xFFEEEEEE)),
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Icon(Icons.Filled.Visibility, contentDescription = null, tint = cardText, modifier = Modifier.size(18.dp))
+                                    Icon(Glyphs.Visibility, contentDescription = null, tint = cardText, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text(stringResource(Res.string.travel_preview), color = cardText, fontSize = 13.sp)
                                 }
@@ -730,7 +719,7 @@ fun TravelScreen(
                             colors = ButtonDefaults.buttonColors(containerColor = if (isDarkMap) DarkSurfaceHigh else Color(0xFFEEEEEE)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(Icons.Filled.Visibility, contentDescription = null, tint = cardText, modifier = Modifier.size(18.dp))
+                            Icon(Glyphs.Visibility, contentDescription = null, tint = cardText, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(stringResource(Res.string.travel_preview_auto), color = cardText, fontSize = 13.sp)
                         }
@@ -750,7 +739,7 @@ fun TravelScreen(
                             colors = ButtonDefaults.buttonColors(containerColor = if (isDarkMap) DarkSurfaceHigh else Color(0xFFEEEEEE)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(Icons.Filled.Navigation, contentDescription = null, tint = green, modifier = Modifier.size(18.dp))
+                            Icon(Glyphs.Navigation, contentDescription = null, tint = green, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(stringResource(Res.string.travel_navigate_gmaps), color = cardText, fontSize = 13.sp)
                         }
@@ -769,10 +758,10 @@ fun TravelScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = green, disabledContainerColor = DarkSurfaceHigh),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        if (loading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.Black)
-                        else Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Color.Black)
+                        if (loading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = LightText)
+                        else Icon(Glyphs.PlayArrow, contentDescription = null, tint = LightText)
                         Spacer(Modifier.width(6.dp))
-                        Text(stringResource(Res.string.travel_start), color = Color.Black, fontWeight = FontWeight.Bold)
+                        Text(stringResource(Res.string.travel_start), color = LightText, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -794,7 +783,7 @@ fun TravelScreen(
                         Button(
                             onClick = { location.openSettings() },
                             colors = ButtonDefaults.buttonColors(containerColor = green)
-                        ) { Text(stringResource(Res.string.travel_enable), color = Color.Black, fontWeight = FontWeight.Bold) }
+                        ) { Text(stringResource(Res.string.travel_enable), color = LightText, fontWeight = FontWeight.Bold) }
                         if (!location.hasPermission) {
                             Button(
                                 onClick = { location.requestPermission() },
@@ -832,7 +821,7 @@ fun TravelScreen(
                 shape = AppShape(12.dp),
                 modifier = Modifier.align(Alignment.Center).padding(16.dp)
             ) {
-                Text(it, color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(10.dp))
+                Text(it, color = LightText, fontSize = 13.sp, modifier = Modifier.padding(10.dp))
             }
         }
     }
@@ -911,7 +900,7 @@ private fun ManualPickerContent(
     val covered = TravelPlaylist.totalMs(manualTracks)
     val ratio = if (targetMs > 0) (covered.toFloat() / targetMs.toFloat()).coerceIn(0f, 1f) else 0f
     Column(modifier) {
-        Text(stringResource(Res.string.travel_pick_tracks), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        Text(stringResource(Res.string.travel_pick_tracks), color = LightText, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         Spacer(Modifier.height(8.dp))
         LinearProgressIndicator(
             progress = { ratio },
@@ -921,7 +910,7 @@ private fun ManualPickerContent(
         Spacer(Modifier.height(4.dp))
         Text(
             stringResource(Res.string.travel_coverage, TravelPlaylist.formatDuration(covered), TravelPlaylist.formatDuration(targetMs)),
-            color = Color.White, fontSize = 11.sp
+            color = LightText, fontSize = 11.sp
         )
         Spacer(Modifier.height(10.dp))
         LazyColumn(Modifier.fillMaxWidth()) {
@@ -935,17 +924,17 @@ private fun ManualPickerContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(t.name, color = Color.White, fontSize = 14.sp, maxLines = 1)
-                        Text(t.artists.joinToString { it.name }, color = Color.Gray, fontSize = 12.sp, maxLines = 1)
+                        Text(t.name, color = LightText, fontSize = 14.sp, maxLines = 1)
+                        Text(t.artists.joinToString { it.name }, color = SecondaryText, fontSize = 12.sp, maxLines = 1)
                     }
                     Spacer(Modifier.width(8.dp))
                     val sec = (t.durationMs / 1000)
-                    Text("${sec / 60}:${(sec % 60).toString().padStart(2, '0')}", color = Color.Gray, fontSize = 12.sp)
+                    Text("${sec / 60}:${(sec % 60).toString().padStart(2, '0')}", color = SecondaryText, fontSize = 12.sp)
                     Spacer(Modifier.width(10.dp))
                     Surface(color = if (isAdded) green else DarkSurfaceHigh, shape = RoundedCornerShape(50)) {
                         Text(
                             if (isAdded) "✓" else "+",
-                            color = if (isAdded) Color.Black else Color.White,
+                            color = if (isAdded) OnAccent else LightText,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                         )
@@ -975,16 +964,16 @@ private fun PreviewSheetContent(
 
     Column(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.travel_preview_title), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
-            Text(stringResource(Res.string.travel_preview_count, tracks.size), color = Color.Gray, fontSize = 12.sp)
+            Text(stringResource(Res.string.travel_preview_title), color = LightText, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+            Text(stringResource(Res.string.travel_preview_count, tracks.size), color = SecondaryText, fontSize = 12.sp)
         }
         Spacer(Modifier.height(2.dp))
         Text(
             stringResource(Res.string.travel_preview_total, TravelPlaylist.formatDuration(TravelPlaylist.totalMs(tracks))),
-            color = Color.Gray, fontSize = 11.sp
+            color = SecondaryText, fontSize = 11.sp
         )
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(Res.string.travel_drag_hint), color = Color.Gray, fontSize = 11.sp)
+        Text(stringResource(Res.string.travel_drag_hint), color = SecondaryText, fontSize = 11.sp)
         Spacer(Modifier.height(6.dp))
 
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
@@ -1019,17 +1008,17 @@ private fun PreviewSheetContent(
                             .padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Filled.DragHandle, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(18.dp))
+                        Icon(Glyphs.DragHandle, contentDescription = null, tint = SecondaryText, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(t.name, color = Color.White, fontSize = 14.sp, maxLines = 1)
-                            Text(t.artists.joinToString { it.name }, color = Color.Gray, fontSize = 12.sp, maxLines = 1)
+                            Text(t.name, color = LightText, fontSize = 14.sp, maxLines = 1)
+                            Text(t.artists.joinToString { it.name }, color = SecondaryText, fontSize = 12.sp, maxLines = 1)
                         }
                         Spacer(Modifier.width(4.dp))
                         val sec = (t.durationMs / 1000)
-                        Text("${sec / 60}:${(sec % 60).toString().padStart(2, '0')}", color = Color.Gray, fontSize = 12.sp)
+                        Text("${sec / 60}:${(sec % 60).toString().padStart(2, '0')}", color = SecondaryText, fontSize = 12.sp)
                         IconButton(onClick = { tracks.removeAt(currentIndex) }) {
-                            Icon(Icons.Filled.Clear, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(18.dp))
+                            Icon(Glyphs.Clear, contentDescription = null, tint = SecondaryText, modifier = Modifier.size(18.dp))
                         }
                     }
                 }
@@ -1043,7 +1032,7 @@ private fun PreviewSheetContent(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
             colors = TextFieldDefaults.colors(
-                focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                focusedTextColor = LightText, unfocusedTextColor = LightText,
                 focusedContainerColor = DarkSurfaceHigh, unfocusedContainerColor = DarkSurfaceHigh,
                 focusedIndicatorColor = green, focusedLabelColor = green, cursorColor = green
             )
@@ -1055,9 +1044,9 @@ private fun PreviewSheetContent(
                 colors = ButtonDefaults.buttonColors(containerColor = green),
                 modifier = Modifier.weight(1f)
             ) {
-                Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Color.Black)
+                Icon(Glyphs.PlayArrow, contentDescription = null, tint = LightText)
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(Res.string.travel_play), color = Color.Black, fontWeight = FontWeight.Bold)
+                Text(stringResource(Res.string.travel_play), color = LightText, fontWeight = FontWeight.Bold)
             }
             // Saving needs an account; without one the button only led to a failure message.
             val signedIn = remember { SpotifyRepository.instance?.hasSavedSession() == true }
@@ -1070,10 +1059,10 @@ private fun PreviewSheetContent(
                 colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh),
                 modifier = Modifier.weight(1f)
             ) {
-                if (saving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
-                else Icon(Icons.Filled.Bookmark, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                if (saving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = LightText)
+                else Icon(Glyphs.Bookmark, contentDescription = null, tint = LightText, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(Res.string.travel_save_spotify), color = Color.White, fontSize = 13.sp)
+                Text(stringResource(Res.string.travel_save_spotify), color = LightText, fontSize = 13.sp)
             }
         }
         saveResult?.let { ok ->

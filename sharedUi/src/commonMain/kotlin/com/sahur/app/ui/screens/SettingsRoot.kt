@@ -1,6 +1,19 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/screens/SettingsRoot.kt
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.resources.*
+import com.sahur.app.ui.design.Press
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
+import com.sahur.app.ui.theme.DarkSurfaceVariant
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.widthIn
 import com.sahur.app.ui.theme.AppShape
@@ -21,11 +34,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
+import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -39,11 +50,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
+import com.sahur.app.ui.design.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
+import com.sahur.app.ui.design.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -65,137 +76,151 @@ import com.sahur.app.ui.LocalAppPlatform
 import com.sahur.app.ui.PlatformBackHandler
 import com.sahur.app.ui.SettingsSlot
 import com.sahur.app.ui.ShellHost
-import com.sahur.app.ui.resources.Res
-import com.sahur.app.ui.resources.egg_found_msg
-import com.sahur.app.ui.resources.egg_found_title
-import com.sahur.app.ui.resources.egg_jojo_msg
-import com.sahur.app.ui.resources.settings_back
-import com.sahur.app.ui.resources.settings_lang_en
-import com.sahur.app.ui.resources.settings_lang_es
-import com.sahur.app.ui.resources.settings_lang_ja
-import com.sahur.app.ui.resources.settings_lang_system
-import com.sahur.app.ui.resources.settings_language
-import com.sahur.app.ui.resources.settings_logout
-import com.sahur.app.ui.resources.settings_sahur_link
-import com.sahur.app.ui.resources.settings_session
-import com.sahur.app.ui.resources.settings_share_as_sahur
-import com.sahur.app.ui.resources.settings_share_as_sahur_desc
-import com.sahur.app.ui.resources.settings_title
-import com.sahur.app.ui.resources.settings_wrapper_blank
-import com.sahur.app.ui.resources.settings_wrapper_custom
-import com.sahur.app.ui.resources.settings_wrapper_host
-import com.sahur.app.ui.resources.settings_wrapper_host_desc
-import com.sahur.app.ui.resources.spotify_sign_in
 import com.sahur.app.util.AppLinksHosts
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Settings: the category menu and each category's sections (docs serie-4.x/27, phase E). The
- * sections every platform has are here; the ones only one platform has (Android's yt-dlp, Drive,
- * storage, DJ, audio back-ends…) the shell draws at their [SettingsSlot], so a category keeps the
- * order it always had on the phone and the desktop shows what it has.
- */
-@OptIn(ExperimentalMaterial3Api::class)
+private class Category(val Id: String, val Symbol: androidx.compose.ui.graphics.vector.ImageVector, val Title: org.jetbrains.compose.resources.StringResource, val Detail: org.jetbrains.compose.resources.StringResource)
+
 @Composable
 fun SettingsScreen(shell: AppShell, host: ShellHost) {
-    // Category-based settings (sub-screens): null = category menu; otherwise the open category.
-    // The state is hoisted in the root so it survives opening and returning from sub-screens.
-    val settingsCategory = host.settingsCategory
-    val onCategoryChange = host.onSettingsCategory
-    PlatformBackHandler(enabled = settingsCategory != null) { onCategoryChange(null) }
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
-            TopAppBar(
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                title = { Text(stringResource(Res.string.settings_title), color = Color.White, fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = { if (settingsCategory != null) onCategoryChange(null) else host.back() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = Color.White)
-                    }
-                },
-                actions = {
-                    // Check for updates (only in the root settings menu).
-                    if (settingsCategory == null) shell.SettingsActions(host)
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-            )
-        },
-        containerColor = Color.Transparent
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .wrapContentWidth(androidx.compose.ui.Alignment.CenterHorizontally)
-                .widthIn(max = 820.dp)
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-        ) {
-          when (settingsCategory) {
-            null -> SettingsCategoryMenu { onCategoryChange(it) }
-            "appearance" -> AppearanceSection()
-            "playback" -> PlaybackSection()
-            "audio" -> {
-                Spacer(modifier = Modifier.height(8.dp))
-                shell.SettingsSections(SettingsSlot.AUDIO, host)
-                LyricsProvidersSection()
-                shell.SettingsSections(SettingsSlot.AUDIO_SOURCES, host)
-            }
-            "downloads" -> {
-                shell.SettingsSections(SettingsSlot.DOWNLOADS, host)
-                // A browser keeps nothing: the server has its own cache.
-                if (com.sahur.app.ui.LocalAppPlatform.current.kind != com.sahur.app.ui.AppPlatform.Kind.WEB) SmartDownloadsSection()
-            }
-            "integrations" -> {
-                Spacer(modifier = Modifier.height(8.dp))
-                shell.SettingsSections(SettingsSlot.INTEGRATIONS, host)
-                Spacer(modifier = Modifier.height(16.dp))
-                MyDevicesSection()
-                // Not on the web: the server's settings are a file, and this is a whole Google account.
-                if (com.sahur.app.ui.LocalAppPlatform.current.kind != com.sahur.app.ui.AppPlatform.Kind.WEB) {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    YtmAccountSection(shell, host.ytmRepo)
-                }
-                // The web interface is the server; everywhere else can hand it this app's session.
-                if (com.sahur.app.ui.LocalAppPlatform.current.kind != com.sahur.app.ui.AppPlatform.Kind.WEB) {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    ServerLinkSection(host.spotifyRepo)
-                }
-            }
-            "advanced" -> {
-                Spacer(modifier = Modifier.height(8.dp))
-                shell.SettingsSections(SettingsSlot.ADVANCED, host)
-                AdvancedLinks(
-                    onMetrics = { host.navigate(Screen.Metrics) },
-                    onMatchEditor = { host.navigate(Screen.MatchEditor) },
-                    onNanoChat = { host.navigate(Screen.NanoChat) },
-                    onAudioLab = { host.navigate(Screen.AudioLab) },
-                )
-            }
-            else -> {
-                shell.SettingsSections(SettingsSlot.GENERAL, host)
-                LanguageSection(shell, host)
-                SahurLinkSection()
-                shell.SettingsSections(SettingsSlot.GENERAL_DJ, host)
-                SessionSection(host)
-                VersionLine(shell)
-                Spacer(modifier = Modifier.height(32.dp))
-            }
-          }
-        }
-    }
+	val IsWide = com.sahur.app.ui.IsWideWindow()
+	val IsWeb = LocalAppPlatform.current.kind == com.sahur.app.ui.AppPlatform.Kind.WEB
+	val Edge = com.sahur.app.ui.design.Space.Page
+	val Categories = listOf(
+		Category("appearance", Glyphs.Palette, Res.string.settings_cat_appearance, Res.string.settings_cat_appearance_desc),
+		Category("playback", Glyphs.PlayCircle, Res.string.settings_cat_playback, Res.string.set_playback_detail),
+		Category("sound", Glyphs.Equalizer, Res.string.set_sound, Res.string.set_sound_detail),
+		Category("library", Glyphs.LibraryMusic, Res.string.nav_library, Res.string.set_library_detail),
+		Category("sources", Glyphs.Layers, Res.string.set_sources, Res.string.set_sources_detail),
+		Category("downloads", Glyphs.Download, Res.string.settings_cat_downloads, Res.string.settings_cat_downloads_desc),
+		Category("services", Glyphs.Plug, Res.string.set_services, Res.string.set_services_detail),
+		Category("dj", Glyphs.AutoAwesome, Res.string.home_dj, Res.string.set_dj_detail),
+		Category("shortcuts", Glyphs.Keyboard, Res.string.set_shortcuts, Res.string.set_shortcuts_detail),
+		Category("data", Glyphs.Shield, Res.string.set_data, Res.string.set_data_detail),
+		Category("general", Glyphs.Settings, Res.string.settings_cat_general, Res.string.set_general_detail),
+		Category("advanced", Glyphs.Build, Res.string.settings_cat_advanced, Res.string.settings_cat_advanced_desc),
+	).filter { IsWide || it.Id != "shortcuts" }
+
+	val Chosen = Categories.firstOrNull { it.Id == host.settingsCategory } ?: if (IsWide) Categories.first() else null
+	PlatformBackHandler(enabled = !IsWide && Chosen != null) { host.onSettingsCategory(null) }
+
+	@Composable
+	fun Body(Id: String) { when (Id) {
+		"appearance" -> AppearanceSection()
+		"playback" -> {
+			PlaybackSection()
+			shell.SettingsSections(SettingsSlot.PLAYBACK, host)
+		}
+		"sound" -> shell.SettingsSections(SettingsSlot.SOUND, host)
+		"library" -> {
+			shell.SettingsSections(SettingsSlot.LIBRARY, host)
+			LyricsProvidersSection()
+		}
+		"sources" -> shell.SettingsSections(SettingsSlot.SOURCES, host)
+		"downloads" -> {
+			shell.SettingsSections(SettingsSlot.DOWNLOADS, host)
+			if (!IsWeb) SmartDownloadsSection()
+		}
+		"services" -> {
+			SessionSection(host)
+			if (!IsWeb) YtmAccountSection(shell, host.ytmRepo)
+			MyDevicesSection()
+			if (!IsWeb) ServerLinkSection(host.spotifyRepo)
+			shell.SettingsSections(SettingsSlot.SERVICES, host)
+		}
+		"dj" -> shell.SettingsSections(SettingsSlot.DJ, host)
+		"shortcuts" -> ShortcutsSection()
+		"data" -> shell.SettingsSections(SettingsSlot.DATA, host)
+		"general" -> {
+			LanguageSection(shell, host)
+			shell.SettingsSections(SettingsSlot.GENERAL, host)
+			SahurLinkSection()
+		}
+		else -> {
+			shell.SettingsSections(SettingsSlot.ADVANCED, host)
+			AdvancedLinks(
+				onMetrics = { host.navigate(Screen.Metrics) }, onMatchEditor = { host.navigate(Screen.MatchEditor) },
+				onNanoChat = { host.navigate(Screen.NanoChat) }, onAudioLab = { host.navigate(Screen.AudioLab) },
+			)
+			Column(Modifier.fillMaxWidth()) { VersionLine(shell) }
+			Text(stringResource(Res.string.set_license), color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro, modifier = Modifier.padding(bottom = 24.dp))
+		}
+	} }
+
+	@Composable
+	fun Entry(Item: Category) {
+
+		val IsChosen = Item == Chosen
+		androidx.compose.foundation.layout.Row(
+			Modifier.fillMaxWidth().then(if (IsWide) Modifier.height(38.dp) else Modifier.height(64.dp)).Press(IsSelected = IsChosen && IsWide) { host.onSettingsCategory(Item.Id) }.padding(horizontal = 12.dp),
+			androidx.compose.foundation.layout.Arrangement.spacedBy(if (IsWide) 12.dp else 18.dp), Alignment.CenterVertically,
+		) {
+
+			Icon(Item.Symbol, null, tint = if (IsChosen && IsWide) Accent else SecondaryText, modifier = Modifier.size(if (IsWide) 17.dp else 20.dp))
+			Column(Modifier.weight(1f)) {
+
+				Text(stringResource(Item.Title), color = if (IsChosen || !IsWide) LightText else SecondaryText, style = com.sahur.app.ui.design.Type.Strong, maxLines = 1)
+				if (!IsWide) Text(stringResource(Item.Detail), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+
+			}
+
+		}
+
+	}
+
+	if (!IsWide && Chosen == null) {
+		Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 8.dp)) {
+
+			com.sahur.app.ui.pages.BackRow(host.back) { shell.SettingsActions(host) }
+			Text(stringResource(Res.string.settings_title), color = LightText, style = com.sahur.app.ui.design.Type.Display, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+			Categories.forEach { Entry(it) }
+
+		}
+		return
+	}
+
+	val Open = Chosen ?: return
+	androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
+
+		if (IsWide) Column(Modifier.width(212.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(start = 16.dp, top = 20.dp, bottom = 16.dp), androidx.compose.foundation.layout.Arrangement.spacedBy(1.dp)) {
+
+			Text(stringResource(Res.string.settings_title), color = LightText, style = com.sahur.app.ui.design.Type.Display, modifier = Modifier.padding(start = 12.dp, bottom = 14.dp))
+			Categories.forEach { Entry(it) }
+
+		}
+
+		androidx.compose.animation.AnimatedContent(Open, Modifier.weight(1f), transitionSpec = { fadeIn(com.sahur.app.ui.design.Motion.Normal()) togetherWith fadeOut(com.sahur.app.ui.design.Motion.Fast()) }) { Shown ->
+			Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = Edge, end = Edge, top = if (IsWide) 20.dp else 8.dp, bottom = 32.dp).wrapContentWidth(Alignment.Start).widthIn(max = 760.dp).fillMaxWidth()) {
+
+				if (!IsWide) com.sahur.app.ui.pages.BackRow({ host.onSettingsCategory(null) })
+				androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+
+					Column(Modifier.weight(1f)) {
+
+						Text(stringResource(Shown.Title), color = LightText, style = com.sahur.app.ui.design.Type.Display)
+						Text(stringResource(Shown.Detail), color = SecondaryText, style = com.sahur.app.ui.design.Type.Body)
+
+					}
+					if (Shown.Id == "advanced") shell.SettingsActions(host)
+
+				}
+				Body(Shown.Id)
+
+			}
+		}
+
+	}
+
 }
 
 @Composable
 private fun SectionTitle(text: String) {
     Text(
         text = text,
-        color = Accent,
-        fontSize = 14.sp,
+        color = LightText,
+        fontSize = 17.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(bottom = 8.dp)
     )
@@ -203,7 +228,7 @@ private fun SectionTitle(text: String) {
 
 @Composable
 private fun SectionCard(content: @Composable ColumnScope.() -> Unit) {
-    Card(
+    FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
@@ -244,7 +269,7 @@ private fun LanguageSection(shell: AppShell, host: ShellHost) {
                     colors = RadioButtonDefaults.colors(selectedColor = Accent)
                 )
                 Spacer(modifier = Modifier.padding(start = 12.dp))
-                Text(name, color = Color.White, fontSize = 16.sp)
+                Text(name, color = LightText, fontSize = 16.sp)
             }
         }
     }
@@ -281,8 +306,8 @@ private fun SahurLinkSection() {
         val customOption = stringResource(Res.string.settings_wrapper_custom)
         val blankOption = stringResource(Res.string.settings_wrapper_blank)
         val fieldColors = TextFieldDefaults.colors(
-            focusedTextColor = Color.White,
-            unfocusedTextColor = Color.White,
+            focusedTextColor = LightText,
+            unfocusedTextColor = LightText,
             focusedContainerColor = DarkBackground,
             unfocusedContainerColor = DarkBackground
         )
@@ -353,7 +378,7 @@ private fun SahurLinkSection() {
             )
         }
         Spacer(modifier = Modifier.height(4.dp))
-        Text(stringResource(Res.string.settings_wrapper_host_desc), color = Color.Gray, fontSize = 12.sp)
+        Text(stringResource(Res.string.settings_wrapper_host_desc), color = SecondaryText, fontSize = 12.sp)
 
         Spacer(modifier = Modifier.height(16.dp))
         Row(
@@ -362,8 +387,8 @@ private fun SahurLinkSection() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                Text(stringResource(Res.string.settings_share_as_sahur), color = Color.White, fontSize = 14.sp)
-                Text(stringResource(Res.string.settings_share_as_sahur_desc), color = Color.Gray, fontSize = 12.sp)
+                Text(stringResource(Res.string.settings_share_as_sahur), color = LightText, fontSize = 14.sp)
+                Text(stringResource(Res.string.settings_share_as_sahur_desc), color = SecondaryText, fontSize = 12.sp)
             }
             Switch(
                 checked = shareAsSahur,
@@ -399,7 +424,7 @@ private fun SessionSection(host: ShellHost) {
             modifier = Modifier.fillMaxWidth(),
             shape = AppShape(12.dp)
         ) {
-            Text(stringResource(Res.string.settings_logout), color = Color.White, fontWeight = FontWeight.Bold)
+            Text(stringResource(Res.string.settings_logout), color = LightText, fontWeight = FontWeight.Bold)
         }
         SpotifyKeepUpSection(host.spotifyRepo)
     } else {
@@ -409,7 +434,7 @@ private fun SessionSection(host: ShellHost) {
             modifier = Modifier.fillMaxWidth(),
             shape = AppShape(12.dp)
         ) {
-            Text(stringResource(Res.string.spotify_sign_in), color = Color.Black, fontWeight = FontWeight.Bold)
+            Text(stringResource(Res.string.spotify_sign_in), color = LightText, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -435,8 +460,8 @@ private fun ColumnScope.VersionLine(shell: AppShell) {
 
     Spacer(modifier = Modifier.height(24.dp))
     Text(
-        "Sahur ${platform.appVersion} 🦀",
-        color = Color(0xFF4A5160), fontSize = 12.sp,
+        "Сахур ${platform.appVersion} 🦀",
+        color = SecondaryText, fontSize = 12.sp,
         modifier = Modifier
             .align(Alignment.CenterHorizontally)
             // No ripple: the default highlight looked poor over the text.

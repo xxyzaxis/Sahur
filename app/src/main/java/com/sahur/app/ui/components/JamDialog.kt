@@ -1,5 +1,7 @@
 package com.sahur.app.ui.components
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.Accent
 import android.content.Intent
@@ -13,7 +15,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -46,12 +48,12 @@ fun JamDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = DarkSurface,
-        title = { Text(stringResource(R.string.jam_title), color = Color.White) },
+        title = { Text(stringResource(R.string.jam_title), color = LightText) },
         text = {
             Column {
                 when (ui.role) {
                     Jam.Role.NONE -> {
-                        Text(stringResource(R.string.jam_desc), color = Color.Gray, fontSize = 13.sp)
+                        Text(stringResource(R.string.jam_desc), color = SecondaryText, fontSize = 13.sp)
                         if (ui.kicked) Text(stringResource(R.string.jam_kicked), color = Color(0xFFFFB74D), fontSize = 13.sp)
                         ui.error?.let { Text(stringResource(R.string.jam_failed, it), color = Color(0xFFCC2200), fontSize = 12.sp) }
                         Spacer(Modifier.height(12.dp))
@@ -75,7 +77,7 @@ fun JamDialog(onDismiss: () -> Unit) {
                     else -> {
                         Text(
                             stringResource(if (ui.role == Jam.Role.HOST) R.string.jam_hosting else R.string.jam_joined),
-                            color = Color.Gray, fontSize = 13.sp
+                            color = SecondaryText, fontSize = 13.sp
                         )
                         Text(ui.code, color = green, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
                         if (!ui.connected) Text(stringResource(R.string.jam_reconnecting), color = Color(0xFFFFB74D), fontSize = 12.sp)
@@ -89,12 +91,12 @@ fun JamDialog(onDismiss: () -> Unit) {
                             }) { Text(stringResource(R.string.jam_share), color = green) }
                         }
                         Spacer(Modifier.height(8.dp))
-                        Text(stringResource(R.string.jam_people, ui.participants.size), color = Color.White, fontSize = 14.sp)
+                        Text(stringResource(R.string.jam_people, ui.participants.size), color = LightText, fontSize = 14.sp)
                         ui.participants.forEach { p ->
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                                 Text(
                                     p.name + if (p.host) " · " + stringResource(R.string.jam_host) else "",
-                                    color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f)
+                                    color = LightText, fontSize = 14.sp, modifier = Modifier.weight(1f)
                                 )
                                 if (ui.role == Jam.Role.HOST && !p.host) {
                                     TextButton(onClick = { Jam.kick(p.id) }) { Text(stringResource(R.string.jam_remove), color = Color(0xFFCC2200)) }
@@ -110,6 +112,6 @@ fun JamDialog(onDismiss: () -> Unit) {
                 TextButton(onClick = { Jam.leave() }) { Text(stringResource(R.string.jam_leave), color = Color(0xFFCC2200)) }
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.jam_close), color = Color.White) } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.jam_close), color = LightText) } }
     )
 }

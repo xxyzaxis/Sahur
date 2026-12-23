@@ -1,0 +1,247 @@
+package com.sahur.app.ui.design
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.sahur.app.bridge.FullTrack
+import com.sahur.app.bridge.TrackFavorites
+import com.sahur.app.bridge.TrackRef
+import com.sahur.app.bridge.effectiveCoverUrl
+import com.sahur.app.ui.LocalAppPlatform
+import com.sahur.app.ui.formatMinSec
+import com.sahur.app.ui.resources.*
+import com.sahur.app.ui.theme.Accent
+import com.sahur.app.ui.theme.Appearance
+import com.sahur.app.ui.theme.DarkBackground
+import com.sahur.app.ui.theme.FaintText
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.windowWidthDp
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+
+fun Modifier.OnSecondaryClick(Run: () -> Unit): Modifier = pointerInput(Run) {
+	awaitPointerEventScope {
+		while (true) {
+
+			val Event = awaitPointerEvent()
+			if (Event.type == PointerEventType.Press && Event.buttons.isSecondaryPressed) Run()
+
+		}
+	}
+}
+
+@Composable
+fun PlayingBars(IsPlaying: Boolean, modifier: Modifier = Modifier) {
+
+	val Tint = Accent
+	val Phase = if (IsPlaying && Appearance.IsMoving) rememberInfiniteTransition().animateFloat(0f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse)).value else .4f
+
+	Box(modifier.size(14.dp).drawBehind {
+		listOf(.35f + .6f * Phase, 1f - .7f * Phase, .5f + .4f * (1 - Phase)).forEachIndexed { Index, Tall ->
+
+			val Wide = size.width / 5
+			drawRoundRect(Tint, Offset(Index * Wide * 2, size.height * (1 - Tall)), Size(Wide, size.height * Tall), CornerRadius(Wide / 2))
+
+		}
+	})
+
+}
+
+@Composable
+fun TrackRow(
+	Song: FullTrack,
+	Index: Int?,
+	IsCurrent: Boolean,
+	IsPlaying: Boolean,
+	modifier: Modifier = Modifier,
+	CoverUrl: String? = Song.effectiveCoverUrl(),
+	HasCover: Boolean = true,
+	HasAlbum: Boolean = true,
+	HasArtist: Boolean = true,
+	IsCompact: Boolean = false,
+	Note: String? = null,
+	IsOnDevice: Boolean = TrackRef.isLocal(Song.id),
+	IsHeard: Boolean = false,
+	OnArtist: ((String) -> Unit)? = null,
+	OnAlbum: (() -> Unit)? = null,
+	OnMenu: () -> Unit,
+	OnClick: () -> Unit,
+) {
+
+	val Source = remember { MutableInteractionSource() }
+	val IsHovered by Source.collectIsHoveredAsState()
+	val Folder = LocalAppPlatform.current.filesDir
+	val Scope = rememberCoroutineScope()
+	val Width = windowWidthDp()
+
+	Row(
+		modifier.fillMaxWidth().height(if (IsCompact) 36.dp else 54.dp).hoverable(Source).OnSecondaryClick(OnMenu)
+			.Press(IsSelected = false, OnSecondary = OnMenu, OnClick = OnClick).padding(horizontal = 10.dp),
+		Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+	) {
+
+		if (Index != null) Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
+			when {
+				IsHovered -> Icon(if (IsCurrent && IsPlaying) Glyphs.Pause else Glyphs.PlayArrow, null, tint = LightText, modifier = Modifier.size(14.dp))
+				IsCurrent -> PlayingBars(IsPlaying)
+				else -> Text("$Index", color = FaintText, style = Type.Meta, textAlign = TextAlign.Center)
+			}
+		}
+		if (HasCover && !IsCompact) Art(CoverUrl, Modifier.size(40.dp))
+
+		Column(Modifier.weight(1.5f)) {
+
+			Text(Song.name, color = if (IsCurrent) Accent else LightText, style = Type.Strong, maxLines = 1, overflow = TextOverflow.Ellipsis)
+			if (HasArtist && !IsCompact) Artists(Song, OnArtist)
+
+		}
+		if (HasArtist && IsCompact && Width >= 700) Box(Modifier.weight(1f)) { Artists(Song, OnArtist) }
+		if (HasAlbum && Width >= 1000) Text(
+			Song.album?.name.orEmpty(), color = SecondaryText, style = Type.Meta, maxLines = 1, overflow = TextOverflow.Ellipsis,
+			modifier = Modifier.weight(1f).then(if (OnAlbum != null) Modifier.Fade(OnClick = OnAlbum) else Modifier),
+		)
+		if (Note != null && Width >= 1200) Text(Note, color = FaintText, style = Type.Meta, maxLines = 1, modifier = Modifier.width(96.dp))
+		if (IsHeard) Icon(Glyphs.Check, stringResource(Res.string.page_heard), tint = FaintText, modifier = Modifier.size(14.dp))
+		if (IsOnDevice) Icon(Glyphs.Computer, stringResource(Res.string.merged_filter_local), tint = FaintText, modifier = Modifier.size(14.dp))
+
+		val IsSaved = TrackFavorites.isSaved(Folder, Song)
+		Box(Modifier.size(28.dp)) {
+			if (IsSaved || IsHovered) IconAction(if (IsSaved) Glyphs.Favorite else Glyphs.FavoriteBorder, stringResource(Res.string.shell_like), Side = 28.dp, Glyph = IconSize.Small, IsActive = IsSaved) {
+				Scope.launch { TrackFavorites.toggle(Folder, Song) }
+			}
+		}
+		if (Song.durationMs > 0) Text(formatMinSec(Song.durationMs / 60_000L, Song.durationMs / 1000L % 60), color = SecondaryText, style = Type.Meta, textAlign = TextAlign.End, modifier = Modifier.width(38.dp))
+		IconAction(Glyphs.MoreHoriz, stringResource(Res.string.shell_more), Side = 28.dp, Glyph = IconSize.Small, Tint = if (IsHovered) LightText else FaintText, OnClick = OnMenu)
+
+	}
+
+}
+
+@Composable
+private fun Artists(Song: FullTrack, OnArtist: ((String) -> Unit)?) {
+
+	val First = Song.artists.firstOrNull()?.id?.takeIf { it.isNotBlank() }
+	Text(
+		Song.artists.joinToString(", ") { it.name }, color = SecondaryText, style = Type.Meta, maxLines = 1, overflow = TextOverflow.Ellipsis,
+		modifier = if (OnArtist != null && First != null) Modifier.Fade { OnArtist(First) } else Modifier,
+	)
+
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ArtTile(
+	Title: String,
+	Detail: String,
+	Url: String?,
+	modifier: Modifier = Modifier,
+	IsRound: Boolean = false,
+	Ratio: Float = 1f,
+	Fallback: androidx.compose.ui.graphics.vector.ImageVector = Glyphs.Album,
+	OnPlay: (() -> Unit)? = null,
+	OnMenu: (() -> Unit)? = null,
+	OnClick: () -> Unit,
+) {
+
+	val Source = remember { MutableInteractionSource() }
+	val IsHovered by Source.collectIsHoveredAsState()
+	val Shade by animateFloatAsState(if (IsHovered) 1f else 0f, Motion.Fast())
+
+	Column(
+		modifier.hoverable(Source).then(if (OnMenu != null) Modifier.OnSecondaryClick(OnMenu) else Modifier).clip(Corner.Art).combinedClickable(Source, null, onLongClick = OnMenu, onClick = OnClick),
+		Arrangement.spacedBy(2.dp), if (IsRound) Alignment.CenterHorizontally else Alignment.Start,
+	) {
+
+		Box(Modifier.fillMaxWidth().aspectRatio(Ratio)) {
+
+			Art(Url, Modifier.fillMaxSize(), IsRound, if (IsRound) Glyphs.Person else Fallback)
+			if (Shade > 0f) Box(Modifier.fillMaxSize().alpha(Shade * .28f).background(Color.Black, if (IsRound) Corner.Round else Corner.Art))
+			if (OnPlay != null && Shade > 0f) Box(Modifier.align(if (IsRound) Alignment.Center else Alignment.BottomEnd).padding(10.dp).alpha(Shade)) {
+				PlayButton(false, stringResource(Res.string.shell_play), 40.dp, OnClick = OnPlay)
+			}
+
+		}
+		Text(Title, color = LightText, style = Type.Strong, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
+		if (Detail.isNotBlank()) Text(Detail, color = SecondaryText, style = Type.Meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
+
+	}
+
+}
+
+@Composable
+fun Shelf(Title: String, modifier: Modifier = Modifier, Gap: Dp = 20.dp, OnAll: (() -> Unit)? = null, Items: LazyListScope.() -> Unit) {
+
+	val State = rememberLazyListState()
+	val Scope = rememberCoroutineScope()
+	val Edge = Space.Page
+
+	Column(modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
+
+		SectionHeader(Title, Modifier.padding(horizontal = Edge)) {
+
+			if (OnAll != null) Text(stringResource(Res.string.design_show_all), color = SecondaryText, style = Type.Strong, modifier = Modifier.Press(OnClick = OnAll).padding(horizontal = 10.dp, vertical = 6.dp))
+			if (State.canScrollBackward || State.canScrollForward) {
+
+				IconAction(Glyphs.ChevronLeft, stringResource(Res.string.shell_previous), Side = 30.dp, IsEnabled = State.canScrollBackward) { Scope.launch { State.animateScrollBy(-State.layoutInfo.viewportSize.width * .8f, Motion.Slow()) } }
+				IconAction(Glyphs.ChevronRight, stringResource(Res.string.shell_next), Side = 30.dp, IsEnabled = State.canScrollForward) { Scope.launch { State.animateScrollBy(State.layoutInfo.viewportSize.width * .8f, Motion.Slow()) } }
+
+			}
+
+		}
+		LazyRow(state = State, contentPadding = PaddingValues(horizontal = Edge), horizontalArrangement = Arrangement.spacedBy(Gap), content = Items)
+
+	}
+
+}

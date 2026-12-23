@@ -1,5 +1,9 @@
 package com.sahur.app.ui
 
+import androidx.compose.ui.graphics.graphicsLayer
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.DarkSurfaceHigh
@@ -21,16 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -47,7 +42,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -80,16 +75,10 @@ import com.sahur.app.bridge.TrackFavorites
 import com.sahur.app.bridge.YtMusicRepository
 import com.sahur.app.bridge.effectiveCoverUrl
 import com.sahur.app.ui.components.SpotifyLikeButton
-import com.sahur.app.ui.screens.AlbumScreen
 import com.sahur.app.ui.screens.ArtistAllSongsScreen
-import com.sahur.app.ui.screens.ArtistScreen
-import com.sahur.app.ui.screens.HomeScreen
-import com.sahur.app.ui.screens.LibraryScreen
 import com.sahur.app.ui.screens.MetricsScreen
 import com.sahur.app.ui.screens.NewReleasesScreen
-import com.sahur.app.ui.screens.PlaylistScreen
 import com.sahur.app.ui.screens.RadioScreen
-import com.sahur.app.ui.screens.SearchScreen
 import com.sahur.app.ui.screens.TrackScreen
 import com.sahur.app.ui.screens.YtMusicAlbumScreen
 import com.sahur.app.ui.screens.YtMusicArtistScreen
@@ -201,7 +190,7 @@ fun SahurApp(
         spotifyRepo = spotifyRepo,
         ytmRepo = ytmRepo,
         player = audioPlayerService,
-        navigate = { navigationStack.add(it) },
+        navigate = { Target -> if (KeyOf(navigationStack.last()) != KeyOf(Target)) navigationStack.add(Target) },
         back = { if (navigationStack.size > 1) navigationStack.removeAt(navigationStack.lastIndex) },
         isSignedInNow = { isLoggedIn },
         signIn = { showWebView = true },
@@ -343,7 +332,7 @@ fun SahurApp(
         val current = currentTrack?.id
         if (current != null && currentScreen is Screen.TrackDetail) {
             if (currentScreen.id != current) {
-                navigationStack[navigationStack.lastIndex] = Screen.TrackDetail(current)
+                navigationStack[navigationStack.lastIndex] = Screen.TrackDetail(current, IsDetails = currentScreen.IsDetails)
             }
         }
     }
@@ -381,112 +370,17 @@ fun SahurApp(
                 OfflineBanner(platform)
                 com.sahur.app.ui.screens.PlayingElsewhereNotice()
                 ResumedNotice(audioPlayerService)
-                if (currentTrack != null && currentScreen !is Screen.TrackDetail) {
-                    val queueIndex = playerState.queue.indexOfFirst { it.id == currentTrack!!.id }
-// "Previous" is never disabled: on the first track it rewinds, which is what the notification has
-// always done and what the core answers with (`Effect::SeekTo(0)`). Greying it out here was the UI
-// disagreeing with the engine about what the button does -- and the notification button proved which
-// of the two was right.
-                    val hasPrevious = queueIndex >= 0
-                    val hasNext = queueIndex != -1 && queueIndex < playerState.queue.lastIndex
+                if (currentScreen !is Screen.TrackDetail) com.sahur.app.ui.shell.CompactPlayer(host)
+				if (currentScreen !is Screen.TrackDetail) com.sahur.app.ui.shell.CompactNav(currentScreen) { Target ->
 
-                    MiniPlayer(
-                        track = currentTrack!!,
-                        isPlaying = playerState.isPlaying,
-                        isBuffering = playerState.isBuffering,
-                        positionMs = playerState.positionMs,
-                        durationMs = playerState.durationMs,
-                        hasPrevious = hasPrevious,
-                        hasNext = hasNext,
-                        onTogglePlayPause = { audioPlayerService.togglePlayPause() },
-                        onSkipPrevious = { audioPlayerService.skipToPrevious() },
-                        onSkipNext = { audioPlayerService.skipToNext() },
-                        onClick = {
-                            currentTrack!!.id?.let { id ->
-                                navigationStack.add(Screen.TrackDetail(id))
-                            }
-                        }
-                    )
-                }
-                if (isBottomNavScreen && !isLandscape) {
-                    NavigationBar(
-                        containerColor = DarkBackground,
-                        contentColor = Accent
-                    ) {
-                        NavigationBarItem(
-                            selected = currentScreen == Screen.Home,
-                            onClick = {
-                                if (currentScreen != Screen.Home) {
-                                    navigationStack.removeAll { bottomNavScreens.contains(it) }
-                                    navigationStack.add(Screen.Home)
-                                }
-                            },
-                            icon = { 
-                                val activeDownloads by services.activeDownloadCount.collectAsState()
-                                if (activeDownloads > 0 && currentScreen != Screen.Home) {
-                                    androidx.compose.material3.BadgedBox(
-                                        badge = {
-                                            androidx.compose.material3.Badge(containerColor = Color.Red) {
-                                                Text(activeDownloads.toString(), color = Color.White)
-                                            }
-                                        }
-                                    ) {
-                                        Icon(Icons.Default.Home, contentDescription = stringResource(Res.string.nav_home))
-                                    }
-                                } else {
-                                    Icon(Icons.Default.Home, contentDescription = stringResource(Res.string.nav_home))
-                                }
-                            },
-                            label = { Text(stringResource(Res.string.nav_home)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Accent,
-                                selectedTextColor = Accent,
-                                unselectedIconColor = Color.LightGray,
-                                unselectedTextColor = Color.LightGray,
-                                indicatorColor = DarkSurfaceHigh
-                            )
-                        )
-                        NavigationBarItem(
-                            selected = currentScreen == Screen.Search,
-                            onClick = {
-                                if (currentScreen != Screen.Search) {
-                                    navigationStack.removeAll { bottomNavScreens.contains(it) }
-                                    navigationStack.add(Screen.Search)
-                                }
-                            },
-                            icon = { Icon(Icons.Default.Search, contentDescription = stringResource(Res.string.nav_search)) },
-                            label = { Text(stringResource(Res.string.nav_search)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Accent,
-                                selectedTextColor = Accent,
-                                unselectedIconColor = Color.LightGray,
-                                unselectedTextColor = Color.LightGray,
-                                indicatorColor = DarkSurfaceHigh
-                            )
-                        )
-                        NavigationBarItem(
-                            selected = currentScreen == Screen.Library,
-                            onClick = {
-                                if (currentScreen != Screen.Library) {
-                                    navigationStack.removeAll { bottomNavScreens.contains(it) }
-                                    navigationStack.add(Screen.Library)
-                                }
-                            },
-                            icon = { Icon(Icons.Default.LibraryMusic, contentDescription = stringResource(Res.string.nav_library)) },
-                            label = { Text(stringResource(Res.string.nav_library)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Accent,
-                                selectedTextColor = Accent,
-                                unselectedIconColor = Color.LightGray,
-                                unselectedTextColor = Color.LightGray,
-                                indicatorColor = DarkSurfaceHigh
-                            )
-                        )
-                    }
-                }
+					navigationStack.removeAll { it != Screen.Home }
+					if (navigationStack.isEmpty()) navigationStack.add(Screen.Home)
+					if (Target != Screen.Home) navigationStack.add(Target)
+
+				}
             }
         },
-        containerColor = DarkBackground,
+        containerColor = if (IsWide) DarkBackground else com.sahur.app.ui.theme.DarkSurface,
         contentWindowInsets = if (isLandscape || isTravelScreen) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets
     ) { paddingValues ->
         val contentModifier = if (isLandscape) {
@@ -494,247 +388,60 @@ fun SahurApp(
         } else {
             modifier.fillMaxSize().padding(paddingValues)
         }
-        val screenKey = when (currentScreen) {
-            is Screen.Home -> "Home"
-            is Screen.Search -> "Search"
-            is Screen.Library -> "Library"
-            is Screen.PlaylistDetail -> "PlaylistDetail_${currentScreen.id}"
-            is Screen.AlbumDetail -> "AlbumDetail_${currentScreen.id}"
-            is Screen.ArtistDetail -> "ArtistDetail_${currentScreen.id}"
-            is Screen.ArtistAllSongs -> "ArtistAllSongs_${currentScreen.id}"
-            is Screen.TrackDetail -> "TrackDetail_${currentScreen.id}"
-            is Screen.RadioDetail -> "RadioDetail_${currentScreen.trackId}"
-            is Screen.YtmSearch -> "YtmSearch"
-            is Screen.YtmAlbumDetail -> "YtmAlbumDetail_${currentScreen.browseId}"
-            is Screen.YtmArtistDetail -> "YtmArtistDetail_${currentScreen.channelId}"
-            is Screen.YtmPlaylistDetail -> "YtmPlaylistDetail_${currentScreen.playlistId}"
-            is Screen.YtmLocalPlaylistDetail -> "YtmLocalPlaylistDetail_${currentScreen.localId}"
-            is Screen.Settings -> "Settings"
-            is Screen.WebPlayer -> "WebPlayer"
-            is Screen.MatchEditor -> "MatchEditor"
-            is Screen.Downloads -> "Downloads"
-            is Screen.CustomDownload -> "CustomDownload"
-            is Screen.LogViewer -> "LogViewer"
-            is Screen.NanoChat -> "NanoChat"
-            is Screen.AudioLab -> "AudioLab"
-            is Screen.Metrics -> "Metrics"
-            is Screen.NewReleases -> "NewReleases"
-            is Screen.Dj -> "Dj"
-            is Screen.Travel -> "Travel"
-            is Screen.TravelWithDestination -> "TravelDest_${currentScreen.lat}_${currentScreen.lon}"
-        }
+        val screenKey = KeyOf(currentScreen)
+
+		val Actions = remember {
+			com.sahur.app.ui.pages.PageActions(host, { Tracks, Index, Context -> PlayFrom(Tracks, Index, Context) }) { Tab ->
+
+				librarySelectedTab = Tab
+				navigationStack.removeAll { it != Screen.Home }
+				if (navigationStack.isEmpty()) navigationStack.add(Screen.Home)
+				navigationStack.add(Screen.Library)
+
+			}
+		}
+		LaunchedEffect(com.sahur.app.ui.shell.ShellState.IsSettingsAsked) {
+
+			if (!com.sahur.app.ui.shell.ShellState.IsSettingsAsked) return@LaunchedEffect
+			com.sahur.app.ui.shell.ShellState.IsSettingsAsked = false
+			if (navigationStack.lastOrNull() != Screen.Settings) navigationStack.add(Screen.Settings)
+
+		}
 
         val screenContent = remember(currentScreen) {
             movableContentOf {
                 saveableStateHolder.SaveableStateProvider(screenKey) {
                     when (currentScreen) {
                     is Screen.Home -> {
-                        // Refreshed whenever Home is shown: what you were in the middle of changes
-                        // while you are somewhere else in the app, because playing is what changes it.
-                        LaunchedEffect(currentScreen) {
-                            continueListening = com.sahur.app.bridge.ContinueListening.list()
-                        }
-                        LaunchedEffect(currentScreen) {
-                            runCatching {
-                                com.sahur.app.metrics.ListeningTracker.migrateLegacyFile(platform)
-                                com.sahur.app.bridge.CoreRequests.listenAgain(com.sahur.app.util.deviceZoneOffsetsJson(), songs = 20, shortcuts = 8)
-                            }.onSuccess { listenAgain = it }
-                                .onFailure { com.sahur.app.platform.Log.w("SahurApp", "nothing to listen to again", it) }
-                        }
-                        val openLibrary = { tab: com.sahur.app.ui.screens.LibraryTab ->
-                            librarySelectedTab = tab
-                            navigationStack.removeAll { it in bottomNavScreens }
-                            navigationStack.add(Screen.Library)
-                        }
-                        // Without an account Home is built from the public catalogue and your history.
-                        var publicSections by remember { mutableStateOf<List<BrowseSection>>(emptyList()) }
-                        LaunchedEffect(isLoggedIn) {
-                            if (!isLoggedIn) publicSections = com.sahur.app.bridge.PublicHome.sections(platform, spotifyRepo)
-                        }
-                        HomeScreen(
-                            browseSections = browseSections,
-                            publicSections = publicSections,
-                            isRunning = isRunning,
-                            errorMessage = errorMessage,
-                            isSignedIn = isLoggedIn,
-                            sessionExpired = sessionExpired,
-                            onSignIn = { showWebView = true },
-                            onRetry = {
-                                if (!isLoggedIn) {
-                                    coroutineScope.launch { publicSections = com.sahur.app.bridge.PublicHome.sections(platform, spotifyRepo, refresh = true) }
-                                    return@HomeScreen
-                                }
+                        var publicSections by remember { mutableStateOf<List<BrowseSection>?>(null) }
+						LaunchedEffect(isLoggedIn) { if (!isLoggedIn) publicSections = com.sahur.app.bridge.PublicHome.sections(platform, spotifyRepo) }
 
-                                coroutineScope.launch {
-                                    isRunning = true
-                                    errorMessage = null
-                                    try {
-                                        browseSections = spotifyRepo.getBrowseSections(10)
-                                    } catch (e: Exception) {
-                                        errorMessage = homeError(platform, e.message)
-                                    }
-                                    isRunning = false
-                                }
-                            },
-                            onItemClick = { item ->
-                                when (item) {
-                                    is BrowseSectionItem.PlaylistItem -> {
-                                        navigationStack.add(Screen.PlaylistDetail(item.playlist.id, item.playlist.name, item.playlist.images))
-                                    }
-                                    is BrowseSectionItem.AlbumItem -> {
-                                        navigationStack.add(Screen.AlbumDetail(item.album.id, item.album.name, item.album.images))
-                                    }
-                                }
-                            },
-                            onSettingsClick = {
-                                navigationStack.add(Screen.Settings)
-                            },
-                            onDownloadsClick = {
-                                navigationStack.add(Screen.Downloads)
-                            },
-                            onNewReleasesClick = {
-                                navigationStack.add(Screen.NewReleases)
-                            },
-                            onMetricsClick = {
-                                navigationStack.add(Screen.Metrics)
-                            },
-                            onDjClick = {
-                                navigationStack.add(Screen.Dj)
-                            },
-                            onTravelClick = {
-                                navigationStack.add(Screen.Travel)
-                            },
-                            onWebPlayerClick = {
-                                navigationStack.add(Screen.WebPlayer)
-                            },
-                            again = listenAgain,
-                            LocalCount = spotifyRepo.localTracks.size,
-                            LocalAlbums = remember(spotifyRepo.localTracks.size) {
-                                spotifyRepo.localTracks.sortedByDescending { it.addedAt }.distinctBy { it.album?.id }
-                                    .mapNotNull { Song -> Song.album?.copy(artists = Song.artists) }.take(20).map { BrowseSectionItem.AlbumItem(it) }
-                            },
-                            LikedCount = spotifyRepo.likedTracks.size,
-                            OnShuffleAll = { audioPlayerService.shufflePlay(spotifyRepo.localTracks + spotifyRepo.likedTracks) },
-                            OnOpenAll = { openLibrary(com.sahur.app.ui.screens.LibraryTab.ALL) },
-                            againActions = com.sahur.app.ui.screens.HomeAgainActions(
-                                onPlay = { songs, index -> audioPlayerService.loadPlaylist(songs.map { it.toFullTrack() }, index) },
-                                onOpen = { s ->
-                                    navigationStack.add(
-                                        when {
-                                            s.kind == "album" && s.youtubeMusic -> Screen.YtmAlbumDetail(s.id, s.name)
-                                            s.kind == "album" -> Screen.AlbumDetail(
-                                                s.id, s.name, listOfNotNull(s.imageUrl.ifBlank { null }?.let { com.sahur.app.bridge.SpotifyImage(it, 640, 640) })
-                                            )
-                                            s.youtubeMusic -> Screen.YtmArtistDetail(s.id, s.name)
-                                            else -> Screen.ArtistDetail(s.id)
-                                        }
-                                    )
-                                },
-                                onLiked = if (isLoggedIn) ({ openLibrary(com.sahur.app.ui.screens.LibraryTab.TRACKS) }) else null,
-                                onLocalMusic = if (spotifyRepo.localTracks.isNotEmpty()) ({ openLibrary(com.sahur.app.ui.screens.LibraryTab.LOCAL) }) else null,
-                            ),
-                            continueListening = continueListening,
-                            resumingId = resumingSessionId,
-                            onResumeListening = { session ->
-                                // Resuming refetches the whole context, which on a long playlist is
-                                // several round trips — long enough that without a spinner the row
-                                // looks like it did nothing, and long enough to be tapped again
-                                // while the first one is still in flight. Guarding on the id rather
-                                // than on a plain boolean so a *different* row can still be tapped.
-                                if (resumingSessionId == null) {
-                                    resumingSessionId = session.id
-                                    coroutineScope.launch {
-                                        try {
-                                            resumeListening(
-                                                session,
-                                                spotifyRepo,
-                                                audioPlayerService,
-                                                // The spinner ends when the music starts, not when
-                                                // the rest of the playlist finishes arriving —
-                                                // which now happens afterwards, in the background.
-                                                onPlaying = { resumingSessionId = null }
-                                            )
-                                            continueListening =
-                                                com.sahur.app.bridge.ContinueListening.list()
-                                        } finally {
-                                            // Also here, because a resume that failed before playing
-                                            // anything would otherwise leave the row permanently
-                                            // dead. Setting it twice costs nothing.
-                                            resumingSessionId = null
-                                        }
-                                    }
-                                }
-                            },
-                            onForgetListening = { session ->
-                                coroutineScope.launch {
-                                    com.sahur.app.bridge.ContinueListening.forget(session.id)
-                                    continueListening =
-                                        com.sahur.app.bridge.ContinueListening.list()
-                                }
-                            }
-                        )
+						com.sahur.app.ui.pages.HomePage(
+							Actions, if (isLoggedIn) browseSections else publicSections, isRunning || (!isLoggedIn && publicSections == null), errorMessage, isLoggedIn, sessionExpired,
+						) {
+							coroutineScope.launch {
+
+								if (!isLoggedIn) {
+									publicSections = com.sahur.app.bridge.PublicHome.sections(platform, spotifyRepo, refresh = true)
+									return@launch
+								}
+
+								isRunning = true
+								errorMessage = null
+								try {
+									browseSections = spotifyRepo.getBrowseSections(10)
+								} catch (e: Exception) {
+									errorMessage = homeError(platform, e.message)
+								}
+								isRunning = false
+
+							}
+						}
                     }
-                    is Screen.Search -> {
-                        SearchScreen(
-                            spotifyRepo = spotifyRepo,
-                            onTrackClick = { track -> audioPlayerService.loadPlaylist(listOf(track), 0) },
-                            // Pasting a track link opens its detail (doesn't fabricate an
-                            // empty stub and try to play it).
-                            onOpenTrack = { id -> navigationStack.add(Screen.TrackDetail(id)) },
-                            onAddToQueue = { track -> audioPlayerService.enqueue(track) },
-                            onGoToQueue = {
-                                currentTrack?.id?.let { id ->
-                                    navigationStack.add(Screen.TrackDetail(id, openQueue = true))
-                                }
-                            },
-                            onAlbumClick = { id, name, images ->
-                                navigationStack.add(Screen.AlbumDetail(id, name, images))
-                            },
-                            onPlaylistClick = { id, name, images ->
-                                navigationStack.add(Screen.PlaylistDetail(id, name, images))
-                            },
-                            onArtistClick = { id -> navigationStack.add(Screen.ArtistDetail(id)) },
-                            onGoToRadio = { id, name -> navigationStack.add(Screen.RadioDetail(id, name)) },
-                            currentTrackId = currentTrack?.id
-                        )
-                    }
-                    is Screen.Library -> {
-                        LibraryScreen(
-                            spotifyRepo = spotifyRepo,
-                            isSignedIn = isLoggedIn,
-                            onSignIn = { showWebView = true },
-                            selectedTab = librarySelectedTab,
-                            onTabSelected = { librarySelectedTab = it },
-                            selectedGroup = librarySelectedGroup,
-                            onGroupSelected = { librarySelectedGroup = it },
-                            onPlaylistClick = { id, name, images ->
-                                navigationStack.add(Screen.PlaylistDetail(id, name, images))
-                            },
-                            onAlbumClick = { id, name, images ->
-                                navigationStack.add(Screen.AlbumDetail(id, name, images))
-                            },
-                            onTrackClick = { tracks, index -> PlayFrom(tracks, index) },
-                            onShufflePlay = { audioPlayerService.shufflePlay(it) },
-                            onLikedTrackClick = { tracks, index ->
-                                PlayFrom(tracks, index, likedContext)
-                            },
-                            onLikedShufflePlay = { audioPlayerService.shufflePlay(it, likedContext) },
-                            onAddToQueue = { track -> audioPlayerService.enqueue(track) },
-                            onGoToQueue = {
-                                currentTrack?.id?.let { id ->
-                                    navigationStack.add(Screen.TrackDetail(id, openQueue = true))
-                                }
-                            },
-                            onArtistClick = { id -> navigationStack.add(Screen.ArtistDetail(id)) },
-                            onGoToRadio = { id, name -> navigationStack.add(Screen.RadioDetail(id, name)) },
-                            onOpenSettings = { navigationStack.add(Screen.Settings) },
-                            ytmRepo = ytmRepo,
-                            onYtmOpenSearch = { navigationStack.add(Screen.YtmSearch) },
-                            onYtmOpenAlbum = { id, title -> navigationStack.add(Screen.YtmAlbumDetail(id, title)) },
-                            onYtmOpenArtist = { id, name -> navigationStack.add(Screen.YtmArtistDetail(id, name)) },
-                            onYtmOpenLocalPlaylist = { id -> navigationStack.add(Screen.YtmLocalPlaylistDetail(id)) },
-                            onYtmOpenPlaylist = { id, title -> navigationStack.add(Screen.YtmPlaylistDetail(id, title)) },
-                            onYtmPasteLink = {
+                    is Screen.Search -> com.sahur.app.ui.pages.SearchPage(Actions)
+                    is Screen.Library -> com.sahur.app.ui.pages.LibraryPage(
+						Actions, librarySelectedTab, librarySelectedGroup, isLoggedIn, { librarySelectedTab = it }, { librarySelectedGroup = it },
+					) { Query -> com.sahur.app.ui.screens.YouTubeLibrary(host, ytmRepo, Query, currentTrack?.id, { Tracks, Index -> PlayFrom(Tracks, Index) }) {
                                 val pasted = platform.readClipboard()
                                 if (pasted.isNullOrBlank()) {
                                     platform.toast(Res.string.paste_clipboard_empty)
@@ -748,94 +455,10 @@ fun SahurApp(
                                     // just not one this screen can open.
                                     else -> platform.toast(Res.string.paste_no_ytm_link)
                                 }
-                            },
-                            currentTrackId = currentTrack?.id
-                        )
-                    }
-                is Screen.PlaylistDetail -> {
-                    PlaylistScreen(
-                        playlistId = currentScreen.id,
-                        playlistName = currentScreen.name,
-                        playlistImages = currentScreen.images,
-                        spotifyRepo = spotifyRepo,
-                        onBackClick = { navigationStack.removeAt(navigationStack.lastIndex) },
-                        onTrackClick = { tracks, index ->
-                            PlayFrom(
-                                tracks, index,
-                                com.sahur.app.player.PlaybackContext(
-                                    id = com.sahur.app.player.ContextRef.Playlist(currentScreen.id).wire,
-                                    label = currentScreen.name,
-                                    imageUrl = currentScreen.images.firstOrNull()?.url.orEmpty()
-                                )
-                            )
-                        },
-                        onAddToQueue = { track -> audioPlayerService.enqueue(track) },
-                        onGoToQueue = {
-                            currentTrack?.id?.let { id ->
-                                navigationStack.add(Screen.TrackDetail(id, openQueue = true))
-                            }
-                        },
-                        onAlbumClick = { id, name, images ->
-                            navigationStack.add(Screen.AlbumDetail(id, name, images))
-                        },
-                        onArtistClick = { id -> navigationStack.add(Screen.ArtistDetail(id)) },
-                        onGoToRadio = { id, name -> navigationStack.add(Screen.RadioDetail(id, name)) },
-                        onShufflePlay = { audioPlayerService.shufflePlay(it) },
-                        currentTrackId = currentTrack?.id
-                    )
-                }
-                is Screen.AlbumDetail -> {
-                    AlbumScreen(
-                        albumId = currentScreen.id,
-                        albumName = currentScreen.name,
-                        albumImages = currentScreen.images,
-                        spotifyRepo = spotifyRepo,
-                        onBackClick = { navigationStack.removeAt(navigationStack.lastIndex) },
-                        onTrackClick = { tracks, index ->
-                            PlayFrom(
-                                tracks, index,
-                                com.sahur.app.player.PlaybackContext(
-                                    id = com.sahur.app.player.ContextRef.Album(currentScreen.id).wire,
-                                    label = currentScreen.name,
-                                    imageUrl = currentScreen.images.firstOrNull()?.url.orEmpty()
-                                )
-                            )
-                        },
-                        onAddToQueue = { track -> audioPlayerService.enqueue(track) },
-                        onGoToQueue = {
-                            currentTrack?.id?.let { id ->
-                                navigationStack.add(Screen.TrackDetail(id, openQueue = true))
-                            }
-                        },
-                        onAlbumClick = { id, name, images ->
-                            navigationStack.add(Screen.AlbumDetail(id, name, images))
-                        },
-                        onArtistClick = { id -> navigationStack.add(Screen.ArtistDetail(id)) },
-                        onGoToRadio = { id, name -> navigationStack.add(Screen.RadioDetail(id, name)) },
-                        onShufflePlay = { audioPlayerService.shufflePlay(it) },
-                        currentTrackId = currentTrack?.id
-                    )
-                }
-                is Screen.ArtistDetail -> {
-                    ArtistScreen(
-                        artistId = currentScreen.id,
-                        spotifyRepo = spotifyRepo,
-                        onBackClick = { navigationStack.removeAt(navigationStack.lastIndex) },
-                        onTrackClick = { tracks, index -> PlayFrom(tracks, index) },
-                        onAddToQueue = { track -> audioPlayerService.enqueue(track) },
-                        onGoToQueue = {
-                            currentTrack?.id?.let { id ->
-                                navigationStack.add(Screen.TrackDetail(id, openQueue = true))
-                            }
-                        },
-                        onAlbumClick = { id, name, images -> navigationStack.add(Screen.AlbumDetail(id, name, images)) },
-                        onArtistClick = { id -> navigationStack.add(Screen.ArtistDetail(id)) },
-                        onGoToRadio = { id, name -> navigationStack.add(Screen.RadioDetail(id, name)) },
-                        onShufflePlay = { audioPlayerService.shufflePlay(it) },
-                        onViewAllSongs = { name -> navigationStack.add(Screen.ArtistAllSongs(currentScreen.id, name)) },
-                        currentTrackId = currentTrack?.id
-                    )
-                }
+                            } }
+                is Screen.PlaylistDetail -> com.sahur.app.ui.pages.PlaylistPage(Actions, currentScreen.id, currentScreen.name, currentScreen.images)
+                is Screen.AlbumDetail -> com.sahur.app.ui.pages.AlbumPage(Actions, currentScreen.id, currentScreen.name, currentScreen.images)
+                is Screen.ArtistDetail -> com.sahur.app.ui.pages.ArtistPage(Actions, currentScreen.id)
                 is Screen.ArtistAllSongs -> {
                     ArtistAllSongsScreen(
                         artistId = currentScreen.id,
@@ -848,7 +471,9 @@ fun SahurApp(
                     )
                 }
                 is Screen.TrackDetail -> {
-                    TrackScreen(
+					if (com.sahur.app.ui.IsWideWindow() && !currentScreen.IsDetails && currentTrack?.id == currentScreen.id) {
+						com.sahur.app.ui.screens.StageScreen(host, currentScreen.openQueue, { com.sahur.app.ui.shell.ShellState.OpenMenu(it) }) { navigationStack.add(currentScreen.copy(openQueue = false, IsDetails = true)) }
+					} else TrackScreen(
                         trackId = currentScreen.id,
                         spotifyRepo = spotifyRepo,
                         audioPlayerService = audioPlayerService,
@@ -1042,84 +667,55 @@ fun SahurApp(
 					com.sahur.app.ui.screens.PlayingElsewhereNotice()
 					ResumedNotice(audioPlayerService)
 				},
-			) { screenContent() }
-		} else if (isLandscape && isBottomNavScreen) {
-            Row(modifier = contentModifier) {
-                NavigationRail(
-                    containerColor = DarkBackground,
-                    contentColor = Accent,
-                    modifier = Modifier.fillMaxHeight(),
-                    windowInsets = WindowInsets(0, 0, 0, 0)
-                ) {
-                    Spacer(modifier = Modifier.weight(1f))
-                    NavigationRailItem(
-                        selected = currentScreen == Screen.Home,
-                        onClick = {
-                            if (currentScreen != Screen.Home) {
-                                navigationStack.removeAll { bottomNavScreens.contains(it) }
-                                navigationStack.add(Screen.Home)
-                            }
-                        },
-                        icon = { Icon(Icons.Default.Home, contentDescription = stringResource(Res.string.nav_home)) },
-                        label = { Text(stringResource(Res.string.nav_home)) },
-                        colors = NavigationRailItemDefaults.colors(
-                            selectedIconColor = Accent,
-                            selectedTextColor = Accent,
-                            unselectedIconColor = Color.LightGray,
-                            unselectedTextColor = Color.LightGray,
-                            indicatorColor = DarkSurfaceHigh
-                        )
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    NavigationRailItem(
-                        selected = currentScreen == Screen.Search,
-                        onClick = {
-                            if (currentScreen != Screen.Search) {
-                                navigationStack.removeAll { bottomNavScreens.contains(it) }
-                                navigationStack.add(Screen.Search)
-                            }
-                        },
-                        icon = { Icon(Icons.Default.Search, contentDescription = stringResource(Res.string.nav_search)) },
-                        label = { Text(stringResource(Res.string.nav_search)) },
-                        colors = NavigationRailItemDefaults.colors(
-                            selectedIconColor = Accent,
-                            selectedTextColor = Accent,
-                            unselectedIconColor = Color.LightGray,
-                            unselectedTextColor = Color.LightGray,
-                            indicatorColor = DarkSurfaceHigh
-                        )
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    NavigationRailItem(
-                        selected = currentScreen == Screen.Library,
-                        onClick = {
-                            if (currentScreen != Screen.Library) {
-                                navigationStack.removeAll { bottomNavScreens.contains(it) }
-                                navigationStack.add(Screen.Library)
-                            }
-                        },
-                        icon = { Icon(Icons.Default.LibraryMusic, contentDescription = stringResource(Res.string.nav_library)) },
-                        label = { Text(stringResource(Res.string.nav_library)) },
-                        colors = NavigationRailItemDefaults.colors(
-                            selectedIconColor = Accent,
-                            selectedTextColor = Accent,
-                            unselectedIconColor = Color.LightGray,
-                            unselectedTextColor = Color.LightGray,
-                            indicatorColor = DarkSurfaceHigh
-                        )
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-                Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    screenContent()
-                }
-            }
-        } else {
-            Box(modifier = contentModifier) {
-                screenContent()
-            }
-        }
+			) { PageFrame(screenKey) { screenContent() } }
+		} else Box(contentModifier) { PageFrame(screenKey) { screenContent() } }
+
+		com.sahur.app.ui.shell.SongMenu(host)
     }
+}
+
+private fun KeyOf(Item: Screen): String = when (Item) {
+	is Screen.Home -> "Home"
+	is Screen.Search -> "Search"
+	is Screen.Library -> "Library"
+	is Screen.PlaylistDetail -> "PlaylistDetail_${Item.id}"
+	is Screen.AlbumDetail -> "AlbumDetail_${Item.id}"
+	is Screen.ArtistDetail -> "ArtistDetail_${Item.id}"
+	is Screen.ArtistAllSongs -> "ArtistAllSongs_${Item.id}"
+	is Screen.TrackDetail -> "TrackDetail_${Item.IsDetails}_${Item.id}"
+	is Screen.RadioDetail -> "RadioDetail_${Item.trackId}"
+	is Screen.YtmSearch -> "YtmSearch"
+	is Screen.YtmAlbumDetail -> "YtmAlbumDetail_${Item.browseId}"
+	is Screen.YtmArtistDetail -> "YtmArtistDetail_${Item.channelId}"
+	is Screen.YtmPlaylistDetail -> "YtmPlaylistDetail_${Item.playlistId}"
+	is Screen.YtmLocalPlaylistDetail -> "YtmLocalPlaylistDetail_${Item.localId}"
+	is Screen.Settings -> "Settings"
+	is Screen.WebPlayer -> "WebPlayer"
+	is Screen.MatchEditor -> "MatchEditor"
+	is Screen.Downloads -> "Downloads"
+	is Screen.CustomDownload -> "CustomDownload"
+	is Screen.LogViewer -> "LogViewer"
+	is Screen.NanoChat -> "NanoChat"
+	is Screen.AudioLab -> "AudioLab"
+	is Screen.Metrics -> "Metrics"
+	is Screen.NewReleases -> "NewReleases"
+	is Screen.Dj -> "Dj"
+	is Screen.Travel -> "Travel"
+	is Screen.TravelWithDestination -> "TravelDest_${Item.lat}_${Item.lon}"
+}
+
+@Composable
+private fun PageFrame(Key: String, Content: @Composable () -> Unit) {
+
+	val Level = remember(Key) { androidx.compose.animation.core.Animatable(if (com.sahur.app.ui.theme.Appearance.IsMoving) 0f else 1f) }
+	LaunchedEffect(Key) { Level.animateTo(1f, com.sahur.app.ui.design.Motion.Normal()) }
+	Box(Modifier.fillMaxSize().graphicsLayer {
+
+		alpha = Level.value
+		translationY = (1f - Level.value) * 10.dp.toPx()
+
+	}) { Content() }
+
 }
 
 /**
@@ -1141,7 +737,7 @@ private fun OfflineBanner(platform: AppPlatform) {
     if (!offline) return
     Text(
         stringResource(Res.string.offline_banner),
-        color = Color.White,
+        color = LightText,
         fontSize = 12.sp,
         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         modifier = Modifier.fillMaxWidth().background(Color(0xFF424242)).padding(horizontal = 12.dp, vertical = 6.dp),
@@ -1170,11 +766,11 @@ private fun ResumedNotice(audioPlayerService: com.sahur.app.player.PlayerControl
     ) {
         Text(
             stringResource(Res.string.resumed_at, formatPlace(at.second)),
-            color = Color.White,
+            color = LightText,
             fontSize = 13.sp,
             modifier = Modifier.weight(1f)
         )
-        androidx.compose.material3.TextButton(onClick = { audioPlayerService.startOver() }) {
+        com.sahur.app.ui.design.TextButton(onClick = { audioPlayerService.startOver() }) {
             Text(stringResource(Res.string.start_over), color = Accent)
         }
     }

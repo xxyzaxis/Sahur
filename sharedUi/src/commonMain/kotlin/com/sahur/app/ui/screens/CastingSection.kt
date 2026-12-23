@@ -1,6 +1,8 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/screens/CastingSection.kt
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.Accent
@@ -12,11 +14,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
+import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Switch
+import com.sahur.app.ui.design.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -79,12 +81,12 @@ fun CastingSection() {
     Spacer(modifier = Modifier.height(24.dp))
     Text(
         stringResource(Res.string.settings_casting),
-        color = Accent,
-        fontSize = 14.sp,
+        color = LightText,
+        fontSize = 17.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(bottom = 8.dp)
     )
-    Card(
+    FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
@@ -93,7 +95,7 @@ fun CastingSection() {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(Res.string.settings_casting_enabled),
-                    color = Color.White,
+                    color = LightText,
                     fontSize = 15.sp,
                     modifier = Modifier.weight(1f)
                 )
@@ -126,7 +128,7 @@ fun CastingSection() {
             Spacer(Modifier.height(6.dp))
             Text(
                 stringResource(Res.string.settings_casting_desc),
-                color = Color.Gray,
+                color = SecondaryText,
                 fontSize = 12.sp
             )
 
@@ -155,7 +157,7 @@ fun CastingSection() {
                     Text(
                         active?.let { stringResource(Res.string.settings_casting_to, it.friendlyName) }
                             ?: stringResource(Res.string.settings_casting_idle),
-                        color = Color.White,
+                        color = LightText,
                         fontSize = 13.sp,
                         modifier = Modifier.weight(1f)
                     )
@@ -199,7 +201,7 @@ fun CastingSection() {
                 }
 
                 if (active == null && !searching && devices.isEmpty()) {
-                    Text(noneFound, color = Color.Gray, fontSize = 12.sp)
+                    Text(noneFound, color = SecondaryText, fontSize = 12.sp)
                 }
                 failure?.let {
                     Spacer(Modifier.height(6.dp))
@@ -223,8 +225,8 @@ fun CastingSection() {
                             .padding(vertical = 8.dp)
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(found.friendlyName, color = Color.White, fontSize = 14.sp)
-                            Text(found.address, color = Color.Gray, fontSize = 11.sp)
+                            Text(found.friendlyName, color = LightText, fontSize = 14.sp)
+                            Text(found.address, color = SecondaryText, fontSize = 11.sp)
                         }
                     }
                 }

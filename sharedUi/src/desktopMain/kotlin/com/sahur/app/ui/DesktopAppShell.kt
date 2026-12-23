@@ -1,6 +1,10 @@
 // sharedUi/src/desktopMain/kotlin/com/sahur/app/ui/DesktopAppShell.kt
 package com.sahur.app.ui
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.Accent
 import androidx.compose.foundation.background
@@ -13,16 +17,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -122,9 +124,9 @@ class DesktopAppShell(private val onLanguage: (String) -> Unit = {}) : AppShell 
         Page(stringResource(Res.string.spotify_sign_in), onBack = onCancel) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircularProgressIndicator(Modifier.size(22.dp), color = Accent, strokeWidth = 2.5.dp)
-                Text(stringResource(Res.string.desktop_sign_in_waiting), color = Color.White, fontSize = 17.sp)
+                Text(stringResource(Res.string.desktop_sign_in_waiting), color = LightText, fontSize = 17.sp)
             }
-            Text(stringResource(Res.string.desktop_sign_in_waiting_help), color = Color.LightGray)
+            Text(stringResource(Res.string.desktop_sign_in_waiting_help), color = SecondaryText)
             Button(onClick = onCancel) { Text(stringResource(Res.string.cancel)) }
             TextButton(onClick = { onPasteInstead(null) }) {
                 Text(stringResource(Res.string.desktop_sign_in_paste_instead), color = Accent)
@@ -145,7 +147,7 @@ class DesktopAppShell(private val onLanguage: (String) -> Unit = {}) : AppShell 
             failure?.let {
                 Text(stringResource(Res.string.desktop_sign_in_window_failed, it), color = Color(0xFFE57373), fontSize = 13.sp)
             }
-            Text(stringResource(Res.string.desktop_sign_in_help), color = Color.LightGray)
+            Text(stringResource(Res.string.desktop_sign_in_help), color = SecondaryText)
             OutlinedTextField(
                 value = cookie,
                 onValueChange = { cookie = it.trim() },
@@ -156,7 +158,7 @@ class DesktopAppShell(private val onLanguage: (String) -> Unit = {}) : AppShell 
             )
             Button(
                 enabled = cookie.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
+                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
                 onClick = { onLogin(cookie) },
             ) { Text(stringResource(Res.string.spotify_sign_in)) }
             Button(onClick = onCancel) { Text(stringResource(Res.string.cancel)) }
@@ -192,7 +194,7 @@ class DesktopAppShell(private val onLanguage: (String) -> Unit = {}) : AppShell 
             if (why != null) Text(why, color = Color(0xFFE57373), fontSize = 13.sp)
             else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircularProgressIndicator(Modifier.size(22.dp), color = Accent, strokeWidth = 2.5.dp)
-                Text(stringResource(Res.string.ytm_account_window), color = Color.White, fontSize = 17.sp)
+                Text(stringResource(Res.string.ytm_account_window), color = LightText, fontSize = 17.sp)
             }
             Button(onClick = onCancel) { Text(stringResource(Res.string.cancel)) }
         }
@@ -224,7 +226,7 @@ class DesktopAppShell(private val onLanguage: (String) -> Unit = {}) : AppShell 
             return
         }
         Page("", onBack = host.back) {
-            Text(stringResource(Res.string.desktop_screen_not_here), color = Color.LightGray)
+            Text(stringResource(Res.string.desktop_screen_not_here), color = SecondaryText)
         }
     }
 
@@ -233,60 +235,55 @@ class DesktopAppShell(private val onLanguage: (String) -> Unit = {}) : AppShell 
     // phone's update check and log viewer. The other categories say they are not here yet.
     @Composable
     override fun SettingsSections(slot: SettingsSlot, host: ShellHost) {
-        if (slot == SettingsSlot.GENERAL_DJ) {
-            com.sahur.app.ui.screens.DjSettingsSection()
-            return
+        when (slot) {
+            SettingsSlot.PLAYBACK -> {
+                com.sahur.app.ui.screens.AutoplayRadioSection()
+                com.sahur.app.ui.screens.FadeBetweenSongsSection()
+                com.sahur.app.ui.screens.ShuffleSection()
+                com.sahur.app.ui.screens.PreviousButtonSection()
+                com.sahur.app.ui.screens.PauseFadeSection()
+                com.sahur.app.ui.screens.SkipSilenceSection()
+            }
+            SettingsSlot.SOUND -> {
+                com.sahur.app.ui.screens.NormalizeVolumeSection()
+                com.sahur.app.ui.screens.EqualizerSection()
+                com.sahur.app.ui.screens.AutoEqSection()
+                com.sahur.app.ui.screens.StereoToolsSection()
+            }
+            SettingsSlot.LIBRARY -> {
+                com.sahur.app.ui.screens.LocalMusicSection()
+                com.sahur.app.ui.screens.BlocklistSection()
+            }
+            SettingsSlot.SOURCES -> {
+                com.sahur.app.ui.screens.AudioSourcesOrderSection()
+                com.sahur.app.ui.screens.InvidiousBackendSection()
+                com.sahur.app.ui.screens.DeezerBackendSection()
+                com.sahur.app.ui.screens.SubsonicBackendSection()
+            }
+            SettingsSlot.DATA -> {
+                com.sahur.app.ui.screens.DriveSyncSection(host.spotifyRepo, host.ytmRepo)
+                com.sahur.app.ui.screens.DataExportSection()
+                com.sahur.app.ui.screens.AdvancedDataSection()
+                com.sahur.app.ui.screens.CacheStorageSection()
+            }
+            SettingsSlot.DJ -> com.sahur.app.ui.screens.DjSettingsSection()
+            SettingsSlot.GENERAL -> DesktopWindowSection()
+            SettingsSlot.SERVICES -> {
+                com.sahur.app.ui.screens.CastingSection()
+                com.sahur.app.ui.screens.ListenBrainzSection()
+                com.sahur.app.ui.screens.LastFmSection()
+                DesktopMcpSection()
+            }
+            SettingsSlot.DOWNLOADS -> {
+                com.sahur.app.ui.screens.DownloadFolderSection { com.sahur.app.bridge.DesktopMp3.Switch() }
+                com.sahur.app.ui.screens.CustomDownloadSection(LocalAppServices.current.customDownloads!!) { host.navigate(Screen.CustomDownload) }
+            }
+            SettingsSlot.ADVANCED -> {
+                DesktopUpdatesSection()
+                com.sahur.app.ui.screens.DiagnosticsSection(onViewLogs = { host.navigate(Screen.LogViewer) })
+                com.sahur.app.ui.screens.SpotifyHashInspectorSection()
+            }
         }
-        if (slot == SettingsSlot.GENERAL) {
-            DesktopWindowSection()
-            DesktopMcpSection()
-            com.sahur.app.ui.screens.CacheStorageSection()
-            com.sahur.app.ui.screens.AdvancedDataSection()
-            com.sahur.app.ui.screens.DriveSyncSection(host.spotifyRepo, host.ytmRepo)
-            return
-        }
-        if (slot == SettingsSlot.AUDIO) return
-        if (slot == SettingsSlot.ADVANCED) {
-            DesktopUpdatesSection()
-            com.sahur.app.ui.screens.DiagnosticsSection(onViewLogs = { host.navigate(Screen.LogViewer) })
-            com.sahur.app.ui.screens.SpotifyHashInspectorSection()
-        }
-        // The shared sections the phone has further down Audio, in its order: local music, the
-        // audio sources' order and the add-ons, how the queue moves and how it sounds, the data and
-        // scrobbling sections, then Invidious, Deezer and Subsonic.
-        if (slot == SettingsSlot.AUDIO_SOURCES) {
-            com.sahur.app.ui.screens.LocalMusicSection()
-            com.sahur.app.ui.screens.AudioSourcesOrderSection()
-            com.sahur.app.ui.screens.AutoplayRadioSection()
-            com.sahur.app.ui.screens.BlocklistSection()
-            com.sahur.app.ui.screens.NormalizeVolumeSection()
-            com.sahur.app.ui.screens.EqualizerSection()
-            com.sahur.app.ui.screens.AutoEqSection()
-            com.sahur.app.ui.screens.StereoToolsSection()
-            com.sahur.app.ui.screens.FadeBetweenSongsSection()
-            com.sahur.app.ui.screens.PreviousButtonSection()
-            com.sahur.app.ui.screens.ShuffleSection()
-            com.sahur.app.ui.screens.PauseFadeSection()
-            com.sahur.app.ui.screens.SkipSilenceSection()
-            com.sahur.app.ui.screens.DataExportSection()
-            com.sahur.app.ui.screens.ListenBrainzSection()
-            com.sahur.app.ui.screens.LastFmSection()
-            com.sahur.app.ui.screens.CastingSection()
-            com.sahur.app.ui.screens.InvidiousBackendSection()
-            com.sahur.app.ui.screens.DeezerBackendSection()
-            com.sahur.app.ui.screens.SubsonicBackendSection()
-        }
-        if (slot == SettingsSlot.DOWNLOADS) {
-            com.sahur.app.ui.screens.DownloadFolderSection { com.sahur.app.bridge.DesktopMp3.Switch() }
-            com.sahur.app.ui.screens.CustomDownloadSection(LocalAppServices.current.customDownloads!!) { host.navigate(Screen.CustomDownload) }
-            return
-        }
-        Text(
-            stringResource(Res.string.desktop_settings_not_here),
-            color = Color.Gray,
-            fontSize = 13.sp,
-            modifier = Modifier.padding(vertical = 12.dp),
-        )
     }
 
     @Composable
@@ -309,9 +306,9 @@ class DesktopAppShell(private val onLanguage: (String) -> Unit = {}) : AppShell 
         Box(Modifier.fillMaxSize().background(Background).padding(16.dp)) {
             Column(Modifier.widthIn(max = 640.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Color.White)
+                    Icon(Glyphs.ArrowBack, contentDescription = null, tint = LightText)
                 }
-                if (title.isNotEmpty()) Text(title, color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                if (title.isNotEmpty()) Text(title, color = LightText, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                 content()
             }
         }

@@ -20,11 +20,7 @@ import java.awt.Rectangle
  * window instead.
  */
 object WindowMemory {
-    /**
-     * The smallest window that keeps the tablet layout: Material's "expanded" width (840 dp), where a
-     * tablet in landscape starts, and a height that leaves it landscape at that width.
-     */
-    val MIN_SIZE = DpSize(840.dp, 560.dp)
+    val MIN_SIZE = DpSize(380.dp, 560.dp)
     private val DEFAULT_SIZE = DpSize(1280.dp, 820.dp)
 
     private val store by lazy { DesktopStores.named("desktop_window") }

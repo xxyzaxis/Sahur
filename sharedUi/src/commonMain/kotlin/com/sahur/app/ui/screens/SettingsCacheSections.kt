@@ -1,6 +1,9 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/screens/SettingsCacheSections.kt
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.DarkSurfaceHigh
@@ -13,11 +16,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
+import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Slider
+import com.sahur.app.ui.design.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -225,13 +228,13 @@ fun CacheStorageSection(onReloadLocalData: () -> Unit = { SpotifyRepository.inst
     Spacer(modifier = Modifier.height(24.dp))
     Text(
         text = stringResource(Res.string.settings_cache_storage),
-        color = Accent,
-        fontSize = 14.sp,
+        color = LightText,
+        fontSize = 17.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(bottom = 8.dp)
     )
 
-    Card(
+    FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
@@ -239,7 +242,7 @@ fun CacheStorageSection(onReloadLocalData: () -> Unit = { SpotifyRepository.inst
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 stringResource(Res.string.settings_local_data),
-                color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold
+                color = LightText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold
             )
             Spacer(modifier = Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -258,7 +261,7 @@ fun CacheStorageSection(onReloadLocalData: () -> Unit = { SpotifyRepository.inst
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh),
                     modifier = Modifier.weight(1f)
-                ) { Text(stringResource(Res.string.settings_export), color = Color.White, fontSize = 12.sp) }
+                ) { Text(stringResource(Res.string.settings_export), color = LightText, fontSize = 12.sp) }
                 Button(
                     onClick = importLocalLauncher,
                     colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh),
@@ -273,19 +276,19 @@ fun CacheStorageSection(onReloadLocalData: () -> Unit = { SpotifyRepository.inst
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(stringResource(Res.string.settings_cleanup), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(Res.string.settings_cleanup), color = LightText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 val totalSizeMb = (audioCacheSize + imageCacheSize) / (1024 * 1024)
-                Text("$totalSizeMb MB", color = Color.Gray, fontSize = 14.sp)
+                Text("$totalSizeMb MB", color = SecondaryText, fontSize = 14.sp)
             }
             if (hasAudioCache) {
                 Spacer(modifier = Modifier.height(4.dp))
-                Text("Audio: ${audioCacheSize / (1024 * 1024)} MB • Images: ${imageCacheSize / (1024 * 1024)} MB", color = Color.Gray, fontSize = 12.sp)
+                Text("Audio: ${audioCacheSize / (1024 * 1024)} MB • Images: ${imageCacheSize / (1024 * 1024)} MB", color = SecondaryText, fontSize = 12.sp)
             }
 
             // Configurable maximum cache size.
             Spacer(modifier = Modifier.height(12.dp))
             var cacheMaxMb by remember { mutableIntStateOf(platform.prefs().getInt("cache_max_mb", 500)) }
-            Text(stringResource(Res.string.settings_cache_max, cacheMaxMb), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text(stringResource(Res.string.settings_cache_max, cacheMaxMb), color = LightText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             Slider(
                 value = cacheMaxMb.toFloat(),
                 onValueChange = { cacheMaxMb = ((it / 50).toInt() * 50).coerceIn(100, 4096) },
@@ -293,7 +296,7 @@ fun CacheStorageSection(onReloadLocalData: () -> Unit = { SpotifyRepository.inst
                 valueRange = 100f..4096f,
                 colors = SliderDefaults.colors(thumbColor = Accent, activeTrackColor = Accent)
             )
-            Text(stringResource(Res.string.settings_cache_max_hint), color = Color.Gray, fontSize = 11.sp)
+            Text(stringResource(Res.string.settings_cache_max_hint), color = SecondaryText, fontSize = 11.sp)
             Spacer(modifier = Modifier.height(8.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -311,7 +314,7 @@ fun CacheStorageSection(onReloadLocalData: () -> Unit = { SpotifyRepository.inst
                         colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text(stringResource(Res.string.settings_cleanup_audio), color = Color.White)
+                        Text(stringResource(Res.string.settings_cleanup_audio), color = LightText)
                     }
                 }
                 Button(
@@ -328,7 +331,7 @@ fun CacheStorageSection(onReloadLocalData: () -> Unit = { SpotifyRepository.inst
                     colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text(stringResource(Res.string.settings_cleanup_images), color = Color.White)
+                    Text(stringResource(Res.string.settings_cleanup_images), color = LightText)
                 }
             }
         }
@@ -351,13 +354,13 @@ fun AdvancedDataSection(onNavigateMatchEditor: (() -> Unit)? = null) {
     Spacer(modifier = Modifier.height(24.dp))
     Text(
         text = stringResource(Res.string.settings_advanced_data),
-        color = Accent,
-        fontSize = 14.sp,
+        color = LightText,
+        fontSize = 17.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(bottom = 8.dp)
     )
 
-    Card(
+    FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
@@ -365,7 +368,7 @@ fun AdvancedDataSection(onNavigateMatchEditor: (() -> Unit)? = null) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 stringResource(Res.string.settings_youtube_mappings),
-                color = Color.White,
+                color = LightText,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -388,7 +391,7 @@ fun AdvancedDataSection(onNavigateMatchEditor: (() -> Unit)? = null) {
                     colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text(stringResource(Res.string.settings_export), color = Color.White, fontSize = 12.sp)
+                    Text(stringResource(Res.string.settings_export), color = LightText, fontSize = 12.sp)
                 }
                 Button(
                     onClick = importLauncher,
@@ -403,7 +406,7 @@ fun AdvancedDataSection(onNavigateMatchEditor: (() -> Unit)? = null) {
                 // Structured editor: named list with edit/preview/delete and manual add.
                 Button(
                     onClick = onNavigateMatchEditor,
-                    colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
+                    colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(stringResource(Res.string.settings_edit_matches), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)

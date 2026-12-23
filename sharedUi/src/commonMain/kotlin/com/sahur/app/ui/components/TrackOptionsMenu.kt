@@ -1,6 +1,10 @@
 
 package com.sahur.app.ui.components
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.DarkSurfaceVariant
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.Accent
@@ -24,34 +28,18 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Album
-import androidx.compose.material.icons.filled.Block
 import androidx.compose.runtime.collectAsState
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Radio
-import androidx.compose.material.icons.filled.RemoveCircleOutline
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.sahur.app.ui.design.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -135,25 +123,25 @@ fun TrackOptionsMenuBottomSheet(
         AlertDialog(
             onDismissRequest = { showLyricsOffsetDialog = false },
             containerColor = DarkSurface,
-            title = { Text(stringResource(Res.string.lyrics_offset_title), color = Color.White) },
+            title = { Text(stringResource(Res.string.lyrics_offset_title), color = LightText) },
             text = {
                 Column {
-                    Text(stringResource(Res.string.lyrics_offset_hint), color = Color.Gray, fontSize = 13.sp)
+                    Text(stringResource(Res.string.lyrics_offset_hint), color = SecondaryText, fontSize = 13.sp)
                     Spacer(Modifier.height(18.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
-                        TextButton(onClick = { apply(offsetMs - 500) }) { Text("-0.5s", color = Color.White) }
-                        TextButton(onClick = { apply(offsetMs - 100) }) { Text("-0.1s", color = Color.White) }
+                        TextButton(onClick = { apply(offsetMs - 500) }) { Text("-0.5s", color = LightText) }
+                        TextButton(onClick = { apply(offsetMs - 100) }) { Text("-0.1s", color = LightText) }
                         Text(
                             "${formatFixedUs((offsetMs / 1000f).toDouble(), 1, signed = true)} s",
                             color = Accent, fontWeight = FontWeight.Bold, fontSize = 16.sp,
                             modifier = Modifier.padding(horizontal = 8.dp)
                         )
-                        TextButton(onClick = { apply(offsetMs + 100) }) { Text("+0.1s", color = Color.White) }
-                        TextButton(onClick = { apply(offsetMs + 500) }) { Text("+0.5s", color = Color.White) }
+                        TextButton(onClick = { apply(offsetMs + 100) }) { Text("+0.1s", color = LightText) }
+                        TextButton(onClick = { apply(offsetMs + 500) }) { Text("+0.5s", color = LightText) }
                     }
                 }
             },
@@ -164,7 +152,7 @@ fun TrackOptionsMenuBottomSheet(
             },
             dismissButton = {
                 TextButton(onClick = { apply(0L) }) {
-                    Text(stringResource(Res.string.lyrics_offset_reset), color = Color.Gray)
+                    Text(stringResource(Res.string.lyrics_offset_reset), color = SecondaryText)
                 }
             }
         )
@@ -217,15 +205,15 @@ fun TrackOptionsMenuBottomSheet(
                             .padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = null, tint = Accent)
+                        Icon(Glyphs.Add, contentDescription = null, tint = Accent)
                         Spacer(Modifier.width(12.dp))
-                        Text(stringResource(Res.string.local_playlist_create), color = Color.White)
+                        Text(stringResource(Res.string.local_playlist_create), color = LightText)
                     }
-                    HorizontalDivider(color = Color.DarkGray)
+                    HorizontalDivider(color = DarkSurfaceVariant)
                     if (devicePlaylists.isEmpty()) {
                         Text(
                             stringResource(Res.string.playlist_not_found),
-                            color = Color.Gray,
+                            color = SecondaryText,
                             modifier = Modifier.padding(16.dp)
                         )
                     } else {
@@ -246,9 +234,9 @@ fun TrackOptionsMenuBottomSheet(
                                     .padding(vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(pl.name, color = Color.White, fontWeight = FontWeight.SemiBold)
+                                Text(pl.name, color = LightText, fontWeight = FontWeight.SemiBold)
                                 Spacer(Modifier.width(8.dp))
-                                Text(pl.size?.toString() ?: stringResource(Res.string.ytm_account), color = Color.Gray, fontSize = 12.sp)
+                                Text(pl.size?.toString() ?: stringResource(Res.string.ytm_account), color = SecondaryText, fontSize = 12.sp)
                             }
                         }
                     }
@@ -298,7 +286,7 @@ fun TrackOptionsMenuBottomSheet(
         ModalBottomSheet(
             onDismissRequest = { showPlaylistSelector = false },
             containerColor = DarkSurface,
-            contentColor = Color.White
+            contentColor = LightText
         ) {
             Column(
                 modifier = Modifier
@@ -325,7 +313,7 @@ fun TrackOptionsMenuBottomSheet(
                     ) {
                         Text(
                             stringResource(Res.string.playlist_none_owned),
-                            color = Color.Gray,
+                            color = SecondaryText,
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
                     }
@@ -365,7 +353,7 @@ fun TrackOptionsMenuBottomSheet(
                                 val imgUrl = playlist.images.minByOrNull { it.width ?: 999 }?.url
                                 Surface(
                                     modifier = Modifier.size(40.dp).clip(AppShape(4.dp)),
-                                    color = Color.DarkGray
+                                    color = DarkSurfaceVariant
                                 ) {
                                     if (!imgUrl.isNullOrEmpty()) {
                                         AsyncImage(
@@ -378,7 +366,7 @@ fun TrackOptionsMenuBottomSheet(
                                 Spacer(modifier = Modifier.width(16.dp))
                                 Text(
                                     text = playlist.name,
-                                    color = if (busy && !thisOne) Color.Gray else Color.White,
+                                    color = if (busy && !thisOne) SecondaryText else LightText,
                                     fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.weight(1f)
                                 )
@@ -390,7 +378,7 @@ fun TrackOptionsMenuBottomSheet(
                                     )
                                 }
                             }
-                            HorizontalDivider(color = Color.DarkGray)
+                            HorizontalDivider(color = DarkSurfaceVariant)
                         }
                     }
                 }
@@ -404,27 +392,27 @@ fun TrackOptionsMenuBottomSheet(
             onDismissRequest = onDismiss,
             sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = DarkSurface,
-            contentColor = Color.White
+            contentColor = LightText
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .padding(8.dp)
             ) {
                 // Header: Track Artwork, Title, Artist
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 16.dp),
+                        .padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     val trackImageUrl = track.album?.images?.minByOrNull { it.width ?: 999 }?.url
                     Surface(
                         modifier = Modifier
-                            .size(56.dp)
+                            .size(44.dp)
                             .clip(AppShape(6.dp)),
-                        color = Color.DarkGray
+                        color = DarkSurfaceVariant
                     ) {
                         if (!trackImageUrl.isNullOrEmpty()) {
                             AsyncImage(
@@ -434,32 +422,32 @@ fun TrackOptionsMenuBottomSheet(
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.width(16.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = track.name,
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = Color.White,
+                            style = com.sahur.app.ui.design.Type.Strong,
+                            color = LightText,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = track.artists.joinToString(", ") { it.name },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.LightGray,
+                            style = com.sahur.app.ui.design.Type.Meta,
+                            color = SecondaryText,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
 
-                HorizontalDivider(color = Color.DarkGray)
+                HorizontalDivider(color = DarkSurfaceVariant)
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // Menu items
                 val queueAddedMsg = stringResource(Res.string.added_to_queue)
                 MenuOptionItem(
-                    icon = Icons.AutoMirrored.Filled.PlaylistAdd,
+                    icon = Glyphs.PlaylistAdd,
                     label = stringResource(Res.string.track_menu_add_queue),
                     onClick = {
                         onAddToQueue()
@@ -475,9 +463,9 @@ fun TrackOptionsMenuBottomSheet(
                     val tid = track.id ?: ""
                     var isFav by remember { mutableStateOf(spotifyRepo.isLocalFavorite(tid)) }
                     MenuOptionItem(
-                        icon = if (isFav) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        icon = if (isFav) Glyphs.Favorite else Glyphs.FavoriteBorder,
                         label = stringResource(if (isFav) Res.string.track_menu_unfavorite else Res.string.track_menu_favorite),
-                        iconColor = if (isFav) Accent else Color.White,
+                        iconColor = if (isFav) Accent else LightText,
                         onClick = {
                             spotifyRepo.toggleLocalFavorite(tid)
                             isFav = !isFav
@@ -497,12 +485,12 @@ fun TrackOptionsMenuBottomSheet(
                             title = { Text(stringResource(Res.string.track_menu_bpm, bpmText())) },
                             text = { Text(stringResource(Res.string.track_menu_bpm_fix)) },
                             confirmButton = {
-                                androidx.compose.material3.TextButton(onClick = {
+                                com.sahur.app.ui.design.TextButton(onClick = {
                                     bpm = services.bpmScale(tid, 2f); showBpmFix = false
                                 }) { Text("×2") }
                             },
                             dismissButton = {
-                                androidx.compose.material3.TextButton(onClick = {
+                                com.sahur.app.ui.design.TextButton(onClick = {
                                     bpm = services.bpmScale(tid, 0.5f); showBpmFix = false
                                 }) { Text("÷2") }
                             }
@@ -513,7 +501,7 @@ fun TrackOptionsMenuBottomSheet(
                     // says so instead of answering "no beat" for every song.
                     val canBpm = services.can(com.sahur.app.ui.AppServices.Feature.BPM)
                     MenuOptionItem(
-                        icon = Icons.Default.GraphicEq,
+                        icon = Glyphs.GraphicEq,
                         label = when {
                             analysing -> stringResource(Res.string.track_menu_bpm_analysing)
                             bpm != null -> stringResource(Res.string.track_menu_bpm, bpmText())
@@ -534,13 +522,13 @@ fun TrackOptionsMenuBottomSheet(
                 }
 
                 MenuOptionItem(
-                    icon = Icons.Default.Add,
+                    icon = Glyphs.Add,
                     label = stringResource(Res.string.mixed_title),
                     onClick = { IsMixedOpen = true }
                 )
 
                 MenuOptionItem(
-                    icon = Icons.Default.Add,
+                    icon = Glyphs.Add,
                     label = stringResource(Res.string.track_menu_add_playlist),
                     onClick = {
                         if (isLocalTrack || isYtmTrack) {
@@ -576,7 +564,7 @@ fun TrackOptionsMenuBottomSheet(
 
                 if (onRemoveFromPlaylist != null) {
                     MenuOptionItem(
-                        icon = Icons.Default.RemoveCircleOutline,
+                        icon = Glyphs.RemoveCircleOutline,
                         label = stringResource(Res.string.track_menu_remove_playlist),
                         iconColor = Color(0xFFCC2200),
                         labelColor = Color(0xFFCC2200),
@@ -585,14 +573,14 @@ fun TrackOptionsMenuBottomSheet(
                 }
 
                 MenuOptionItem(
-                    icon = Icons.AutoMirrored.Filled.PlaylistPlay,
+                    icon = Glyphs.PlaylistPlay,
                     label = stringResource(Res.string.track_menu_go_queue),
                     onClick = onGoToQueue
                 )
 
                 // Manual lyrics sync adjustment (for slightly out-of-sync songs).
                 MenuOptionItem(
-                    icon = Icons.Default.Schedule,
+                    icon = Glyphs.Schedule,
                     label = stringResource(Res.string.track_menu_lyrics_offset),
                     onClick = { showLyricsOffsetDialog = true }
                 )
@@ -600,7 +588,7 @@ fun TrackOptionsMenuBottomSheet(
                 val album = track.album
                 if (album != null && !isYtmTrack) {
                     MenuOptionItem(
-                        icon = Icons.Default.Album,
+                        icon = Glyphs.Album,
                         label = stringResource(Res.string.track_menu_go_album),
                         onClick = {
                             onGoToAlbum(album.id, album.name, album.images)
@@ -610,7 +598,7 @@ fun TrackOptionsMenuBottomSheet(
 
                 if (track.artists.isNotEmpty() && !isYtmTrack) {
                     MenuOptionItem(
-                        icon = Icons.Default.Person,
+                        icon = Glyphs.Person,
                         label = stringResource(Res.string.track_options_view_artist),
                         onClick = {
                             onGoToArtist(track.artists.first().id)
@@ -622,7 +610,7 @@ fun TrackOptionsMenuBottomSheet(
                 val creditsTrackId = TrackRef.parse(track.id)?.spotifyId
                 if (creditsTrackId != null) {
                     MenuOptionItem(
-                        icon = Icons.Default.Info,
+                        icon = Glyphs.Info,
                         label = stringResource(Res.string.track_menu_credits),
                         onClick = { showCredits = true }
                     )
@@ -630,7 +618,7 @@ fun TrackOptionsMenuBottomSheet(
 
                 if (onGoToRadio != null && !isLocalTrack && !isYtmTrack) {
                     MenuOptionItem(
-                        icon = Icons.Default.Radio,
+                        icon = Glyphs.Radio,
                         label = stringResource(Res.string.track_menu_go_radio),
                         onClick = {
                             onGoToRadio()
@@ -643,7 +631,7 @@ fun TrackOptionsMenuBottomSheet(
                     if (isYtmTrack) {
                         // Share YTM link
                         MenuOptionItem(
-                            icon = Icons.Default.Share,
+                            icon = Glyphs.Share,
                             label = stringResource(Res.string.track_menu_share),
                             onClick = {
                                 val videoId = TrackRef.youtubeVideoIdOf(track.id) ?: ""
@@ -655,7 +643,7 @@ fun TrackOptionsMenuBottomSheet(
                         val prefs = platform.prefs("sahur_settings")
                         if (prefs.getBoolean("share_as_sahur_link", false)) {
                             MenuOptionItem(
-                                icon = Icons.Default.Share,
+                                icon = Glyphs.Share,
                                 label = stringResource(Res.string.track_menu_share_sahur),
                                 onClick = {
                                     val videoId = TrackRef.youtubeVideoIdOf(track.id) ?: ""
@@ -672,7 +660,7 @@ fun TrackOptionsMenuBottomSheet(
                         }
                     } else {
                     MenuOptionItem(
-                        icon = Icons.Default.Share,
+                        icon = Glyphs.Share,
                         label = stringResource(Res.string.track_menu_share),
                         onClick = {
                             val id = track.id
@@ -691,7 +679,7 @@ fun TrackOptionsMenuBottomSheet(
                     val prefs = platform.prefs("sahur_settings")
                     if (prefs.getBoolean("share_as_sahur_link", false)) {
                         MenuOptionItem(
-                            icon = Icons.Default.Share,
+                            icon = Glyphs.Share,
                             label = stringResource(Res.string.track_menu_share_sahur),
                             onClick = {
                                 val id = track.id
@@ -719,7 +707,7 @@ fun TrackOptionsMenuBottomSheet(
                     val downloadingStr = stringResource(Res.string.track_menu_getting_url)
                     
                     MenuOptionItem(
-                        icon = Icons.Default.Download,
+                        icon = Glyphs.Download,
                         label = stringResource(Res.string.track_menu_download),
                         enabled = services.can(com.sahur.app.ui.AppServices.Feature.DOWNLOADS),
                         onClick = {
@@ -749,20 +737,20 @@ fun TrackOptionsMenuBottomSheet(
                     androidx.compose.runtime.LaunchedEffect(Unit) { com.sahur.app.player.Blocklist.current(platform.prefs()) }
                     val songBlocked = blocked.blocksTrack(track.id)
                     MenuOptionItem(
-                        icon = Icons.Default.Block,
+                        icon = Glyphs.Block,
                         label = stringResource(if (songBlocked) Res.string.track_menu_unblock_song else Res.string.track_menu_block_song),
-                        iconColor = if (songBlocked) Color.White else Color(0xFFCC2200),
+                        iconColor = if (songBlocked) LightText else Color(0xFFCC2200),
                         onClick = { com.sahur.app.player.Blocklist.toggleTrack(platform.prefs(), track) }
                     )
                     track.artists.filter { it.id.isNotBlank() }.forEach { artist ->
                         val artistBlocked = blocked.blocksArtist(artist.id)
                         MenuOptionItem(
-                            icon = Icons.Default.Block,
+                            icon = Glyphs.Block,
                             label = stringResource(
                                 if (artistBlocked) Res.string.track_menu_unblock_artist else Res.string.track_menu_block_artist,
                                 artist.name
                             ),
-                            iconColor = if (artistBlocked) Color.White else Color(0xFFCC2200),
+                            iconColor = if (artistBlocked) LightText else Color(0xFFCC2200),
                             onClick = { com.sahur.app.player.Blocklist.toggleArtist(platform.prefs(), artist.id, artist.name) }
                         )
                     }
@@ -778,40 +766,15 @@ fun TrackOptionsMenuBottomSheet(
 private fun MenuOptionItem(
     icon: ImageVector,
     label: String,
-    iconColor: Color = Color.White,
-    labelColor: Color = Color.White,
+    iconColor: Color = LightText,
+    labelColor: Color = LightText,
     /** False where this platform cannot do it: shown dimmed, saying so, and not clickable. */
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(vertical = 14.dp, horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (enabled) iconColor else Color.Gray,
-            modifier = Modifier.size(24.dp)
-        )
-        Spacer(modifier = Modifier.width(16.dp))
-        if (enabled) {
-            Text(
-                text = label,
-                color = labelColor,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium
-            )
-        } else {
-            Column {
-                Text(text = label, color = Color.Gray, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                Text(stringResource(Res.string.feature_not_on_platform), color = Color.Gray, fontSize = 12.sp)
-            }
-        }
-    }
+    com.sahur.app.ui.design.SheetRow(
+        icon, label, if (enabled) null else stringResource(Res.string.feature_not_on_platform), if (iconColor == LightText) SecondaryText else iconColor, labelColor, enabled, onClick,
+    )
 }
 
 /**

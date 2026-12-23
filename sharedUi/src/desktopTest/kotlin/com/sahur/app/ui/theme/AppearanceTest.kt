@@ -1,6 +1,7 @@
 package com.sahur.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import com.sahur.app.platform.MemoryStore
 import com.sahur.app.util.foldForSort
 import kotlin.test.Test
@@ -15,22 +16,67 @@ class AppearanceTest {
 
 		val Store = MemoryStore()
 		Appearance.Load(Store)
-		Appearance.SetPalette(Appearance.Palettes[2])
+		Appearance.SetPalette("light")
 		Appearance.SetAccent(Appearance.Accents[4])
 		Appearance.SetShownSections(listOf("discover", "hero"))
 		Appearance.SetCornerScale(.5f)
 
 		Appearance.Load(MemoryStore())
-		assertEquals("graphite", Appearance.CurrentPalette.Id)
+		assertEquals("dark", Appearance.CurrentPalette.Id)
 
 		Appearance.Load(Store)
-		assertEquals("ocean", Appearance.CurrentPalette.Id)
-		assertEquals(Appearance.Accents[4], Appearance.AccentColor)
+		assertEquals("light", Appearance.CurrentPalette.Id)
+		assertEquals(Appearance.Accents[4], Appearance.ChosenAccent)
 		assertEquals(listOf("discover", "hero"), Appearance.ShownSections)
 		assertEquals(.5f, Appearance.CornerScale)
 
 		Appearance.Reset()
-		assertEquals("graphite", Appearance.CurrentPalette.Id)
+		assertEquals("dark", Appearance.CurrentPalette.Id)
+
+	}
+
+	@Test
+	fun RemovedPalettesFallBack() {
+
+		val Store = MemoryStore()
+		Store.putString("appearance_theme", "ocean")
+		Appearance.Load(Store)
+		assertEquals("dark", Appearance.CurrentPalette.Id)
+
+	}
+
+	@Test
+	fun EveryLookIsReadable() {
+
+		fun Contrast(A: Color, B: Color): Float {
+
+			val Levels = listOf(A.luminance(), B.luminance()).sorted()
+			return (Levels[1] + .05f) / (Levels[0] + .05f)
+
+		}
+
+		Appearance.Load(MemoryStore())
+		for (Look in Appearance.Palettes) {
+
+			for (Sheet in listOf(Look.Background, Look.Surface, Look.SurfaceHigh)) {
+
+				assertTrue(Contrast(Look.Text, Sheet) >= 7f, "${Look.Id} text")
+				assertTrue(Contrast(Look.TextMuted, Sheet) >= 4.5f, "${Look.Id} muted ${Contrast(Look.TextMuted, Sheet)}")
+				assertTrue(Contrast(Look.TextFaint, Sheet) >= 3f, "${Look.Id} faint ${Contrast(Look.TextFaint, Sheet)}")
+
+			}
+
+			Appearance.SetPalette(Look.Id)
+			for (Tone in Appearance.Accents) {
+
+				Appearance.SetAccent(Tone)
+				assertTrue(Contrast(Appearance.AccentColor, Look.Surface) >= 3f, "${Look.Id} accent $Tone ${Contrast(Appearance.AccentColor, Look.Surface)}")
+				assertTrue(Contrast(Appearance.OnAccentColor, Appearance.AccentColor) >= 3f, "${Look.Id} on accent $Tone")
+
+			}
+
+		}
+		Appearance.Reset()
 
 	}
 

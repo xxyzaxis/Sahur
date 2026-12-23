@@ -3,6 +3,8 @@
 
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.Accent
@@ -18,9 +20,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Switch
+import com.sahur.app.ui.design.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -90,7 +92,7 @@ internal fun StreamCacheSection(context: Context) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(R.string.settings_stream_cache_enabled),
-                    color = Color.White,
+                    color = LightText,
                     fontSize = 15.sp,
                     modifier = Modifier.weight(1f)
                 )
@@ -106,14 +108,14 @@ internal fun StreamCacheSection(context: Context) {
             Spacer(Modifier.height(6.dp))
             Text(
                 stringResource(R.string.settings_stream_cache_desc),
-                color = Color.Gray,
+                color = SecondaryText,
                 fontSize = 12.sp
             )
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(R.string.settings_stream_cache_using, formatBytes(bytes)),
-                    color = Color.White,
+                    color = LightText,
                     fontSize = 13.sp,
                     modifier = Modifier.weight(1f)
                 )
@@ -173,7 +175,7 @@ internal fun AudioOffloadSection(context: Context) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(R.string.settings_offload),
-                    color = Color.White,
+                    color = LightText,
                     fontSize = 15.sp,
                     modifier = Modifier.weight(1f)
                 )
@@ -187,7 +189,7 @@ internal fun AudioOffloadSection(context: Context) {
                     colors = com.sahur.app.ui.theme.SahurSwitch.colors()
                 )
             }
-            Text(stringResource(R.string.settings_offload_desc), color = Color.Gray, fontSize = 12.sp)
+            Text(stringResource(R.string.settings_offload_desc), color = SecondaryText, fontSize = 12.sp)
             when (blocker) {
                 com.sahur.app.player.AudioOffload.Blocker.EQUALIZER ->
                     Text(stringResource(R.string.settings_offload_blocked_eq), color = Color(0xFFFFB74D), fontSize = 12.sp)
@@ -224,12 +226,12 @@ internal fun DisconnectSection(context: Context) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.settings_disconnect), color = Color.White, fontSize = 15.sp)
-            Text(stringResource(R.string.settings_disconnect_desc), color = Color.Gray, fontSize = 12.sp)
+            Text(stringResource(R.string.settings_disconnect), color = LightText, fontSize = 15.sp)
+            Text(stringResource(R.string.settings_disconnect_desc), color = SecondaryText, fontSize = 12.sp)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 dr.WINDOW_CHOICES.forEach { s ->
-                    androidx.compose.material3.FilterChip(
+                    com.sahur.app.ui.design.FilterChip(
                         selected = window == s,
                         onClick = { window = s; dr.setWindowSeconds(context, s) },
                         label = {
@@ -249,7 +251,7 @@ internal fun DisconnectSection(context: Context) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(R.string.settings_ignore_connect_play),
-                    color = Color.White,
+                    color = LightText,
                     fontSize = 15.sp,
                     modifier = Modifier.weight(1f)
                 )
@@ -259,7 +261,7 @@ internal fun DisconnectSection(context: Context) {
                     colors = com.sahur.app.ui.theme.SahurSwitch.colors()
                 )
             }
-            Text(stringResource(R.string.settings_ignore_connect_play_desc), color = Color.Gray, fontSize = 12.sp)
+            Text(stringResource(R.string.settings_ignore_connect_play_desc), color = SecondaryText, fontSize = 12.sp)
         }
     }
 }
@@ -284,10 +286,10 @@ internal fun HeadsetButtonSection(context: Context) {
         selected: com.sahur.app.player.HeadsetButton.Action,
         onPick: (com.sahur.app.player.HeadsetButton.Action) -> Unit
     ) {
-        Text(title, color = Color.White, fontSize = 14.sp)
+        Text(title, color = LightText, fontSize = 14.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             hb.CHOICES.forEach { a ->
-                androidx.compose.material3.FilterChip(
+                com.sahur.app.ui.design.FilterChip(
                     selected = selected == a,
                     onClick = { onPick(a) },
                     label = { Text(label(a), fontSize = 12.sp) }
@@ -302,8 +304,8 @@ internal fun HeadsetButtonSection(context: Context) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.settings_headset), color = Color.White, fontSize = 15.sp)
-            Text(stringResource(R.string.settings_headset_desc), color = Color.Gray, fontSize = 12.sp)
+            Text(stringResource(R.string.settings_headset), color = LightText, fontSize = 15.sp)
+            Text(stringResource(R.string.settings_headset_desc), color = SecondaryText, fontSize = 12.sp)
             Spacer(Modifier.height(8.dp))
             choices(stringResource(R.string.settings_headset_double), double) { double = it; hb.setDouble(context, it) }
             choices(stringResource(R.string.settings_headset_triple), triple) { triple = it; hb.setTriple(context, it) }
@@ -346,7 +348,7 @@ internal fun BitPerfectSection(context: Context) {
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.settings_bitperfect), color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.settings_bitperfect), color = LightText, fontSize = 15.sp, modifier = Modifier.weight(1f))
                 Switch(
                     checked = enabled,
                     enabled = bp.supported,
@@ -358,7 +360,7 @@ internal fun BitPerfectSection(context: Context) {
                     colors = com.sahur.app.ui.theme.SahurSwitch.colors()
                 )
             }
-            Text(stringResource(R.string.settings_bitperfect_desc), color = Color.Gray, fontSize = 12.sp)
+            Text(stringResource(R.string.settings_bitperfect_desc), color = SecondaryText, fontSize = 12.sp)
             val warn = Color(0xFFFFB74D)
             val good = Accent
             when {
@@ -371,7 +373,7 @@ internal fun BitPerfectSection(context: Context) {
                     Text(stringResource(R.string.settings_bitperfect_spoiled, spoilerName), color = warn, fontSize = 12.sp)
                 status.state == com.sahur.app.player.BitPerfect.State.NO_MATCH ->
                     Text(stringResource(R.string.settings_bitperfect_no_match, status.device ?: usb.orEmpty(), format), color = warn, fontSize = 12.sp)
-                else -> Text(stringResource(R.string.settings_bitperfect_next_song), color = Color.Gray, fontSize = 12.sp)
+                else -> Text(stringResource(R.string.settings_bitperfect_next_song), color = SecondaryText, fontSize = 12.sp)
             }
         }
     }
@@ -391,8 +393,8 @@ internal fun JamSection(context: Context) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.jam_title), color = Color.White, fontSize = 15.sp)
-            Text(stringResource(R.string.settings_jam_desc), color = Color.Gray, fontSize = 12.sp)
+            Text(stringResource(R.string.jam_title), color = LightText, fontSize = 15.sp)
+            Text(stringResource(R.string.settings_jam_desc), color = SecondaryText, fontSize = 12.sp)
             androidx.compose.material3.OutlinedTextField(
                 value = name, onValueChange = { name = it; jam.setName(context, it) }, singleLine = true,
                 label = { Text(stringResource(R.string.settings_jam_name)) }, modifier = Modifier.fillMaxWidth()
@@ -406,13 +408,13 @@ internal fun JamSection(context: Context) {
                 label = { Text(stringResource(R.string.settings_jam_port)) }, modifier = Modifier.fillMaxWidth()
             )
             Row {
-                androidx.compose.material3.TextButton(onClick = {
+                com.sahur.app.ui.design.TextButton(onClick = {
                     jam.setBroker(context, broker, port.toIntOrNull() ?: jam.DEFAULT_PORT)
                 }) { Text(stringResource(R.string.settings_jam_save), color = Accent) }
-                androidx.compose.material3.TextButton(onClick = {
+                com.sahur.app.ui.design.TextButton(onClick = {
                     broker = jam.DEFAULT_BROKER; port = jam.DEFAULT_PORT.toString()
                     jam.setBroker(context, broker, jam.DEFAULT_PORT)
-                }) { Text(stringResource(R.string.settings_jam_default), color = Color.Gray) }
+                }) { Text(stringResource(R.string.settings_jam_default), color = SecondaryText) }
             }
         }
     }

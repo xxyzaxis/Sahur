@@ -2,6 +2,10 @@
 
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.Accent
@@ -17,16 +21,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import com.sahur.app.ui.design.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,7 +30,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
+import com.sahur.app.ui.design.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,7 +53,7 @@ private fun levelColor(level: Char): Color = when (level) {
     'W' -> Color(0xFFFFB74D)
     'I' -> Color(0xFF81C784)
     'D' -> Color(0xFF64B5F6)
-    else -> Color.LightGray // Verbose and unknown levels
+    else -> SecondaryText // Verbose and unknown levels
 }
 
 /**
@@ -108,54 +104,54 @@ fun LogViewerScreen(
         topBar = {
             TopAppBar(
                 windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-                title = { Text(stringResource(Res.string.log_viewer_title), color = Color.White) },
+                title = { Text(stringResource(Res.string.log_viewer_title), color = LightText) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = Color.White)
+                        Icon(Glyphs.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = LightText)
                     }
                 },
                 actions = {
                     // Autoscroll toggle.
                     IconButton(onClick = { autoScroll = !autoScroll }) {
                         Icon(
-                            Icons.Default.VerticalAlignBottom,
+                            Glyphs.VerticalAlignBottom,
                             contentDescription = stringResource(Res.string.log_autoscroll),
-                            tint = if (autoScroll) Accent else Color.Gray
+                            tint = if (autoScroll) Accent else SecondaryText
                         )
                     }
                     // Dump now: shares a one-off logcat snapshot.
                     IconButton(onClick = {
                         platform.share(book.dumpNow())
                     }) {
-                        Icon(Icons.Default.Refresh, contentDescription = stringResource(Res.string.log_dump_now), tint = Color.White)
+                        Icon(Glyphs.Refresh, contentDescription = stringResource(Res.string.log_dump_now), tint = LightText)
                     }
                     // Share the current buffer.
                     IconButton(onClick = {
                         platform.share(book.exportText())
                     }) {
-                        Icon(Icons.Default.Share, contentDescription = stringResource(Res.string.log_share), tint = Color.White)
+                        Icon(Glyphs.Share, contentDescription = stringResource(Res.string.log_share), tint = LightText)
                     }
                     // Export to a .txt file.
                     IconButton(onClick = { export("sahur_log.txt") { book.exportText() } }) {
-                        Icon(Icons.Default.Download, contentDescription = stringResource(Res.string.log_export), tint = Color.White)
+                        Icon(Glyphs.Download, contentDescription = stringResource(Res.string.log_export), tint = LightText)
                     }
                     // Clear the buffer.
                     IconButton(onClick = { book.clear() }) {
-                        Icon(Icons.Default.Delete, contentDescription = stringResource(Res.string.log_clear), tint = Color.White)
+                        Icon(Glyphs.Delete, contentDescription = stringResource(Res.string.log_clear), tint = LightText)
                     }
                     // Info: explain log levels
                     IconButton(onClick = { showLevelHelp = !showLevelHelp }) {
                         Icon(
-                            Icons.Default.Info,
+                            Glyphs.Info,
                             contentDescription = stringResource(Res.string.log_level_help),
-                            tint = if (showLevelHelp) Accent else Color.White
+                            tint = if (showLevelHelp) Accent else LightText
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = DarkBackground)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = androidx.compose.ui.graphics.Color.Transparent)
             )
         },
-        containerColor = DarkBackground
+        containerColor = androidx.compose.ui.graphics.Color.Transparent
     ) { padding ->
         Column(modifier = modifier.fillMaxSize().padding(padding)) {
 
@@ -177,8 +173,8 @@ fun LogViewerScreen(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
                 colors = TextFieldDefaults.colors(
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White,
+                    focusedTextColor = LightText,
+                    unfocusedTextColor = LightText,
                     focusedContainerColor = DarkSurface,
                     unfocusedContainerColor = DarkSurface
                 )
@@ -198,8 +194,8 @@ fun LogViewerScreen(
                         label = { Text(label, fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = Accent,
-                            labelColor = Color.LightGray,
-                            selectedLabelColor = Color.Black
+                            labelColor = SecondaryText,
+                            selectedLabelColor = OnAccent
                         )
                     )
                 }
@@ -207,7 +203,7 @@ fun LogViewerScreen(
 
             // Level help legend (toggled by the info button in the top bar).
             if (showLevelHelp) {
-                val legendColor = Color.LightGray
+                val legendColor = SecondaryText
                 Column(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                 ) {

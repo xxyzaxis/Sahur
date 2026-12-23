@@ -78,21 +78,15 @@ interface AppShell {
 
 /** Where in Settings a platform's own sections go; see [AppShell.SettingsSections]. */
 enum class SettingsSlot {
-    /** General, before the language: the yt-dlp engine, caches, local data, Drive, storage. */
     GENERAL,
-
-    /** General, between the Sahur link and the session: the DJ. */
-    GENERAL_DJ,
-
-    /** Audio, before the lyrics providers: Android's battery exemption. */
-    AUDIO,
-
-    /** Audio, after the lyrics providers: local music and the audio sources. */
-    AUDIO_SOURCES,
+    DJ,
+    PLAYBACK,
+    SOUND,
+    LIBRARY,
+    SOURCES,
     DOWNLOADS,
-    INTEGRATIONS,
-
-    /** Advanced, before the links to the tools. */
+    SERVICES,
+    DATA,
     ADVANCED,
 }
 

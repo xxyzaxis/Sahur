@@ -1,6 +1,9 @@
 package com.sahur.app.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -21,13 +24,17 @@ fun SahurTheme(content: @Composable () -> Unit) {
 	val Palette = Appearance.CurrentPalette
 	val Main = Accent
 
+	val Family = AppFamily()
+	val SystemDark = isSystemInDarkTheme()
+	androidx.compose.runtime.SideEffect { Appearance.IsSystemDark = SystemDark }
+
 	val Colors = remember(Palette, Main) {
 		darkColorScheme(
 			primary = Main,
 			secondary = Main,
 			tertiary = Main,
 			secondaryContainer = Main.copy(alpha = .2f),
-			onSecondaryContainer = Color(0xFFEEF0F3),
+			onSecondaryContainer = Palette.Text,
 			background = Palette.Background,
 			surface = Palette.Surface,
 			surfaceVariant = Palette.SurfaceHighest,
@@ -36,19 +43,22 @@ fun SahurTheme(content: @Composable () -> Unit) {
 			surfaceContainer = Palette.Surface,
 			surfaceContainerHigh = Palette.SurfaceHigh,
 			surfaceContainerHighest = Palette.SurfaceHighest,
-			outline = Palette.SurfaceHighest,
+			outline = Palette.TextFaint,
 			outlineVariant = Palette.SurfaceHigh,
-			onPrimary = Color(0xFF101216),
-			onSecondary = Color(0xFF101216),
-			onTertiary = Color(0xFF101216),
-			onBackground = Color(0xFFEEF0F3),
-			onSurface = Color(0xFFEEF0F3),
-			onSurfaceVariant = Color(0xFF9BA2AE),
+			onPrimary = Appearance.OnAccentColor,
+			onSecondary = Appearance.OnAccentColor,
+			onTertiary = Appearance.OnAccentColor,
+			onBackground = Palette.Text,
+			onSurface = Palette.Text,
+			onSurfaceVariant = Palette.TextMuted,
 		)
 	}
 
-	CompositionLocalProvider(LocalDensity provides Density(Base.density * Scale, Base.fontScale)) {
-		MaterialTheme(colorScheme = Colors, typography = appTypography(), content = content)
+	CompositionLocalProvider(LocalDensity provides Density(Base.density * Scale, Base.fontScale), com.sahur.app.ui.design.LocalFamily provides Family) {
+		MaterialTheme(
+			colorScheme = Colors, typography = appTypography(Family), content = content,
+			shapes = Shapes(extraSmall = AppShape(8.dp), small = AppShape(8.dp), medium = AppShape(12.dp), large = AppShape(12.dp), extraLarge = AppShape(12.dp)),
+		)
 	}
 
 }

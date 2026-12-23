@@ -1,5 +1,9 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.DarkSurface
@@ -29,10 +33,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -41,12 +42,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedButton
+import com.sahur.app.ui.design.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import com.sahur.app.ui.design.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -132,8 +133,8 @@ fun CustomDownloadScreen(downloads: CustomDownloads, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-                title = { Text(stringResource(Res.string.cd_title), color = Color.White, fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color.White) } },
+                title = { Text(stringResource(Res.string.cd_title), color = LightText, fontWeight = FontWeight.Bold) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Glyphs.ArrowBack, null, tint = LightText) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = BGC)
             )
         },
@@ -150,7 +151,7 @@ fun CustomDownloadScreen(downloads: CustomDownloads, onBack: () -> Unit) {
                     label = { Text(stringResource(Res.string.cd_url_hint)) },
                     singleLine = true, modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                        focusedTextColor = LightText, unfocusedTextColor = LightText,
                         focusedBorderColor = GREENC, focusedLabelColor = GREENC
                     )
                 )
@@ -161,25 +162,25 @@ fun CustomDownloadScreen(downloads: CustomDownloads, onBack: () -> Unit) {
                         onClick = { analyze() }, enabled = !probing && url.isNotBlank(),
                         colors = ButtonDefaults.buttonColors(containerColor = GREENC),
                         modifier = Modifier.weight(1f)
-                    ) { Text(stringResource(Res.string.cd_analyze), color = Color.Black) }
+                    ) { Text(stringResource(Res.string.cd_analyze), color = LightText) }
                     OutlinedButton(onClick = { folderPicker() }, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Default.Folder, null, tint = GREENC, modifier = Modifier.size(18.dp))
+                        Icon(Glyphs.Folder, null, tint = GREENC, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(stringResource(Res.string.cd_pick_folder), color = Color.White, fontSize = 12.sp, maxLines = 1)
+                        Text(stringResource(Res.string.cd_pick_folder), color = LightText, fontSize = 12.sp, maxLines = 1)
                     }
                 }
             }
             item {
                 val folderLabel = if (folder.isBlank()) stringResource(Res.string.cd_no_folder)
                     else downloads.folderLabel(folder)
-                Text("📁 $folderLabel", color = Color.Gray, fontSize = 11.sp, maxLines = 1)
+                Text("📁 $folderLabel", color = SecondaryText, fontSize = 11.sp, maxLines = 1)
             }
 
             if (probing) {
                 item { Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = GREENC) } }
             }
             if (status.isNotBlank()) {
-                item { Text(status, color = Color.White, fontSize = 13.sp) }
+                item { Text(status, color = LightText, fontSize = 13.sp) }
             }
 
             probe?.let { p ->
@@ -193,10 +194,10 @@ fun CustomDownloadScreen(downloads: CustomDownloads, onBack: () -> Unit) {
                             Spacer(Modifier.width(12.dp))
                         }
                         Column(Modifier.weight(1f)) {
-                            Text(p.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                            Text(p.title, color = LightText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
                             if (p.durationSec > 0) {
                                 val m = p.durationSec / 60L; val s = p.durationSec % 60L
-                                Text(formatMinSec(m, s), color = Color.Gray, fontSize = 11.sp)
+                                Text(formatMinSec(m, s), color = SecondaryText, fontSize = 11.sp)
                             }
                         }
                     }
@@ -231,7 +232,7 @@ private fun FormatRow(f: CustomFormat, downloadingId: String?, progress: Int, on
     ) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(f.label(), color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f), maxLines = 1)
+                Text(f.label(), color = LightText, fontSize = 13.sp, modifier = Modifier.weight(1f), maxLines = 1)
                 if (thisBusy) Text("$progress%", color = GREENC, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             if (thisBusy) {
@@ -261,12 +262,12 @@ fun CustomDownloadSection(downloads: CustomDownloads, onOpen: () -> Unit) {
     Card(colors = CardDefaults.cardColors(containerColor = CARDC), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             val folderLabel = if (folder.isBlank()) stringResource(Res.string.cd_no_folder) else downloads.folderLabel(folder)
-            Text("📁 $folderLabel", color = Color.Gray, fontSize = 12.sp, maxLines = 1)
+            Text("📁 $folderLabel", color = SecondaryText, fontSize = 12.sp, maxLines = 1)
             Spacer(Modifier.height(8.dp))
-            androidx.compose.material3.TextButton(onClick = picker) { Text(stringResource(Res.string.cd_pick_folder), color = GREENC) }
+            com.sahur.app.ui.design.TextButton(onClick = picker) { Text(stringResource(Res.string.cd_pick_folder), color = GREENC) }
             Spacer(Modifier.height(4.dp))
             Button(onClick = onOpen, colors = ButtonDefaults.buttonColors(containerColor = GREENC), modifier = Modifier.fillMaxWidth(), shape = AppShape(12.dp)) {
-                Text(stringResource(Res.string.cd_title), color = Color.Black, fontWeight = FontWeight.Bold)
+                Text(stringResource(Res.string.cd_title), color = LightText, fontWeight = FontWeight.Bold)
             }
         }
     }

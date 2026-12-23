@@ -1,27 +1,12 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/screens/SettingsParts.kt
 package com.sahur.app.ui.screens
 
-import androidx.compose.material.icons.Icons
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import androidx.compose.material3.Icon
 import androidx.compose.ui.draw.clip
-import com.sahur.app.ui.shell.HoverRow
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Devices
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Build
-import com.sahur.app.ui.resources.settings_cat_appearance
-import com.sahur.app.ui.resources.settings_cat_playback
-import com.sahur.app.ui.resources.settings_cat_general_desc
-import com.sahur.app.ui.resources.settings_cat_appearance_desc
-import com.sahur.app.ui.resources.settings_cat_playback_desc
-import com.sahur.app.ui.resources.settings_cat_audio_desc
-import com.sahur.app.ui.resources.settings_cat_downloads_desc
-import com.sahur.app.ui.resources.settings_cat_integrations_desc
-import com.sahur.app.ui.resources.settings_cat_advanced_desc
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.DarkSurface
@@ -50,14 +35,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
+import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Switch
+import com.sahur.app.ui.design.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -78,11 +63,6 @@ import com.sahur.app.ui.resources.Res
 import com.sahur.app.ui.resources.audio_lab_title
 import com.sahur.app.ui.resources.home_metrics
 import com.sahur.app.ui.resources.nano_chat_title
-import com.sahur.app.ui.resources.settings_cat_advanced
-import com.sahur.app.ui.resources.settings_cat_audio
-import com.sahur.app.ui.resources.settings_cat_downloads
-import com.sahur.app.ui.resources.settings_cat_general
-import com.sahur.app.ui.resources.settings_cat_integrations
 import com.sahur.app.ui.resources.settings_edit_matches
 import org.jetbrains.compose.resources.stringResource
 
@@ -155,9 +135,9 @@ fun JojoOraOra(title: String, msg: String, oraCount: Int, onOra: () -> Unit, onC
                     Text(("ORA ".repeat(oraCount)).trim(), color = gold.copy(alpha = 0.8f), fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 3)
                 }
                 Spacer(Modifier.height(20.dp))
-                Text(msg, color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center)
+                Text(msg, color = LightText, fontSize = 13.sp, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(22.dp))
-                TextButton(onClick = onClose) { Text("😎", color = Accent, fontSize = 22.sp) }
+                TextButton(onClick = onClose) { Text("😎", color = LightText, fontSize = 22.sp) }
             }
         }
     }
@@ -249,17 +229,17 @@ fun JojoTimeStop(message: String, onContinue: () -> Unit, onDismiss: () -> Unit)
                 Spacer(Modifier.height(6.dp))
                 Text("ゴ ゴ ゴ ゴ", color = gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(16.dp))
-                Text(message, color = Color.White, fontSize = 14.sp, textAlign = TextAlign.Center)
+                Text(message, color = LightText, fontSize = 14.sp, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(28.dp))
                 TextButton(onClick = onContinue) {
                     Text("To Be Continued  ➜", color = gold, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
-                TextButton(onClick = onDismiss) { Text("やれやれだぜ", color = Color.Gray) }
+                TextButton(onClick = onDismiss) { Text("やれやれだぜ", color = SecondaryText) }
             }
 
             // Flash overlay (time stopped).
             if (flash.value > 0.001f) {
-                Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = flash.value)))
+                Box(Modifier.fillMaxSize().background(LightText.copy(alpha = flash.value)))
             }
         }
     }
@@ -267,47 +247,10 @@ fun JojoTimeStop(message: String, onContinue: () -> Unit, onDismiss: () -> Unit)
 
 @Composable
 fun backendFieldColors() = TextFieldDefaults.colors(
-    focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+    focusedTextColor = LightText, unfocusedTextColor = LightText,
     focusedContainerColor = DarkBackground, unfocusedContainerColor = DarkBackground,
     focusedLabelColor = Accent, focusedIndicatorColor = Accent
 )
-
-// Settings category menu (sub-screens). Each row opens its category.
-@Composable
-fun SettingsCategoryMenu(onPick: (String) -> Unit) {
-	val Categories = listOf(
-		Triple("appearance", Res.string.settings_cat_appearance, Res.string.settings_cat_appearance_desc) to Icons.Rounded.Palette,
-		Triple("playback", Res.string.settings_cat_playback, Res.string.settings_cat_playback_desc) to Icons.Rounded.Tune,
-		Triple("audio", Res.string.settings_cat_audio, Res.string.settings_cat_audio_desc) to Icons.Rounded.GraphicEq,
-		Triple("downloads", Res.string.settings_cat_downloads, Res.string.settings_cat_downloads_desc) to Icons.Rounded.Download,
-		Triple("integrations", Res.string.settings_cat_integrations, Res.string.settings_cat_integrations_desc) to Icons.Rounded.Devices,
-		Triple("general", Res.string.settings_cat_general, Res.string.settings_cat_general_desc) to Icons.Rounded.Settings,
-		Triple("advanced", Res.string.settings_cat_advanced, Res.string.settings_cat_advanced_desc) to Icons.Rounded.Build,
-	)
-
-	Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-		Categories.forEach { (Entry, Symbol) ->
-
-			Row(
-				Modifier.fillMaxWidth().clip(AppShape(16.dp)).background(DarkSurface).HoverRow(Corner = 16.dp) { onPick(Entry.first) }.padding(16.dp),
-				horizontalArrangement = Arrangement.spacedBy(16.dp),
-				verticalAlignment = Alignment.CenterVertically,
-			) {
-
-				Box(Modifier.size(42.dp).clip(AppShape(12.dp)).background(Accent.copy(alpha = .16f)), contentAlignment = Alignment.Center) { Icon(Symbol, null, tint = Accent) }
-				Column(Modifier.weight(1f)) {
-
-					Text(stringResource(Entry.second), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-					Text(stringResource(Entry.third), color = Color.Gray, fontSize = 13.sp)
-
-				}
-
-			}
-
-		}
-	}
-
-}
 
 // "Advanced" category: access to metrics, the match editor, the audio lab and the on-device chat.
 @Composable
@@ -333,8 +276,8 @@ fun AdvancedLinks(
             }
         }.forEach { (label, action) ->
             Button(onClick = action, colors = ButtonDefaults.buttonColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-                Text(label, color = Color.White, modifier = Modifier.weight(1f))
-                Text("›", color = Color.Gray)
+                Text(label, color = LightText, modifier = Modifier.weight(1f))
+                Text("›", color = SecondaryText)
             }
         }
     }
@@ -343,14 +286,17 @@ fun AdvancedLinks(
 // Standard row of title + description + Switch (avoids repeating the same boilerplate for every setting).
 @Composable
 fun SettingSwitchRow(title: String, desc: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).padding(end = 16.dp)) {
-            Text(title, color = Color.White, fontSize = 14.sp)
-            if (desc.isNotBlank()) Text(desc, color = Color.Gray, fontSize = 12.sp)
-        }
-        Switch(
-            checked = checked, onCheckedChange = onChange,
-            colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Accent)
-        )
-    }
+
+	Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(24.dp), Alignment.CenterVertically) {
+
+		Column(Modifier.weight(1f)) {
+
+			Text(title, color = LightText, style = com.sahur.app.ui.design.Type.Body)
+			if (desc.isNotBlank()) Text(desc, color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
+
+		}
+		com.sahur.app.ui.design.Toggle(checked, title, onChange)
+
+	}
+
 }

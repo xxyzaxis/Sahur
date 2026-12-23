@@ -1,6 +1,9 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/screens/SettingsSmartDownloads.kt
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.Accent
@@ -13,10 +16,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
+import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import com.sahur.app.ui.design.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,8 +57,8 @@ fun SmartDownloadsSection() {
     var cap by remember { mutableIntStateOf(prefs.getInt(SmartDownloads.CAP_MB, SmartDownloads.DEFAULT_CAP_MB)) }
     val status by SmartDownloads.status.collectAsState()
     Spacer(Modifier.height(24.dp))
-    Text(stringResource(Res.string.smart_downloads), color = green, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
-    Card(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+    Text(stringResource(Res.string.smart_downloads), color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+    FlatCard(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             SettingSwitchRow(
                 title = stringResource(Res.string.smart_downloads_enable),
@@ -68,7 +71,7 @@ fun SmartDownloadsSection() {
             )
             if (on) {
                 Spacer(Modifier.height(12.dp))
-                Text(stringResource(Res.string.smart_downloads_cap), color = Color.White, fontSize = 13.sp)
+                Text(stringResource(Res.string.smart_downloads_cap), color = LightText, fontSize = 13.sp)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(512, 1024, 2048, 5120, 10240).forEach { mb ->
                         FilterChip(
@@ -78,18 +81,18 @@ fun SmartDownloadsSection() {
                                 SmartDownloads.setCapMb(platform, mb)
                             },
                             label = { Text(if (mb < 1024) "$mb MB" else "${mb / 1024} GB") },
-                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = green, selectedLabelColor = Color.White),
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = green, selectedLabelColor = OnAccent),
                         )
                     }
                 }
                 Text(
                     stringResource(Res.string.smart_downloads_kept, status.songs, (status.bytes shr 20).toInt()),
-                    color = Color.Gray, fontSize = 12.sp,
+                    color = SecondaryText, fontSize = 12.sp,
                 )
                 if (status.working || status.waiting) {
                     Text(
                         stringResource(if (status.working) Res.string.smart_downloads_working else Res.string.smart_downloads_waiting),
-                        color = Color.Gray, fontSize = 12.sp,
+                        color = SecondaryText, fontSize = 12.sp,
                     )
                 }
             }

@@ -1,6 +1,9 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/screens/SettingsLocalMusicSections.kt
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.DarkSurfaceHigh
@@ -14,11 +17,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
+import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
+import com.sahur.app.ui.design.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -93,8 +96,8 @@ fun LocalMusicSection() {
     }
 
     Spacer(Modifier.height(24.dp))
-    Text(stringResource(Res.string.settings_local_music), color = green, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
-    Card(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+    Text(stringResource(Res.string.settings_local_music), color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+    FlatCard(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             SettingSwitchRow(stringResource(Res.string.settings_enable_local_music), stringResource(Res.string.settings_enable_local_music_desc), enableLocalMusic) {
                 enableLocalMusic = it; prefs.putBoolean("enable_local_music", it)
@@ -121,15 +124,15 @@ fun LocalMusicSection() {
                     ytmScraper = it; prefs.putString("ytm_search_mode", if (it) "scraper" else "api")
                 }
                 Spacer(Modifier.height(16.dp))
-                Text(stringResource(Res.string.settings_added_folders), color = Color.Gray, fontSize = 12.sp)
+                Text(stringResource(Res.string.settings_added_folders), color = SecondaryText, fontSize = 12.sp)
                 Spacer(Modifier.height(4.dp))
                 if (localMusicDirs.isEmpty()) {
-                    Text(stringResource(Res.string.settings_no_folder_configured), color = Color.Gray, fontSize = 14.sp)
+                    Text(stringResource(Res.string.settings_no_folder_configured), color = SecondaryText, fontSize = 14.sp)
                 } else {
                     localMusicDirs.forEach { dir ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(folderLabel(dir), color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                            Text(stringResource(Res.string.settings_remove), color = Color.Red, fontSize = 12.sp, modifier = Modifier.clickable {
+                            Text(folderLabel(dir), color = LightText, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                            Text(stringResource(Res.string.settings_remove), color = Color(0xFFE5706B), fontSize = 12.sp, modifier = Modifier.clickable {
                                 val newSet = localMusicDirs.toMutableSet().apply { remove(dir) }
                                 localMusicDirs = newSet
                                 prefs.putStringSet("local_music_directories", newSet)
@@ -139,14 +142,14 @@ fun LocalMusicSection() {
                 }
                 Spacer(Modifier.height(8.dp))
                 Button(onClick = addDir, colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh)) {
-                    Text(stringResource(Res.string.settings_add_folder), color = Color.White)
+                    Text(stringResource(Res.string.settings_add_folder), color = LightText)
                 }
                 if (excludedFolders.isNotEmpty()) {
                     Spacer(Modifier.height(16.dp))
-                    Text(stringResource(Res.string.settings_excluded_folders), color = Color.Gray, fontSize = 12.sp)
+                    Text(stringResource(Res.string.settings_excluded_folders), color = SecondaryText, fontSize = 12.sp)
                     excludedFolders.sorted().forEach { path ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(path.removePrefix("/storage/emulated/0"), color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                            Text(path.removePrefix("/storage/emulated/0"), color = LightText, fontSize = 14.sp, modifier = Modifier.weight(1f))
                             Text(stringResource(Res.string.settings_restore_folder), color = green, fontSize = 12.sp, modifier = Modifier.clickable {
                                 val newSet = excludedFolders - path
                                 excludedFolders = newSet
@@ -157,8 +160,8 @@ fun LocalMusicSection() {
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                Text(stringResource(Res.string.settings_min_duration), color = Color.White, fontSize = 16.sp)
-                Text(stringResource(Res.string.settings_min_duration_desc), color = Color.Gray, fontSize = 13.sp)
+                Text(stringResource(Res.string.settings_min_duration), color = LightText, fontSize = 16.sp)
+                Text(stringResource(Res.string.settings_min_duration_desc), color = SecondaryText, fontSize = 13.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
                     listOf(0, 10, 30, 60).forEach { s ->
                         FilterChip(
@@ -170,14 +173,14 @@ fun LocalMusicSection() {
                             },
                             label = { Text(if (s == 0) stringResource(Res.string.settings_min_duration_off) else "$s s") },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = green, selectedLabelColor = Color.White
+                                selectedContainerColor = green, selectedLabelColor = OnAccent
                             )
                         )
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                Text(stringResource(Res.string.settings_artist_separators), color = Color.White, fontSize = 16.sp)
-                Text(stringResource(Res.string.settings_artist_separators_desc), color = Color.Gray, fontSize = 13.sp)
+                Text(stringResource(Res.string.settings_artist_separators), color = LightText, fontSize = 16.sp)
+                Text(stringResource(Res.string.settings_artist_separators_desc), color = SecondaryText, fontSize = 13.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
                     ArtistSeparators.CHOICES.forEach { c ->
                         FilterChip(
@@ -189,7 +192,7 @@ fun LocalMusicSection() {
                             },
                             label = { Text(c.toString()) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = green, selectedLabelColor = Color.White
+                                selectedContainerColor = green, selectedLabelColor = OnAccent
                             )
                         )
                     }
@@ -213,17 +216,17 @@ fun DownloadFolderSection(extra: @Composable () -> Unit = {}) {
         }
     }
     Spacer(Modifier.height(16.dp))
-    Text(stringResource(Res.string.settings_download_dir), color = green, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
-    Card(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+    Text(stringResource(Res.string.settings_download_dir), color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+    FlatCard(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             val dir = downloadDir
             Text(
                 if (dir != null) folderLabel(dir) else stringResource(Res.string.settings_no_dir_configured),
-                color = Color.Gray, fontSize = 14.sp
+                color = SecondaryText, fontSize = 14.sp
             )
             Spacer(Modifier.height(8.dp))
             Button(onClick = picker, colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh)) {
-                Text(stringResource(Res.string.settings_select_folder), color = Color.White)
+                Text(stringResource(Res.string.settings_select_folder), color = LightText)
             }
             extra()
         }

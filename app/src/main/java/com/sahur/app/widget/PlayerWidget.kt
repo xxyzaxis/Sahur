@@ -1,5 +1,7 @@
 package com.sahur.app.widget
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.DarkSurfaceHigh
 import android.content.Context
@@ -101,10 +103,10 @@ class PlayerWidget : GlanceAppWidget() {
                     Text(
                         title,
                         maxLines = 1,
-                        style = TextStyle(color = ColorProvider(Color.White), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        style = TextStyle(color = ColorProvider(LightText), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     )
                     if (artist.isNotEmpty()) {
-                        Text(artist, maxLines = 1, style = TextStyle(color = ColorProvider(Color(0xFF9BA2AE)), fontSize = 12.sp))
+                        Text(artist, maxLines = 1, style = TextStyle(color = ColorProvider(SecondaryText), fontSize = 12.sp))
                     }
                 }
                 button(android.R.drawable.ic_media_previous, R.string.widget_previous, actionRunCallback<PreviousAction>())

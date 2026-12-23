@@ -1,7 +1,11 @@
 package com.sahur.app.ui.shell
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -12,45 +16,71 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Album
-import androidx.compose.material.icons.rounded.AllInclusive
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.Computer
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.KeyboardDoubleArrowLeft
-import androidx.compose.material.icons.rounded.KeyboardDoubleArrowRight
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.sahur.app.Screen
+import com.sahur.app.ui.LocalAppServices
 import com.sahur.app.ui.ShellHost
+import com.sahur.app.ui.design.Art
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.design.IconAction
+import com.sahur.app.ui.design.IconSize
+import com.sahur.app.ui.design.Line
+import com.sahur.app.ui.design.MenuButton
+import com.sahur.app.ui.design.MenuEntry
+import com.sahur.app.ui.design.Motion
+import com.sahur.app.ui.design.Press
+import com.sahur.app.ui.design.Tip
+import com.sahur.app.ui.design.Type
 import com.sahur.app.ui.resources.*
 import com.sahur.app.ui.screens.LibraryTab
 import com.sahur.app.ui.theme.Accent
-import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.Appearance
-import com.sahur.app.ui.theme.DarkSurface
-import com.sahur.app.ui.theme.DarkSurfaceHigh
+import com.sahur.app.ui.theme.FaintText
 import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.windowHeightDp
+import com.sahur.app.ui.windowWidthDp
 import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun SunMark(Side: Dp, Tint: Color = Accent, modifier: Modifier = Modifier) {
+
+	Canvas(modifier.size(Side)) {
+
+		val Unit = size.minDimension
+		val Horizon = Unit * .5f
+		val Radius = Unit * .32f
+
+		drawArc(Tint, 180f, 180f, true, Offset(Unit / 2 - Radius, Horizon - Radius), Size(Radius * 2, Radius * 2))
+		listOf(.92f, .6f, .28f).forEachIndexed { Index, Width ->
+
+			val Tall = Unit * .09f
+			drawRoundRect(Tint, Offset(Unit * (1 - Width) / 2, Horizon + Unit * (.07f + Index * .155f)), Size(Unit * Width, Tall), CornerRadius(Tall / 2))
+
+		}
+
+	}
+
+}
 
 @Composable
 fun Sidebar(
@@ -61,96 +91,116 @@ fun Sidebar(
 	OnLibrary: (LibraryTab) -> Unit,
 ) {
 
-	val IsCompact = Appearance.IsSidebarCompact
+	val IsNarrow = windowWidthDp() < 960
+	val IsCompact = Appearance.IsSidebarCompact || IsNarrow
+	val Width by animateDpAsState(if (IsCompact) 64.dp else 232.dp, Motion.Normal())
 	val IsLibrary = CurrentScreen == Screen.Library
+	val Downloads by LocalAppServices.current.activeDownloadCount.collectAsState()
+	var IsMixedNaming by remember { mutableStateOf(false) }
 
 	@Composable
-	fun Entry(Symbol: ImageVector, Label: String, IsSelected: Boolean, OnClick: () -> Unit) {
+	fun Entry(Symbol: ImageVector, Label: String, IsSelected: Boolean, Count: Int = 0, OnClick: () -> Unit) {
 
-		Row(
-			Modifier.fillMaxWidth().height(40.dp).HoverRow(IsSelected, OnClick = OnClick).padding(horizontal = 12.dp),
-			horizontalArrangement = if (IsCompact) Arrangement.Center else Arrangement.spacedBy(12.dp),
-			verticalAlignment = Alignment.CenterVertically,
+		@Composable
+		fun Body() = Row(
+			Modifier.fillMaxWidth().height(36.dp).Press(IsSelected = IsSelected, OnClick = OnClick).padding(horizontal = 12.dp),
+			Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
 		) {
 
-			Icon(Symbol, Label, tint = if (IsSelected) Accent else SecondaryText, modifier = Modifier.size(20.dp))
-			if (IsCompact) return@Row
-			Text(
-				Label, color = if (IsSelected) LightText else LightText.copy(alpha = .82f), fontSize = 14.sp,
-				fontWeight = if (IsSelected) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+			Icon(Symbol, Label, tint = if (IsSelected) Accent else SecondaryText, modifier = Modifier.size(18.dp))
+			if (Width > 120.dp) {
+				Text(Label, color = if (IsSelected) LightText else SecondaryText, style = if (IsSelected) Type.Strong else Type.Body, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+				if (Count > 0) Text("$Count", color = Accent, style = Type.Micro)
+			}
+
+		}
+
+		if (IsCompact) Tip(Label) { Body() } else Body()
+
+	}
+
+	if (IsMixedNaming) NameDialog(stringResource(Res.string.local_playlist_create), "", { IsMixedNaming = false }) { Name ->
+
+		val Created = Host.spotifyRepo.createLocalPlaylist(Name)
+		Host.navigate(Screen.PlaylistDetail(Created.id, Created.name, emptyList()))
+
+	}
+
+	Column(Modifier.width(Width).fillMaxHeight().clipToBounds().padding(start = 10.dp, end = 10.dp, top = 14.dp, bottom = 8.dp)) {
+
+		Row(Modifier.fillMaxWidth().height(36.dp).padding(start = 9.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+
+			SunMark(24.dp)
+			if (Width > 120.dp) {
+
+				Text(stringResource(Res.string.app_name), color = LightText, style = Type.Title, maxLines = 1, modifier = Modifier.weight(1f))
+				IconAction(Glyphs.PanelLeft, stringResource(Res.string.shell_collapse), Side = 30.dp, Glyph = 18.dp) { Appearance.SetSidebarCompact(true) }
+
+			}
+
+		}
+
+		LazyColumn(Modifier.weight(1f).padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+
+			item { Entry(Glyphs.Home, stringResource(Res.string.nav_home), CurrentScreen == Screen.Home) { OnRoot(Screen.Home) } }
+			item { Entry(Glyphs.Search, stringResource(Res.string.nav_search), CurrentScreen == Screen.Search) { OnRoot(Screen.Search) } }
+
+			val Links = listOf(
+				Link("all", Glyphs.LibraryMusic, Res.string.library_tab_all, LibraryTab.ALL),
+				Link("liked", Glyphs.FavoriteBorder, Res.string.library_tab_liked_tracks, LibraryTab.TRACKS),
+				Link("playlists", Glyphs.QueueMusic, Res.string.library_tab_playlists, LibraryTab.PLAYLISTS),
+				Link("albums", Glyphs.Album, Res.string.library_tab_albums, LibraryTab.ALBUMS),
+				Link("artists", Glyphs.Mic, Res.string.library_tab_artists, LibraryTab.ARTISTS),
+				Link("local", Glyphs.Computer, Res.string.library_tab_local_music, LibraryTab.LOCAL),
+				Link("ytm", Glyphs.PlayCircle, Res.string.ytm_title, LibraryTab.YTMUSIC),
 			)
 
-		}
+			item(key = "library") {
+				Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 14.dp).height(30.dp), verticalAlignment = Alignment.CenterVertically) {
 
-	}
+					if (Width <= 120.dp) {
+						Line(Modifier.padding(end = 12.dp))
+						return@Row
+					}
+					Text(stringResource(Res.string.nav_library), color = FaintText, style = Type.Micro, modifier = Modifier.weight(1f))
+					MenuButton(Glyphs.Tune, stringResource(Res.string.shell_choose_links), Links.map { Item ->
 
-	@Composable
-	fun Heading(Label: String) {
+						val IsShown = Item.Id !in Appearance.HiddenLinks
+						MenuEntry(stringResource(Item.Label), Item.Symbol, IsShown) { Appearance.SetLinkShown(Item.Id, !IsShown) }
 
-		if (IsCompact) return
-		Text(Label, color = SecondaryText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 12.dp, top = 16.dp, bottom = 4.dp))
+					}, Side = 28.dp)
 
-	}
-
-	Column(
-		Modifier.width(if (IsCompact) 68.dp else 236.dp).fillMaxHeight().clip(AppShape(20.dp)).background(DarkSurface.copy(alpha = .62f)).padding(10.dp),
-		verticalArrangement = Arrangement.spacedBy(2.dp),
-	) {
-
-		Row(
-			Modifier.fillMaxWidth().padding(start = if (IsCompact) 8.dp else 10.dp, top = 4.dp, bottom = 10.dp),
-			horizontalArrangement = Arrangement.spacedBy(10.dp),
-			verticalAlignment = Alignment.CenterVertically,
-		) {
-
-			SunMark(30.dp)
-			if (!IsCompact) Text(stringResource(Res.string.app_name), color = LightText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-
-		}
-
-		Row(
-			Modifier.fillMaxWidth().height(40.dp).clip(AppShape(12.dp)).background(DarkSurfaceHigh).HoverRow { ShellState.IsPaletteOpen = true }.padding(horizontal = 12.dp),
-			horizontalArrangement = if (IsCompact) Arrangement.Center else Arrangement.spacedBy(10.dp),
-			verticalAlignment = Alignment.CenterVertically,
-		) {
-
-			Icon(Icons.Rounded.Search, stringResource(Res.string.shell_find), tint = SecondaryText, modifier = Modifier.size(18.dp))
-			if (IsCompact) return@Row
-			Text(stringResource(Res.string.shell_find), color = SecondaryText, fontSize = 13.sp, maxLines = 1, modifier = Modifier.weight(1f))
-			Text("Ctrl K", color = SecondaryText.copy(alpha = .7f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-
-		}
-
-		LazyColumn(Modifier.weight(1f).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-
-			item { Entry(Icons.Rounded.Home, stringResource(Res.string.nav_home), CurrentScreen == Screen.Home) { OnRoot(Screen.Home) } }
-			item { Entry(Icons.Rounded.Search, stringResource(Res.string.nav_search), CurrentScreen == Screen.Search) { OnRoot(Screen.Search) } }
-
-			item { Heading(stringResource(Res.string.nav_library)) }
-			item { Entry(Icons.Rounded.AllInclusive, stringResource(Res.string.library_tab_all), IsLibrary && CurrentTab == LibraryTab.ALL) { OnLibrary(LibraryTab.ALL) } }
-			item { Entry(Icons.Rounded.Favorite, stringResource(Res.string.library_tab_liked_tracks), IsLibrary && CurrentTab == LibraryTab.TRACKS) { OnLibrary(LibraryTab.TRACKS) } }
-			item { Entry(Icons.Rounded.Computer, stringResource(Res.string.library_tab_local_music), IsLibrary && CurrentTab == LibraryTab.LOCAL) { OnLibrary(LibraryTab.LOCAL) } }
-			item { Entry(Icons.Rounded.Album, stringResource(Res.string.library_tab_albums), IsLibrary && CurrentTab == LibraryTab.ALBUMS) { OnLibrary(LibraryTab.ALBUMS) } }
-			item { Entry(Icons.Rounded.Person, stringResource(Res.string.library_tab_artists), IsLibrary && CurrentTab == LibraryTab.ARTISTS) { OnLibrary(LibraryTab.ARTISTS) } }
-			item { Entry(Icons.Rounded.PlayCircle, stringResource(Res.string.ytm_title), IsLibrary && CurrentTab == LibraryTab.YTMUSIC) { OnLibrary(LibraryTab.YTMUSIC) } }
-			item { Entry(Icons.Rounded.QueueMusic, stringResource(Res.string.library_tab_playlists), IsLibrary && CurrentTab == LibraryTab.PLAYLISTS) { OnLibrary(LibraryTab.PLAYLISTS) } }
+				}
+			}
+			items(Links.filter { it.Id !in Appearance.HiddenLinks }, key = { it.Id }) { Item ->
+				Box(Modifier.animateItem()) { Entry(Item.Symbol, stringResource(Item.Label), IsLibrary && CurrentTab == Item.Tab) { OnLibrary(Item.Tab) } }
+			}
 
 			val Playlists = Host.spotifyRepo.localPlaylists.map { Screen.PlaylistDetail(it.id, it.name, emptyList()) } +
 				Host.spotifyRepo.savedPlaylists.map { Screen.PlaylistDetail(it.id, it.name, it.images) }
-			if (Playlists.isEmpty()) return@LazyColumn
 
-			item { Heading(stringResource(Res.string.shell_your_playlists)) }
-			items(Playlists, key = { "playlist_" + it.id }) { Playlist ->
+			item(key = "playlists_heading") {
+				Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 14.dp).height(30.dp), verticalAlignment = Alignment.CenterVertically) {
 
-				val IsSelected = (CurrentScreen as? Screen.PlaylistDetail)?.id == Playlist.id
+					if (Width <= 120.dp) {
+						Line(Modifier.padding(end = 12.dp))
+						return@Row
+					}
+					Text(stringResource(Res.string.shell_your_playlists), color = FaintText, style = Type.Micro, modifier = Modifier.weight(1f))
+					IconAction(Glyphs.Add, stringResource(Res.string.local_playlist_create), Side = 28.dp, Glyph = IconSize.Small) { IsMixedNaming = true }
+
+				}
+			}
+			items(Playlists, key = { "p_" + it.id }) { Item ->
+
+				val IsSelected = (CurrentScreen as? Screen.PlaylistDetail)?.id == Item.id
 				Row(
-					Modifier.fillMaxWidth().height(44.dp).HoverRow(IsSelected) { Host.navigate(Playlist) }.padding(horizontal = 8.dp),
-					horizontalArrangement = if (IsCompact) Arrangement.Center else Arrangement.spacedBy(10.dp),
-					verticalAlignment = Alignment.CenterVertically,
+					Modifier.animateItem().fillMaxWidth().height(40.dp).Press(IsSelected = IsSelected) { Host.navigate(Item) }.padding(horizontal = 6.dp),
+					Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
 				) {
 
-					Cover(Playlist.images.lastOrNull()?.url, 32.dp, 8.dp)
-					if (!IsCompact) Text(Playlist.name, color = LightText.copy(alpha = .88f), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+					Art(Item.images.lastOrNull()?.url, Modifier.size(30.dp), Fallback = Glyphs.QueueMusic)
+					if (Width > 120.dp) Text(Item.name, color = if (IsSelected) LightText else SecondaryText, style = Type.Body, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
 				}
 
@@ -158,20 +208,19 @@ fun Sidebar(
 
 		}
 
-		Entry(Icons.Rounded.AutoAwesome, stringResource(Res.string.home_dj), CurrentScreen == Screen.Dj) { Host.navigate(Screen.Dj) }
-		Entry(Icons.Rounded.BarChart, stringResource(Res.string.home_metrics), CurrentScreen == Screen.Metrics) { Host.navigate(Screen.Metrics) }
-		Entry(Icons.Rounded.Download, stringResource(Res.string.home_downloads), CurrentScreen == Screen.Downloads) { Host.navigate(Screen.Downloads) }
-		Entry(Icons.Rounded.Settings, stringResource(Res.string.home_settings), CurrentScreen == Screen.Settings) {
+		if (windowHeightDp() < 780) Line()
+		Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(1.dp)) {
 
-			Host.onSettingsCategory(null)
-			if (CurrentScreen != Screen.Settings) Host.navigate(Screen.Settings)
+			Entry(Glyphs.AutoAwesome, stringResource(Res.string.home_dj), CurrentScreen == Screen.Dj) { Host.navigate(Screen.Dj) }
+			Entry(Glyphs.BarChart, stringResource(Res.string.shell_stats), CurrentScreen == Screen.Metrics) { Host.navigate(Screen.Metrics) }
+			Entry(Glyphs.Download, stringResource(Res.string.home_downloads), CurrentScreen == Screen.Downloads, Downloads) { Host.navigate(Screen.Downloads) }
+			Entry(Glyphs.Settings, stringResource(Res.string.home_settings), CurrentScreen == Screen.Settings) { if (CurrentScreen != Screen.Settings) Host.navigate(Screen.Settings) }
+			if (IsCompact && !IsNarrow) Entry(Glyphs.PanelLeft, stringResource(Res.string.shell_expand), false) { Appearance.SetSidebarCompact(false) }
 
 		}
-		Entry(
-			if (IsCompact) Icons.Rounded.KeyboardDoubleArrowRight else Icons.Rounded.KeyboardDoubleArrowLeft,
-			stringResource(if (IsCompact) Res.string.shell_expand else Res.string.shell_collapse), false,
-		) { Appearance.SetSidebarCompact(!IsCompact) }
 
 	}
 
 }
+
+private class Link(val Id: String, val Symbol: ImageVector, val Label: org.jetbrains.compose.resources.StringResource, val Tab: LibraryTab)

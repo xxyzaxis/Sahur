@@ -1,12 +1,13 @@
 // sharedUi/src/desktopMain/kotlin/com/sahur/app/ui/DesktopChatModel.kt
 package com.sahur.app.ui
 
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.Accent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -139,9 +140,9 @@ class DesktopChatModel(
         val scope = rememberCoroutineScope()
         Column {
             if (isLooking) {
-                Text(stringResource(Res.string.settings_dj_local_detecting), color = Color.Gray, fontSize = 13.sp)
+                Text(stringResource(Res.string.settings_dj_local_detecting), color = SecondaryText, fontSize = 13.sp)
             } else {
-                Text(stringResource(Res.string.chat_no_model), color = Color.Gray, fontSize = 13.sp)
+                Text(stringResource(Res.string.chat_no_model), color = SecondaryText, fontSize = 13.sp)
                 TextButton(onClick = { scope.launch { prepare() } }) {
                     Text(stringResource(Res.string.settings_dj_local_rescan), color = Accent)
                 }

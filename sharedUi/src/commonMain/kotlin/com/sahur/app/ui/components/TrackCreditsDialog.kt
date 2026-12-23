@@ -1,5 +1,7 @@
 package com.sahur.app.ui.components
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.Accent
 import androidx.compose.foundation.clickable
@@ -12,7 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,7 +53,7 @@ fun TrackCreditsDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = DarkSurface,
-        title = { Text(stringResource(Res.string.track_menu_credits), color = Color.White) },
+        title = { Text(stringResource(Res.string.track_menu_credits), color = LightText) },
         text = {
             val c = credits
             when {
@@ -71,8 +73,8 @@ fun TrackCreditsDialog(
                                     .padding(vertical = 6.dp)
                             ) {
                                 androidx.compose.foundation.layout.Column {
-                                    Text(p.name, color = if (id != null) Color.White else Color.LightGray, fontSize = 15.sp)
-                                    if (p.role.isNotEmpty()) Text(p.role, color = Color.Gray, fontSize = 12.sp)
+                                    Text(p.name, color = if (id != null) LightText else SecondaryText, fontSize = 15.sp)
+                                    if (p.role.isNotEmpty()) Text(p.role, color = SecondaryText, fontSize = 12.sp)
                                 }
                             }
                         }
@@ -80,16 +82,16 @@ fun TrackCreditsDialog(
                     if (c.sources.isNotEmpty()) item {
                         Text(
                             stringResource(Res.string.track_credits_source, c.sources.joinToString(", ")),
-                            color = Color.Gray, fontSize = 12.sp, modifier = Modifier.padding(top = 16.dp)
+                            color = SecondaryText, fontSize = 12.sp, modifier = Modifier.padding(top = 16.dp)
                         )
                     }
                 }
-                failed || c != null -> Text(stringResource(Res.string.track_credits_none), color = Color.Gray)
+                failed || c != null -> Text(stringResource(Res.string.track_credits_none), color = SecondaryText)
                 else -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = green)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.settings_close), color = green) } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.settings_close), color = LightText) } }
     )
 }

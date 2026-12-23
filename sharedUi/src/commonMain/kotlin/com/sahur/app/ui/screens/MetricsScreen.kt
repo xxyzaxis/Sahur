@@ -1,5 +1,11 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.FilterChip
+import com.sahur.app.ui.design.TopAppBar
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.DarkSurface
@@ -14,11 +20,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.filled.GetApp
-import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -129,11 +130,11 @@ fun MetricsScreen(onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-                title = { Text(stringResource(Res.string.metrics_title), color = Color.White, fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color.White) } },
+                title = { Text(stringResource(Res.string.shell_stats), color = LightText, fontWeight = FontWeight.Bold) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Glyphs.ArrowBack, null, tint = LightText) } },
                 actions = {
                     IconButton(onClick = ::exportHistory) {
-                        Icon(Icons.Default.GetApp, contentDescription = stringResource(Res.string.metrics_export), tint = Color.White)
+                        Icon(Glyphs.GetApp, contentDescription = stringResource(Res.string.metrics_export), tint = LightText)
                     }
                     IconButton(onClick = {
                         val (from, to) = rangeToFrom(selectedRange)
@@ -142,20 +143,20 @@ fun MetricsScreen(onBack: () -> Unit) {
                             it.write(ListeningTracker.topCsv(platform, from, to, kind).encodeToByteArray())
                         }
                     }) {
-                        Icon(Icons.Default.TableChart, contentDescription = stringResource(Res.string.metrics_export_csv), tint = Color.White)
+                        Icon(Glyphs.TableChart, contentDescription = stringResource(Res.string.metrics_export_csv), tint = LightText)
                     }
                     IconButton(onClick = openHistory) {
-                        Icon(Icons.Default.FileUpload, contentDescription = stringResource(Res.string.metrics_import), tint = Color.White)
+                        Icon(Glyphs.FileUpload, contentDescription = stringResource(Res.string.metrics_import), tint = LightText)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = BG)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = androidx.compose.ui.graphics.Color.Transparent)
             )
         },
-        containerColor = BG
+        containerColor = androidx.compose.ui.graphics.Color.Transparent
     ) { padding ->
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+            contentPadding = PaddingValues(horizontal = com.sahur.app.ui.design.Space.Page, vertical = 8.dp)
         ) {
             // Range chips
             item {
@@ -168,18 +169,17 @@ fun MetricsScreen(onBack: () -> Unit) {
                             label = { Text(label, fontSize = 13.sp, maxLines = 1) },
                             colors = FilterChipDefaults.filterChipColors(
                                 containerColor = DarkSurfaceHigh, selectedContainerColor = GREEN,
-                                labelColor = Color.White, selectedLabelColor = Color.Black
+                                labelColor = OnAccent, selectedLabelColor = OnAccent
                             )
                         )
                     }
                 }
                 Spacer(Modifier.height(8.dp))
                 // "Your year" (4.7): the history as swipeable, shareable cards. See RecapDialog.
-                androidx.compose.material3.OutlinedButton(
+                com.sahur.app.ui.design.OutlinedButton(
                     onClick = { showRecap = true },
-                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(stringResource(Res.string.recap_open, currentYear()), color = Color.White)
+                    Text(stringResource(Res.string.recap_open, currentYear()), color = LightText)
                 }
                 Spacer(Modifier.height(12.dp))
             }
@@ -190,7 +190,7 @@ fun MetricsScreen(onBack: () -> Unit) {
             }
 
             if (stats.totalPlays == 0 && stats.totalMs == 0L) {
-                item { Box(Modifier.fillMaxWidth().height(240.dp), contentAlignment = Alignment.Center) { Text(stringResource(Res.string.metrics_empty), color = Color.Gray) } }
+                item { com.sahur.app.ui.design.EmptyNote(stringResource(Res.string.metrics_empty), stringResource(Res.string.metrics_empty_detail), Symbol = Glyphs.BarChart) }
                 return@LazyColumn
             }
 
@@ -200,14 +200,14 @@ fun MetricsScreen(onBack: () -> Unit) {
                 val listened = formatListened(stats.totalMs)
                 StatGrid(
                     listOf(
-                        Triple(stats.totalPlays.toString(), stringResource(Res.string.metrics_total_plays), GREEN),
-                        Triple(listened, stringResource(Res.string.metrics_stat_hours), Color(0xFF4FC3F7)),
-                        Triple(stats.distinctTracks.toString(), stringResource(Res.string.metrics_stat_tracks), Color(0xFFBA68C8)),
-                        Triple(stats.distinctArtists.toString(), stringResource(Res.string.metrics_stat_artists), Color(0xFFFFB74D)),
-                        Triple(stats.distinctAlbums.toString(), stringResource(Res.string.metrics_stat_albums), Color(0xFF4DB6AC)),
-                        Triple(stats.daysListened.toString(), stringResource(Res.string.metrics_stat_days), Color(0xFFE57373)),
-                        Triple(formatListened(stats.avgPerDayMin * 60_000L), stringResource(Res.string.metrics_stat_avg_day), Color(0xFF90A4AE)),
-                        Triple("${stats.completionRate}%", stringResource(Res.string.metrics_stat_completion), Color(0xFFAED581))
+                        Triple(stats.totalPlays.toString(), stringResource(Res.string.metrics_total_plays), LightText),
+                        Triple(listened, stringResource(Res.string.metrics_stat_hours), LightText),
+                        Triple(stats.distinctTracks.toString(), stringResource(Res.string.metrics_stat_tracks), LightText),
+                        Triple(stats.distinctArtists.toString(), stringResource(Res.string.metrics_stat_artists), LightText),
+                        Triple(stats.distinctAlbums.toString(), stringResource(Res.string.metrics_stat_albums), LightText),
+                        Triple(stats.daysListened.toString(), stringResource(Res.string.metrics_stat_days), LightText),
+                        Triple(formatListened(stats.avgPerDayMin * 60_000L), stringResource(Res.string.metrics_stat_avg_day), LightText),
+                        Triple("${stats.completionRate}%", stringResource(Res.string.metrics_stat_completion), LightText)
                     )
                 )
                 Spacer(Modifier.height(20.dp))
@@ -220,7 +220,7 @@ fun MetricsScreen(onBack: () -> Unit) {
                     val sign = if (delta >= 0) "+" else ""
                     Text(
                         stringResource(Res.string.metrics_vs_previous, "$sign$delta%", stats.previousPlays),
-                        color = if (delta >= 0) GREEN else Color(0xFFE57373),
+                        color = if (delta >= 0) GREEN else SecondaryText,
                         fontSize = 13.sp
                     )
                     Spacer(Modifier.height(16.dp))
@@ -231,8 +231,8 @@ fun MetricsScreen(onBack: () -> Unit) {
             item {
                 StatGrid(
                     listOf(
-                        Triple(stats.currentStreakDays.toString(), stringResource(Res.string.metrics_streak_current), Color(0xFFFF8A65)),
-                        Triple(stats.longestStreakDays.toString(), stringResource(Res.string.metrics_streak_longest), Color(0xFFFFD54F))
+                        Triple(stats.currentStreakDays.toString(), stringResource(Res.string.metrics_streak_current), LightText),
+                        Triple(stats.longestStreakDays.toString(), stringResource(Res.string.metrics_streak_longest), LightText)
                     )
                 )
                 Spacer(Modifier.height(20.dp))
@@ -252,7 +252,7 @@ fun MetricsScreen(onBack: () -> Unit) {
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(12.dp).clip(CircleShape).background(color))
                             Spacer(Modifier.width(10.dp))
-                            Text(m.name, color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f), maxLines = 1)
+                            Text(m.name, color = LightText, fontSize = 14.sp, modifier = Modifier.weight(1f), maxLines = 1)
                             Text("$label · ${m.plays}", color = color, fontSize = 12.sp)
                         }
                     }
@@ -273,7 +273,7 @@ fun MetricsScreen(onBack: () -> Unit) {
                     RadialHourClock(
                         values = stats.msByHour.map { (it / 60000f) },
                         label = stringResource(Res.string.metrics_clock_minutes),
-                        color = Color(0xFF4FC3F7),
+                        color = GREEN,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -296,7 +296,7 @@ fun MetricsScreen(onBack: () -> Unit) {
             item {
                 SectionTitle(stringResource(Res.string.metrics_by_month))
                 val m = listOf("1","2","3","4","5","6","7","8","9","10","11","12")
-                MiniBarChart(m.mapIndexed { i, l -> l to stats.playsByMonth[i].toFloat() }, Color(0xFFFFB74D))
+                MiniBarChart(m.mapIndexed { i, l -> l to stats.playsByMonth[i].toFloat() }, GREEN)
                 Spacer(Modifier.height(20.dp))
             }
 
@@ -304,7 +304,7 @@ fun MetricsScreen(onBack: () -> Unit) {
             if (stats.playsByYear.size > 1) {
                 item {
                     SectionTitle(stringResource(Res.string.metrics_by_year))
-                    MiniBarChart(stats.playsByYear.map { it.year.toString() to it.plays.toFloat() }, Color(0xFFBA68C8))
+                    MiniBarChart(stats.playsByYear.map { it.year.toString() to it.plays.toFloat() }, GREEN)
                     Spacer(Modifier.height(20.dp))
                 }
             }
@@ -315,9 +315,9 @@ fun MetricsScreen(onBack: () -> Unit) {
                     SectionTitle(stringResource(Res.string.metrics_all_time))
                     LineChartView(stats.cumulativeMin.map { it.toFloat() }, GREEN, stringResource(Res.string.metrics_cumulative_minutes))
                     Spacer(Modifier.height(12.dp))
-                    LineChartView(stats.cumulativePlays.map { it.toFloat() }, Color(0xFF4FC3F7), stringResource(Res.string.metrics_cumulative_plays))
+                    LineChartView(stats.cumulativePlays.map { it.toFloat() }, GREEN, stringResource(Res.string.metrics_cumulative_plays))
                     Spacer(Modifier.height(12.dp))
-                    LineChartView(stats.minutesPerDay.map { it.toFloat() }, Color(0xFFFFB74D), stringResource(Res.string.metrics_minutes_per_day))
+                    LineChartView(stats.minutesPerDay.map { it.toFloat() }, GREEN, stringResource(Res.string.metrics_minutes_per_day))
                     Spacer(Modifier.height(20.dp))
                 }
             }
@@ -329,14 +329,12 @@ fun MetricsScreen(onBack: () -> Unit) {
                     stringResource(Res.string.metrics_top_artists),
                     stringResource(Res.string.metrics_top_albums)
                 )
-                PrimaryTabRow(selectedTabIndex = selectedTopTab, containerColor = BG, contentColor = GREEN) {
-                    tabs.forEachIndexed { i, t -> Tab(selected = selectedTopTab == i, onClick = { selectedTopTab = i }, text = { Text(t, fontSize = 13.sp) }) }
-                }
+                com.sahur.app.ui.design.Segments(tabs.mapIndexed { Index, Label -> Index to Label }, selectedTopTab) { selectedTopTab = it }
                 Spacer(Modifier.height(8.dp))
             }
             val topData = when (selectedTopTab) { 0 -> stats.topTracks; 1 -> stats.topArtists; else -> stats.topAlbums }
             if (topData.isEmpty()) {
-                item { Box(Modifier.fillMaxWidth().height(80.dp), contentAlignment = Alignment.Center) { Text(stringResource(Res.string.metrics_empty), color = Color.Gray) } }
+                item { Box(Modifier.fillMaxWidth().height(80.dp), contentAlignment = Alignment.Center) { Text(stringResource(Res.string.metrics_empty), color = SecondaryText) } }
             } else {
                 val maxPlays = topData.maxOf { it.plays }.coerceAtLeast(1)
                 itemsIndexedTop(topData) { index, row -> TopRowItem(index, row, maxPlays) }
@@ -371,38 +369,39 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsRecent(
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 10.dp))
+    Text(text, color = LightText, style = com.sahur.app.ui.design.Type.Title, modifier = Modifier.padding(top = 8.dp, bottom = 12.dp))
 }
 
 @Composable
 private fun StatGrid(cells: List<Triple<String, String, Color>>) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        cells.chunked(3).forEach { rowCells ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                rowCells.forEach { (value, label, color) ->
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = CARD),
-                        shape = AppShape(12.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Column(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(value, color = color, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                            Spacer(Modifier.height(3.dp))
-                            Text(label, color = Color.Gray, fontSize = 10.sp, textAlign = TextAlign.Center, maxLines = 2)
-                        }
-                    }
-                }
-                repeat(3 - rowCells.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
-    }
+
+	val Columns = if (com.sahur.app.ui.windowWidthDp() >= 680) 4 else 2
+
+	Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+		cells.chunked(Columns).forEach { Cells ->
+			Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+
+				Cells.forEach { (Value, Label, Ink) ->
+					Column(Modifier.weight(1f)) {
+
+						Text(Value, color = Ink, style = com.sahur.app.ui.design.Type.Display, maxLines = 1)
+						Text(Label, color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta, maxLines = 2)
+
+					}
+				}
+				repeat(Columns - Cells.size) { Spacer(Modifier.weight(1f)) }
+
+			}
+		}
+	}
+
 }
 
 /** Radial 24h clock: one bar per hour, length proportional to the value; clock face in the center. */
 @Composable
 private fun RadialHourClock(values: List<Float>, label: String, color: Color, modifier: Modifier = Modifier) {
     val maxV = (values.maxOrNull() ?: 0f).coerceAtLeast(0.0001f)
-    Card(colors = CardDefaults.cardColors(containerColor = CARD), shape = AppShape(12.dp), modifier = modifier) {
+    Column(modifier) {
         Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(140.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
@@ -424,14 +423,13 @@ private fun RadialHourClock(values: List<Float>, label: String, color: Color, mo
                         )
                     }
                 }
-                Text("🕛", fontSize = 20.sp)
-                Text("0", color = Color.Gray, fontSize = 8.sp, modifier = Modifier.align(Alignment.TopCenter))
-                Text("6", color = Color.Gray, fontSize = 8.sp, modifier = Modifier.align(Alignment.CenterEnd))
-                Text("12", color = Color.Gray, fontSize = 8.sp, modifier = Modifier.align(Alignment.BottomCenter))
-                Text("18", color = Color.Gray, fontSize = 8.sp, modifier = Modifier.align(Alignment.CenterStart))
+                Text("0", color = SecondaryText, fontSize = 11.sp, modifier = Modifier.align(Alignment.TopCenter))
+                Text("6", color = SecondaryText, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterEnd))
+                Text("12", color = SecondaryText, fontSize = 11.sp, modifier = Modifier.align(Alignment.BottomCenter))
+                Text("18", color = SecondaryText, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterStart))
             }
             Spacer(Modifier.height(6.dp))
-            Text(label, color = Color.Gray, fontSize = 11.sp)
+            Text(label, color = SecondaryText, fontSize = 11.sp)
         }
     }
 }
@@ -444,13 +442,13 @@ private fun RadialHourClock(values: List<Float>, label: String, color: Color, mo
 @Composable
 private fun MiniBarChart(values: List<Pair<String, Float>>, color: Color) {
     val maxV = (values.maxOfOrNull { it.second } ?: 0f).coerceAtLeast(0.0001f)
-    Card(colors = CardDefaults.cardColors(containerColor = CARD), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().height(160.dp).padding(12.dp), verticalAlignment = Alignment.Bottom) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().height(170.dp), verticalAlignment = Alignment.Bottom) {
             values.forEach { (lbl, v) ->
                 val frac = (v / maxV).coerceIn(0f, 1f)
                 Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                     // Number on top (fixed). Empty string when 0 to keep the baseline aligned.
-                    Text(if (v > 0f) v.toInt().toString() else "", color = Color.Gray, fontSize = 8.sp, maxLines = 1)
+                    Text(if (v > 0f) v.toInt().toString() else "", color = SecondaryText, fontSize = 11.sp, maxLines = 1)
                     // Flexible area: the bar scales to the available height, so it never overflows.
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
                         Box(
@@ -463,7 +461,7 @@ private fun MiniBarChart(values: List<Pair<String, Float>>, color: Color) {
                     }
                     Spacer(Modifier.height(3.dp))
                     // Label at the bottom (fixed) — always visible.
-                    Text(lbl, color = Color.Gray, fontSize = 8.sp, maxLines = 1)
+                    Text(lbl, color = SecondaryText, fontSize = 11.sp, maxLines = 1)
                 }
             }
         }
@@ -474,9 +472,9 @@ private fun MiniBarChart(values: List<Pair<String, Float>>, color: Color) {
 @Composable
 private fun LineChartView(points: List<Float>, color: Color, label: String) {
     val maxV = (points.maxOrNull() ?: 0f).coerceAtLeast(0.0001f)
-    Card(colors = CardDefaults.cardColors(containerColor = CARD), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
-            Text(label, color = Color.Gray, fontSize = 11.sp)
+            Text(label, color = SecondaryText, fontSize = 11.sp)
             Spacer(Modifier.height(6.dp))
             Canvas(Modifier.fillMaxWidth().height(90.dp)) {
                 if (points.size < 2) return@Canvas
@@ -500,13 +498,13 @@ private fun LineChartView(points: List<Float>, color: Color, label: String) {
 
 @Composable
 private fun TopRowItem(index: Int, row: TopRow, maxPlays: Int) {
-    val rankColor = when (index) { 0 -> Color(0xFFFFD700); 1 -> Color(0xFFC0C0C0); 2 -> Color(0xFFCD7F32); else -> Color.Gray }
+    val rankColor = when (index) { 0 -> GREEN; else -> SecondaryText }
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text((index + 1).toString().padStart(2, '0'), color = rankColor, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(26.dp))
         Cover(row.imageUrl, row.name, circle = false)
         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-            Text(row.name.ifBlank { "—" }, color = Color.White, fontSize = 14.sp, maxLines = 1, fontWeight = FontWeight.Medium)
-            if (row.subtitle.isNotBlank()) Text(row.subtitle, color = Color.Gray, fontSize = 11.sp, maxLines = 1)
+            Text(row.name.ifBlank { "—" }, color = LightText, fontSize = 14.sp, maxLines = 1, fontWeight = FontWeight.Medium)
+            if (row.subtitle.isNotBlank()) Text(row.subtitle, color = SecondaryText, fontSize = 11.sp, maxLines = 1)
             Spacer(Modifier.height(3.dp))
             LinearProgressIndicator(
                 progress = { row.plays.toFloat() / maxPlays },
@@ -516,7 +514,7 @@ private fun TopRowItem(index: Int, row: TopRow, maxPlays: Int) {
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(row.plays.toString(), color = GREEN, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Text("${row.ms / 60000}m", color = Color.Gray, fontSize = 10.sp)
+            Text("${row.ms / 60000}m", color = SecondaryText, fontSize = 10.sp)
         }
     }
 }
@@ -528,7 +526,7 @@ private fun Cover(url: String, name: String, circle: Boolean) {
         if (url.isNotBlank()) {
             AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         } else {
-            Text(name.trim().take(1).uppercase().ifBlank { "?" }, color = Color.Gray, fontWeight = FontWeight.Bold)
+            Text(name.trim().take(1).uppercase().ifBlank { "?" }, color = SecondaryText, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -543,10 +541,10 @@ private fun RecentRow(e: PlayEvent) {
     Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         Cover(img, name, circle = false)
         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-            Text(name.ifBlank { "—" }, color = Color.White, fontSize = 13.sp, maxLines = 1)
-            Text(artist, color = Color.Gray, fontSize = 11.sp, maxLines = 1)
+            Text(name.ifBlank { "—" }, color = LightText, fontSize = 13.sp, maxLines = 1)
+            Text(artist, color = SecondaryText, fontSize = 11.sp, maxLines = 1)
         }
-        Text(rel, color = Color.Gray, fontSize = 10.sp)
+        Text(rel, color = SecondaryText, fontSize = 10.sp)
     }
 }
 

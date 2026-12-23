@@ -1,5 +1,6 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.Accent
@@ -18,9 +19,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -56,8 +54,6 @@ import com.sahur.app.metrics.ListeningTracker
 import com.sahur.app.metrics.Recap
 import com.sahur.app.metrics.RecapBuilder
 import com.sahur.app.metrics.RecapMusic
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.runtime.DisposableEffect
 import kotlinx.coroutines.delay
 import com.sahur.app.metrics.TopRow
@@ -100,18 +96,18 @@ fun RecapDialog(year: Int, onDismiss: () -> Unit) {
                 else -> RecapPager(r)
             }
             IconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.TopEnd).padding(top = 40.dp, end = 8.dp)) {
-                Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.settings_close), tint = Color.White)
+                Icon(Glyphs.Close, contentDescription = stringResource(Res.string.settings_close), tint = Color.White)
             }
         }
     }
 }
 
 private val gradients = listOf(
-    listOf(Accent, Color(0xFF0B3D20)),
-    listOf(Color(0xFF7B2FF7), Color(0xFF1B0A3C)),
-    listOf(Color(0xFFFF6B35), Color(0xFF3D1205)),
-    listOf(Color(0xFF00B4D8), Color(0xFF032B3A)),
-    listOf(Color(0xFFE63946), Color(0xFF3A0A0E)),
+    listOf(Color(0xFF7A2A2E), Color(0xFF1C1112)),
+    listOf(Color(0xFF4A3B78), Color(0xFF15121F)),
+    listOf(Color(0xFF8A4A26), Color(0xFF1D130D)),
+    listOf(Color(0xFF23596B), Color(0xFF0D171B)),
+    listOf(Color(0xFF356A4E), Color(0xFF0E1914)),
 )
 
 @Composable
@@ -188,7 +184,7 @@ private fun RecapPager(r: Recap) {
             }
             IconButton(onClick = { soundOn = !soundOn }) {
                 Icon(
-                    if (soundOn) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+                    if (soundOn) Glyphs.VolumeUp else Glyphs.VolumeOff,
                     contentDescription = stringResource(Res.string.recap_sound), tint = Color.White
                 )
             }
@@ -202,7 +198,7 @@ private fun RecapPager(r: Recap) {
                     shareImage(file, "", "image/png")
                 }
             }) {
-                Icon(Icons.Default.Share, contentDescription = stringResource(Res.string.recap_share), tint = Color.White)
+                Icon(Glyphs.Share, contentDescription = stringResource(Res.string.recap_share), tint = Color.White)
             }
         }
     }

@@ -1,6 +1,8 @@
 // app/src/main/java/com/sahur/app/AndroidAppShell.kt
 package com.sahur.app
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.OnAccent
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
@@ -8,7 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -136,7 +138,7 @@ class AndroidAppShell(context: Context) : AppShell {
     @Composable
     override fun EasterEggPage(url: String, onClose: () -> Unit) {
         Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            Box(Modifier.fillMaxSize().background(Color.Black)) {
+            Box(Modifier.fillMaxSize().background(OnAccent)) {
                 androidx.compose.ui.viewinterop.AndroidView(
                     factory = { ctx ->
                         android.webkit.WebView(ctx).apply {
@@ -158,7 +160,7 @@ class AndroidAppShell(context: Context) : AppShell {
                     modifier = Modifier.fillMaxSize()
                 )
                 TextButton(onClick = onClose, modifier = Modifier.align(Alignment.TopEnd).padding(top = 28.dp, end = 8.dp)) {
-                    Text("✕", color = Color.White, fontSize = 20.sp)
+                    Text("✕", color = LightText, fontSize = 20.sp)
                 }
             }
         }

@@ -27,7 +27,7 @@ sealed class Screen {
     data class AlbumDetail(val id: String, val name: String, val images: List<SpotifyImage>) : Screen()
     data class ArtistDetail(val id: String) : Screen()
     data class ArtistAllSongs(val id: String, val name: String) : Screen()
-    data class TrackDetail(val id: String, val openQueue: Boolean = false) : Screen()
+    data class TrackDetail(val id: String, val openQueue: Boolean = false, val IsDetails: Boolean = false) : Screen()
     data class RadioDetail(val trackId: String, val trackName: String) : Screen()
     // YouTube Music first-class destinations (no more embedded tab screen).
     object YtmSearch : Screen()

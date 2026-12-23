@@ -1,5 +1,8 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.Accent
 import androidx.compose.foundation.layout.Box
@@ -10,17 +13,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import com.sahur.app.ui.design.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,25 +60,25 @@ fun ArtistAllSongsScreen(
 
     Scaffold(
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-        containerColor = DarkBackground,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             TopAppBar(
                 windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-                title = { Text(artistName, color = Color.White, maxLines = 1, fontWeight = FontWeight.Bold) },
+                title = { Text(artistName, color = LightText, maxLines = 1, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Color.White)
+                        Icon(Glyphs.ArrowBack, contentDescription = null, tint = LightText)
                     }
                 },
                 actions = {
                     IconButton(onClick = { if (tracks.isNotEmpty()) onShufflePlay(tracks.toList()) }) {
-                        Icon(Icons.Default.Shuffle, contentDescription = "Shuffle", tint = green)
+                        Icon(Glyphs.Shuffle, contentDescription = "Shuffle", tint = green)
                     }
                     IconButton(onClick = { if (tracks.isNotEmpty()) onTrackClick(tracks.toList(), 0) }) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = "Play", tint = green)
+                        Icon(Glyphs.PlayArrow, contentDescription = "Play", tint = green)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = DarkBackground)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = androidx.compose.ui.graphics.Color.Transparent)
             )
         }
     ) { padding ->
@@ -87,13 +86,13 @@ fun ArtistAllSongsScreen(
             if (tracks.isEmpty() && loading) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = green) }
             } else if (tracks.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(Res.string.common_no_tracks), color = Color.Gray) }
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(Res.string.common_no_tracks), color = SecondaryText) }
             } else {
                 LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                     item {
                         Text(
                             if (tracks.size == 1) stringResource(Res.string.songs_count_one) else stringResource(Res.string.songs_count, tracks.size),
-                            color = Color.Gray, fontSize = 12.sp,
+                            color = SecondaryText, fontSize = 12.sp,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                         )
                     }

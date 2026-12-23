@@ -1,5 +1,6 @@
 package com.sahur.app.ui
 
+import com.sahur.app.ui.theme.LightText
 import com.sahur.app.ui.theme.Accent
 import android.annotation.SuppressLint
 import android.os.Build
@@ -14,7 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -80,7 +81,7 @@ fun SpotifyLoginWebView(onLoginSuccess: (String) -> Unit, onCancel: () -> Unit) 
             ) {
                 Text(
                     "The Spotify login page did not load.",
-                    color = Color.White,
+                    color = LightText,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp
                 )

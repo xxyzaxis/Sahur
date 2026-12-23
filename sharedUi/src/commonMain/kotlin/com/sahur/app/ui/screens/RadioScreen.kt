@@ -1,5 +1,9 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.Accent
 import androidx.compose.foundation.background
@@ -14,17 +18,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.sahur.app.ui.design.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -88,7 +88,6 @@ fun RadioScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
     ) {
         // Top bar: back + "Radio" / seed track name.
         Row(
@@ -98,7 +97,7 @@ fun RadioScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBackClick) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = Color.White)
+                Icon(Glyphs.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = LightText)
             }
             Spacer(Modifier.width(4.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -111,7 +110,7 @@ fun RadioScreen(
                 Text(
                     text = trackName,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = Color.White,
+                    color = LightText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -125,7 +124,7 @@ fun RadioScreen(
             tracks.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
                     text = stringResource(Res.string.radio_empty),
-                    color = Color.Gray,
+                    color = SecondaryText,
                     modifier = Modifier.padding(24.dp)
                 )
             }
@@ -141,17 +140,17 @@ fun RadioScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = Accent),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Color.Black)
+                        Icon(Glyphs.PlayArrow, contentDescription = null, tint = LightText)
                         Spacer(Modifier.width(4.dp))
-                        Text(stringResource(Res.string.radio_play_all), color = Color.Black)
+                        Text(stringResource(Res.string.radio_play_all), color = LightText)
                     }
                     OutlinedButton(
                         onClick = { audioPlayerService.enqueueAll(tracks) },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null, tint = Color.White)
+                        Icon(Glyphs.QueueMusic, contentDescription = null, tint = LightText)
                         Spacer(Modifier.width(4.dp))
-                        Text(stringResource(Res.string.track_menu_add_queue), color = Color.White)
+                        Text(stringResource(Res.string.track_menu_add_queue), color = LightText)
                     }
                 }
 

@@ -3,10 +3,13 @@
 
 package com.sahur.app.ui
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.Accent
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -166,7 +169,7 @@ internal fun WebMcpSection() {
     val copied = stringResource(Res.string.desktop_mcp_copied)
     LaunchedEffect(Unit) { state = WebMcp.state() }
     val url = "${pageOrigin()}/mcp"
-    Text(stringResource(Res.string.desktop_mcp_section), color = Color.White, fontSize = 18.sp)
+    Text(stringResource(Res.string.desktop_mcp_section), color = LightText, fontSize = 18.sp)
     Spacer(Modifier.height(8.dp))
     SettingSwitchRow(
         title = stringResource(Res.string.desktop_mcp_enable),
@@ -181,7 +184,7 @@ internal fun WebMcpSection() {
     )
     state?.token?.let { token ->
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(Res.string.desktop_mcp_listening, url), color = Color.Gray, fontSize = 12.sp)
+        Text(stringResource(Res.string.desktop_mcp_listening, url), color = SecondaryText, fontSize = 12.sp)
         Spacer(Modifier.height(8.dp))
         Button(
             onClick = {
@@ -189,6 +192,6 @@ internal fun WebMcpSection() {
                 platform.toast(copied)
             },
             colors = ButtonDefaults.buttonColors(containerColor = Accent),
-        ) { Text(stringResource(Res.string.desktop_mcp_copy_config), color = Color.Black) }
+        ) { Text(stringResource(Res.string.desktop_mcp_copy_config), color = LightText) }
     }
 }

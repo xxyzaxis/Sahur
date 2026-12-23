@@ -1,5 +1,6 @@
 package com.sahur.app.ui.components
 
+import com.sahur.app.ui.design.Press
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,7 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,7 +27,6 @@ import com.sahur.app.bridge.FullTrack
 import com.sahur.app.bridge.SpotifyRepository
 import com.sahur.app.ui.LocalAppPlatform
 import com.sahur.app.ui.resources.*
-import com.sahur.app.ui.shell.HoverRow
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.LightText
 import com.sahur.app.ui.theme.SecondaryText
@@ -58,7 +58,7 @@ fun MixedPlaylistDialog(Track: FullTrack, Repo: SpotifyRepository, OnDone: () ->
 				LazyColumn(Modifier.heightIn(max = 260.dp)) {
 					items(Repo.localPlaylists, key = { it.id }) { Playlist ->
 						Row(
-							Modifier.fillMaxWidth().HoverRow { Add(Playlist.id) }.padding(12.dp),
+							Modifier.fillMaxWidth().Press { Add(Playlist.id) }.padding(12.dp),
 							horizontalArrangement = Arrangement.spacedBy(10.dp),
 							verticalAlignment = Alignment.CenterVertically,
 						) {

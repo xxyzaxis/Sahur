@@ -1,5 +1,9 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.DarkSurfaceVariant
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.Accent
@@ -23,8 +27,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -108,7 +110,6 @@ fun NewReleasesScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
     ) {
         Row(
             modifier = Modifier
@@ -117,13 +118,13 @@ fun NewReleasesScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBackClick) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = Color.White)
+                Icon(Glyphs.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = LightText)
             }
             Spacer(Modifier.width(4.dp))
             Text(
                 text = stringResource(Res.string.new_releases_title),
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                color = Color.White
+                color = LightText
             )
         }
 
@@ -140,7 +141,7 @@ fun NewReleasesScreen(
                         failure != null -> failure!!
                         else -> stringResource(Res.string.new_releases_empty)
                     },
-                    color = Color.Gray,
+                    color = SecondaryText,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
             }
@@ -182,7 +183,7 @@ private fun NewReleaseCard(album: SimpleAlbum, onClick: () -> Unit) {
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 .clip(AppShape(6.dp)),
-            color = Color.DarkGray
+            color = DarkSurfaceVariant
         ) {
             if (!imgUrl.isNullOrEmpty()) {
                 AsyncImage(model = imgUrl, contentDescription = album.name, contentScale = ContentScale.Crop)
@@ -191,7 +192,7 @@ private fun NewReleaseCard(album: SimpleAlbum, onClick: () -> Unit) {
         Spacer(Modifier.height(6.dp))
         Text(
             text = album.name,
-            color = Color.White,
+            color = LightText,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -199,7 +200,7 @@ private fun NewReleaseCard(album: SimpleAlbum, onClick: () -> Unit) {
         )
         Text(
             text = album.artists.joinToString(", ") { it.name },
-            color = Color.Gray,
+            color = SecondaryText,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.bodySmall

@@ -1,5 +1,7 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.Accent
@@ -11,12 +13,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
+import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Switch
+import com.sahur.app.ui.design.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,7 +58,7 @@ fun SpotifyKeepUpSection(repo: SpotifyRepository) {
     var busy by remember { mutableStateOf(false) }
 
     Spacer(modifier = Modifier.height(16.dp))
-    Card(
+    FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
@@ -70,7 +72,7 @@ fun SpotifyKeepUpSection(repo: SpotifyRepository) {
             }
             Text(
                 stringResource(Res.string.settings_keepup_desc, SpotifyKeepUp.PLAYLIST_NAME),
-                color = Color.Gray, fontSize = 12.sp
+                color = SecondaryText, fontSize = 12.sp
             )
             if (enabled) {
                 Spacer(Modifier.height(8.dp))
@@ -104,7 +106,7 @@ fun SpotifyKeepUpSection(repo: SpotifyRepository) {
 private fun KeepUpSwitch(label: String, checked: Boolean, bold: Boolean = false, onChange: (Boolean) -> Unit) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            label, color = Color.White, fontSize = if (bold) 15.sp else 14.sp,
+            label, color = LightText, fontSize = if (bold) 15.sp else 14.sp,
             fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
             modifier = Modifier.weight(1f)
         )

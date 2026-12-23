@@ -1,5 +1,7 @@
 package com.sahur.app.ui.components
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.DarkSurfaceVariant
 import com.sahur.app.ui.theme.AppShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,11 +54,11 @@ fun LocalPlaylistCover(
     }
     Surface(
         modifier = modifier.clip(shape),
-        color = Color.DarkGray
+        color = DarkSurfaceVariant
     ) {
         when (covers.size) {
             0 -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("♪", color = Color.White, fontSize = placeholderFontSize)
+                Text("♪", color = LightText, fontSize = placeholderFontSize)
             }
             1 -> AsyncImage(
                 model = covers[0],

@@ -1,6 +1,9 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/screens/MyDevicesScreen.kt
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.DarkSurfaceHigh
@@ -21,26 +24,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Computer
-import androidx.compose.material.icons.filled.Devices
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
+import com.sahur.app.ui.design.OutlinedButton
+import com.sahur.app.ui.design.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -107,11 +100,11 @@ fun MyDevicesDialog(onDismiss: () -> Unit) {
             Column(Modifier.fillMaxWidth().heightIn(max = 620.dp).padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        stringResource(Res.string.my_devices), color = Color.White, fontSize = 18.sp,
+                        stringResource(Res.string.my_devices), color = LightText, fontSize = 18.sp,
                         fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.my_devices_close), tint = Color.White)
+                        Icon(Glyphs.Close, contentDescription = stringResource(Res.string.my_devices_close), tint = LightText)
                     }
                 }
                 Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -126,7 +119,7 @@ fun MyDevicesDialog(onDismiss: () -> Unit) {
 /** Settings → Integrations. */
 @Composable
 fun MyDevicesSection() {
-    Text(stringResource(Res.string.my_devices), color = Green, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+    Text(stringResource(Res.string.my_devices), color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
     Card(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) { DevicesSwitch() }
     }
@@ -141,9 +134,9 @@ private fun DevicesSwitch() {
     // Without the Drive copy the key has no way to the others; one brought by a backup file will do.
     val possible = (auth != null && DriveSyncPrefs.of(platform).isLinked) || DevicesKey.key(platform.prefs()) != null
     if (!possible) {
-        Text(stringResource(Res.string.my_devices_desc), color = Color.Gray, fontSize = 12.sp)
+        Text(stringResource(Res.string.my_devices_desc), color = SecondaryText, fontSize = 12.sp)
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(Res.string.my_devices_needs_drive), color = Color.White, fontSize = 13.sp)
+        Text(stringResource(Res.string.my_devices_needs_drive), color = LightText, fontSize = 13.sp)
         return
     }
     SettingSwitchRow(
@@ -154,7 +147,7 @@ private fun DevicesSwitch() {
     )
     if (ui.on && ui.others.isEmpty()) {
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(Res.string.my_devices_next), color = Color.Gray, fontSize = 12.sp)
+        Text(stringResource(Res.string.my_devices_next), color = SecondaryText, fontSize = 12.sp)
     }
 }
 
@@ -182,20 +175,20 @@ private fun DeviceList(ui: MyDevices.Ui) {
         }
     }
     when {
-        !ui.connected -> Text(stringResource(Res.string.my_devices_connecting), color = Color.Gray, fontSize = 13.sp)
+        !ui.connected -> Text(stringResource(Res.string.my_devices_connecting), color = SecondaryText, fontSize = 13.sp)
         ui.others.isEmpty() -> {
-            Text(stringResource(Res.string.my_devices_none), color = Color.White, fontSize = 14.sp)
+            Text(stringResource(Res.string.my_devices_none), color = LightText, fontSize = 14.sp)
             Spacer(Modifier.height(4.dp))
-            Text(stringResource(Res.string.my_devices_next), color = Color.Gray, fontSize = 12.sp)
+            Text(stringResource(Res.string.my_devices_next), color = SecondaryText, fontSize = 12.sp)
         }
         else -> ui.others.forEach { DeviceCard(it, ui) }
     }
 }
 
 private fun iconOf(kind: String): ImageVector = when (kind) {
-    AppPlatform.Kind.DESKTOP.name -> Icons.Default.Computer
-    AppPlatform.Kind.WEB.name -> Icons.Default.Language
-    else -> Icons.Default.Smartphone
+    AppPlatform.Kind.DESKTOP.name -> Glyphs.Computer
+    AppPlatform.Kind.WEB.name -> Glyphs.Language
+    else -> Glyphs.Smartphone
 }
 
 private fun titleOf(d: DeviceStatus): String? = d.track?.let { t ->
@@ -219,12 +212,12 @@ private fun DeviceCard(d: DeviceStatus, ui: MyDevices.Ui) {
     ) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(iconOf(d.kind), contentDescription = null, tint = if (d.playing) Green else Color.Gray, modifier = Modifier.size(22.dp))
+                Icon(iconOf(d.kind), contentDescription = null, tint = if (d.playing) Green else SecondaryText, modifier = Modifier.size(22.dp))
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                    Text(d.name, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(d.name, color = LightText, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
                         titleOf(d) ?: stringResource(Res.string.my_devices_nothing),
-                        color = Color.Gray, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        color = SecondaryText, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -241,16 +234,16 @@ private fun DeviceCard(d: DeviceStatus, ui: MyDevices.Ui) {
                 }
                 Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     IconButton(onClick = { MyDevices.control(d.id, "previous") }) {
-                        Icon(Icons.Default.SkipPrevious, contentDescription = stringResource(Res.string.my_devices_previous), tint = Color.White)
+                        Icon(Glyphs.SkipPrevious, contentDescription = stringResource(Res.string.my_devices_previous), tint = LightText)
                     }
                     IconButton(onClick = { MyDevices.control(d.id, if (d.playing) "pause" else "play") }) {
                         Icon(
-                            if (d.playing) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = stringResource(Res.string.my_devices_play_pause), tint = Color.White, modifier = Modifier.size(32.dp),
+                            if (d.playing) Glyphs.Pause else Glyphs.PlayArrow,
+                            contentDescription = stringResource(Res.string.my_devices_play_pause), tint = LightText, modifier = Modifier.size(32.dp),
                         )
                     }
                     IconButton(onClick = { MyDevices.control(d.id, "next") }) {
-                        Icon(Icons.Default.SkipNext, contentDescription = stringResource(Res.string.my_devices_next_song), tint = Color.White)
+                        Icon(Glyphs.SkipNext, contentDescription = stringResource(Res.string.my_devices_next_song), tint = LightText)
                     }
                 }
             }
@@ -258,9 +251,9 @@ private fun DeviceCard(d: DeviceStatus, ui: MyDevices.Ui) {
                 Text(stringResource(Res.string.my_devices_waiting), color = Green, fontSize = 13.sp)
             } else if (ui.waitingFor == null) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (d.track != null) OutlinedButton(onClick = { MyDevices.bringHere(d.id) }) { Text(stringResource(Res.string.my_devices_bring), color = Color.White) }
-                    if (mine.currentTrack != null) OutlinedButton(onClick = { MyDevices.sendTo(d.id) }) { Text(stringResource(Res.string.my_devices_send), color = Color.White) }
-                    if (d.track != null && !ui.together) OutlinedButton(onClick = { MyDevices.playTogether(d.id) }) { Text(stringResource(Res.string.my_devices_together), color = Color.White) }
+                    if (d.track != null) OutlinedButton(onClick = { MyDevices.bringHere(d.id) }) { Text(stringResource(Res.string.my_devices_bring), color = LightText) }
+                    if (mine.currentTrack != null) OutlinedButton(onClick = { MyDevices.sendTo(d.id) }) { Text(stringResource(Res.string.my_devices_send), color = LightText) }
+                    if (d.track != null && !ui.together) OutlinedButton(onClick = { MyDevices.playTogether(d.id) }) { Text(stringResource(Res.string.my_devices_together), color = LightText) }
                 }
             }
         }
@@ -287,14 +280,14 @@ fun PlayingElsewhereNotice() {
             .background(DarkSurfaceHigh, AppShape(10.dp))
             .clickable { open = true }.padding(start = 14.dp),
     ) {
-        Icon(Icons.Default.Devices, contentDescription = null, tint = Green, modifier = Modifier.size(18.dp))
+        Icon(Glyphs.Devices, contentDescription = null, tint = Green, modifier = Modifier.size(18.dp))
         Text(
             stringResource(Res.string.my_devices_elsewhere, other.name, titleOf(other).orEmpty()),
-            color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            color = LightText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
         )
         IconButton(onClick = { closedFor = other.id }) {
-            Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.my_devices_close), tint = Color.Gray, modifier = Modifier.size(18.dp))
+            Icon(Glyphs.Close, contentDescription = stringResource(Res.string.my_devices_close), tint = SecondaryText, modifier = Modifier.size(18.dp))
         }
     }
 }

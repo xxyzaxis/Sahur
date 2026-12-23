@@ -1,6 +1,9 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/screens/SettingsLyricsSection.kt
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.DarkSurfaceHigh
@@ -16,12 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DragHandle
-import androidx.compose.material3.Card
+import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
+import com.sahur.app.ui.design.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,15 +57,15 @@ fun LyricsProvidersSection() {
     val chain = LocalAppServices.current.lyrics
     var entries by remember { mutableStateOf(chain.settings()) }
     Spacer(modifier = Modifier.height(24.dp))
-    Text(stringResource(Res.string.settings_lyrics_providers), color = Accent, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
-    Card(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+    Text(stringResource(Res.string.settings_lyrics_providers), color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+    FlatCard(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             ReorderableLyricsList(entries) { newOrder ->
                 entries = newOrder
                 chain.saveSettings(newOrder)
             }
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(Res.string.settings_lyrics_providers_hint), color = Color.Gray, fontSize = 12.sp)
+            Text(stringResource(Res.string.settings_lyrics_providers_hint), color = SecondaryText, fontSize = 12.sp)
         }
     }
 }
@@ -111,12 +112,12 @@ private fun ReorderableLyricsList(
                         .padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.DragHandle, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(20.dp))
+                    Icon(Glyphs.DragHandle, contentDescription = null, tint = SecondaryText, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(12.dp))
                     val nameRes = lyricsProviderNameRes(entry.id)
                     Text(
                         if (nameRes != null) stringResource(nameRes) else entry.id,
-                        color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f)
+                        color = LightText, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f)
                     )
                     Switch(checked = entry.enabled, onCheckedChange = { checked ->
                         val mutable = order.toMutableList(); mutable[currentIndex] = entry.copy(enabled = checked); order = mutable; onOrderChanged(order)

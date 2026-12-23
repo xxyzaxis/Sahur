@@ -1,6 +1,8 @@
 // commonMain/kotlin/com/sahur/app/ui/screens/VerticalScrollbarWithTooltip.kt
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurfaceHigh
 import com.sahur.app.ui.theme.Accent
@@ -114,7 +116,7 @@ fun VerticalScrollbarWithTooltip(
                 .padding(end = 4.dp)
                 .fillMaxHeight()
                 .width(2.dp)
-                .background(Color.Gray.copy(alpha = 0.2f))
+                .background(SecondaryText.copy(alpha = 0.2f))
         )
 
         val handleSize = 40.dp
@@ -137,7 +139,7 @@ fun VerticalScrollbarWithTooltip(
                 .offset(y = handleOffsetDp)
                 .size(width = 6.dp, height = handleSize)
                 .background(
-                    color = if (isDragging) Accent else Color.Gray.copy(alpha = 0.7f),
+                    color = if (isDragging) Accent else SecondaryText.copy(alpha = 0.7f),
                     shape = AppShape(3.dp)
                 )
         )
@@ -155,7 +157,7 @@ fun VerticalScrollbarWithTooltip(
             ) {
                 Text(
                     text = tooltipText,
-                    color = Color.White,
+                    color = LightText,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )

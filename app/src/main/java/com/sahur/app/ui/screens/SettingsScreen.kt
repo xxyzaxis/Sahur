@@ -3,6 +3,9 @@
 
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.Accent
@@ -22,15 +25,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Switch
+import com.sahur.app.ui.design.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,35 +74,26 @@ import java.io.File
 fun AndroidSettingsSections(slot: SettingsSlot, host: ShellHost) {
     val context = LocalContext.current
     when (slot) {
-        SettingsSlot.GENERAL -> GeneralCategory(
-            spotifyRepository = host.spotifyRepo,
-            ytmRepository = host.ytmRepo,
-            onNavigateMatchEditor = { host.navigate(Screen.MatchEditor) },
-        )
-        SettingsSlot.GENERAL_DJ -> DjSettingsSection()
-        SettingsSlot.AUDIO -> {
-            // First: without the Doze exemption nothing below matters, because playback stops
-            // between songs with the screen off no matter which backend resolves the stream.
-            BatteryOptimizationSection(context)
-        }
-        // After the lyrics providers, which the shared screen draws between the two.
-        SettingsSlot.AUDIO_SOURCES -> {
-            // Order: local music, then the audio backends.
-            LocalMusicSection()
-            AudioBackendsSection(context)
-            // Right after the chain: it is the same decision ("what plays my music"), even
-            // though it cannot live inside the chain itself.
-            WebPlayerSection(context)
-            // Shared with the desktop (SettingsAudioSourcesSections.kt).
+        SettingsSlot.GENERAL -> BatteryOptimizationSection(context)
+        SettingsSlot.DJ -> DjSettingsSection()
+        SettingsSlot.PLAYBACK -> AudioBackendsSection(context)
+        SettingsSlot.SOUND -> WebPlayerSection(context)
+        SettingsSlot.LIBRARY -> LocalMusicSection()
+        SettingsSlot.SOURCES -> {
             InvidiousBackendSection()
             DeezerBackendSection()
             SubsonicBackendSection()
         }
         SettingsSlot.DOWNLOADS -> DownloadsCategory(context) { host.navigate(Screen.CustomDownload) }
-        SettingsSlot.INTEGRATIONS -> {
+        SettingsSlot.SERVICES -> {
             AndroidAutoPreviewSection(context)
             TravelMapSection(context)
         }
+        SettingsSlot.DATA -> GeneralCategory(
+            spotifyRepository = host.spotifyRepo,
+            ytmRepository = host.ytmRepo,
+            onNavigateMatchEditor = { host.navigate(Screen.MatchEditor) },
+        )
         SettingsSlot.ADVANCED -> {
             UpdatesSection(context)
             LoggingSection(context) { host.navigate(Screen.LogViewer) }
@@ -144,7 +136,7 @@ fun AndroidSettingsActions() {
                 }
             }
         }) {
-            Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.update_check), tint = Color.White)
+            Icon(Glyphs.Refresh, contentDescription = stringResource(R.string.update_check), tint = LightText)
         }
     }
 }
@@ -200,8 +192,8 @@ private fun GeneralCategory(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text("yt-dlp", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                                Text(stringResource(R.string.settings_ytdlp_current_version, ytDlpVersion), color = Color.Gray, fontSize = 14.sp)
+                                Text("yt-dlp", color = LightText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.settings_ytdlp_current_version, ytDlpVersion), color = SecondaryText, fontSize = 14.sp)
                             }
                             IconButton(
                                 onClick = {
@@ -229,7 +221,7 @@ private fun GeneralCategory(
                                         strokeWidth = 2.dp
                                     )
                                 } else {
-                                    Icon(Icons.Default.Refresh, contentDescription = "Actualizar", tint = Color.White)
+                                    Icon(Glyphs.Refresh, contentDescription = "Actualizar", tint = LightText)
                                 }
                             }
                         }
@@ -242,8 +234,8 @@ private fun GeneralCategory(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.settings_nightly_version), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                                Text(stringResource(R.string.settings_nightly_desc), color = Color.Gray, fontSize = 12.sp)
+                                Text(stringResource(R.string.settings_nightly_version), color = LightText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                Text(stringResource(R.string.settings_nightly_desc), color = SecondaryText, fontSize = 12.sp)
                             }
                             Switch(
                                 checked = isNightly,
@@ -267,8 +259,8 @@ private fun GeneralCategory(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.settings_max_video_quality), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                                Text(stringResource(R.string.settings_max_video_quality_desc), color = Color.Gray, fontSize = 12.sp)
+                                Text(stringResource(R.string.settings_max_video_quality), color = LightText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                Text(stringResource(R.string.settings_max_video_quality_desc), color = SecondaryText, fontSize = 12.sp)
                             }
                             Switch(
                                 checked = highQualityVideo,
@@ -291,8 +283,8 @@ private fun GeneralCategory(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.settings_canvas_fit_title), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                                Text(stringResource(R.string.settings_canvas_fit_desc), color = Color.Gray, fontSize = 12.sp)
+                                Text(stringResource(R.string.settings_canvas_fit_title), color = LightText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                Text(stringResource(R.string.settings_canvas_fit_desc), color = SecondaryText, fontSize = 12.sp)
                             }
                             Switch(
                                 checked = canvasFitWidth,
@@ -310,7 +302,7 @@ private fun GeneralCategory(
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             stringResource(R.string.settings_ytdlp_desc),
-                            color = Color.Gray,
+                            color = SecondaryText,
                             fontSize = 12.sp
                         )
                     }
@@ -379,9 +371,9 @@ private fun GeneralCategory(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Box(modifier = Modifier.size(10.dp).clip(AppShape(2.dp)).background(color))
                                     Spacer(modifier = Modifier.padding(start = 8.dp).width(8.dp))
-                                    Text(label, color = Color.LightGray, fontSize = 13.sp)
+                                    Text(label, color = SecondaryText, fontSize = 13.sp)
                                 }
-                                Text(formatBytesLocal(bytes), color = Color.White, fontSize = 13.sp)
+                                Text(formatBytesLocal(bytes), color = LightText, fontSize = 13.sp)
                             }
                         }
 
@@ -395,7 +387,7 @@ private fun GeneralCategory(
                         StorageRow("Audio Cache", audioCacheBytes, Color(0xFFFF9800))
                         StorageRow("Image Cache", imageCacheBytes, Color(0xFF2196F3))
                         Spacer(modifier = Modifier.height(4.dp))
-                        StorageRow("Total", totalBytes, Color.White)
+                        StorageRow("Total", totalBytes, LightText)
 
                         Spacer(modifier = Modifier.height(16.dp))
                         // Storage donut chart.
@@ -433,8 +425,8 @@ private fun GeneralCategory(
                                     }
                                 }
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(formatBytesLocal(totalBytes), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                    Text(stringResource(R.string.common_total), color = Color.Gray, fontSize = 11.sp)
+                                    Text(formatBytesLocal(totalBytes), color = LightText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.common_total), color = SecondaryText, fontSize = 11.sp)
                                 }
                             }
                         }

@@ -18,17 +18,15 @@ own, private app folder) can keep them in sync.
 
 ## 📦 Installing
 
-Every release on [GitHub Releases](../../releases) carries all of these. They are betas, and the
-desktop and iOS builds are **not signed** with a paid certificate, so the system asks once.
+Releases on [GitHub Releases](../../releases) are for **Windows 10 and 11, 64-bit**. They are not
+signed with a paid certificate, so SmartScreen asks once: *More info → Run anyway*.
 
-| Platform | File | Notes |
-| --- | --- | --- |
-| **Android** 10+ | `Sahur-<version>-android-arm64-v8a.apk` (most phones), `-armeabi-v7a` (older 32-bit), `-x86_64` (emulators) | Allow installing from your browser or file manager. Updates install over the previous version, and the app can update itself. |
-| **Windows** 10/11 x64 | `-windows-x86_64.msi` or `-setup.exe`, or `-portable.zip` | SmartScreen: *More info → Run anyway*. The portable build keeps its data next to itself. |
-| **Linux** x64 / arm64 | `.deb`, `.rpm`, `.AppImage` or `-portable.tar.gz` | The Spotify sign-in window uses WebKitGTK 4.1 (`libwebkit2gtk-4.1-0` on Debian/Ubuntu); without it, paste the cookie instead. |
-| **macOS** Apple Silicon / Intel | `-macos-arm64.dmg` / `-macos-x86_64.dmg` | Gatekeeper: right-click the app → *Open* the first time (or `xattr -dr com.apple.quarantine /Applications/Sahur.app`). |
-| **iOS** 16+ | `-ios-unsigned.ipa` | Install with [AltStore](https://altstore.io) or [SideStore](https://sidestore.io), which sign it with your own Apple ID. |
-| **Web** | `sahur-server-<version>-linux-<arch>.tar.gz` (x86_64, aarch64, armv7) | See below. |
+| File | What it is |
+| --- | --- |
+| `Sahur-<version>-windows-x86_64-setup.exe` | The installer. The app updates itself from here on. |
+| `Sahur-<version>-windows-x86_64-portable.zip` | Unzip and run. It keeps its data next to itself. |
+
+The Android, Linux, macOS, iOS and web code is still in the repository and builds from source.
 
 ### The web interface (`sahur-server`)
 

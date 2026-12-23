@@ -3,6 +3,10 @@
 
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.DarkSurfaceHigh
@@ -21,17 +25,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cancel
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -96,7 +97,7 @@ internal fun BatteryOptimizationSection(context: Context) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = if (exempt) Icons.Default.CheckCircle else Icons.Default.Cancel,
+                    imageVector = if (exempt) Glyphs.CheckCircle else Glyphs.Cancel,
                     contentDescription = null,
                     tint = if (exempt) green else Color(0xFFE57373),
                     modifier = Modifier.size(18.dp)
@@ -107,13 +108,13 @@ internal fun BatteryOptimizationSection(context: Context) {
                         if (exempt) R.string.settings_battery_exempt
                         else R.string.settings_battery_restricted
                     ),
-                    color = Color.White, fontSize = 14.sp
+                    color = LightText, fontSize = 14.sp
                 )
             }
             Spacer(Modifier.height(6.dp))
             Text(
                 text = stringResource(R.string.settings_battery_desc),
-                color = Color.Gray, fontSize = 12.sp
+                color = SecondaryText, fontSize = 12.sp
             )
             if (!exempt) {
                 // On these makes the status above can stay red even when the user has already set the
@@ -208,7 +209,7 @@ internal fun WebPlayerSection(context: Context) {
                 },
                 enabled = !testing
             ) { Text(stringResource(R.string.wp_test_run), color = green) }
-            Text(stringResource(R.string.wp_test_hint), color = Color.Gray, fontSize = 11.sp)
+            Text(stringResource(R.string.wp_test_hint), color = SecondaryText, fontSize = 11.sp)
 
             if (testing) {
                 Spacer(Modifier.height(8.dp))
@@ -218,16 +219,16 @@ internal fun WebPlayerSection(context: Context) {
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = if (step.ok) Icons.Default.CheckCircle else Icons.Default.Cancel,
+                        imageVector = if (step.ok) Glyphs.CheckCircle else Glyphs.Cancel,
                         contentDescription = null,
                         tint = if (step.ok) green else Color(0xFFE57373),
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(Modifier.width(10.dp))
                     Column {
-                        Text(stringResource(step.labelRes), color = Color.White, fontSize = 13.sp)
+                        Text(stringResource(step.labelRes), color = LightText, fontSize = 13.sp)
                         if (step.detail.isNotBlank()) {
-                            Text(step.detail, color = Color.Gray, fontSize = 11.sp)
+                            Text(step.detail, color = SecondaryText, fontSize = 11.sp)
                         }
                     }
                 }
@@ -285,11 +286,11 @@ internal fun UpdatesSection(context: Context) {
         shape = AppShape(10.dp)
     ) {
         if (checking) {
-            CircularProgressIndicator(color = Color.Black, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+            CircularProgressIndicator(color = LightText, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.update_checking), color = Color.Black, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.update_checking), color = OnAccent, fontWeight = FontWeight.Bold)
         } else {
-            Text(stringResource(R.string.update_check), color = Color.Black, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.update_check), color = OnAccent, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -311,7 +312,7 @@ internal fun LoggingSection(context: Context, onViewLogs: () -> Unit) {
     val prefs = context.getSharedPreferences("sahur_settings", Context.MODE_PRIVATE)
     var loggingEnabled by remember { mutableStateOf(prefs.getBoolean("logging_capture_enabled", false)) }
     Spacer(Modifier.height(16.dp))
-    Text(stringResource(R.string.settings_diagnostics), color = Accent, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+    Text(stringResource(R.string.settings_diagnostics), color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
     Card(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             SettingSwitchRow(stringResource(R.string.settings_capture_logs), stringResource(R.string.settings_capture_logs_desc), loggingEnabled) {
@@ -320,7 +321,7 @@ internal fun LoggingSection(context: Context, onViewLogs: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
             Button(onClick = onViewLogs, colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh), modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.settings_view_logs), color = Color.White)
+                Text(stringResource(R.string.settings_view_logs), color = LightText)
             }
         }
     }

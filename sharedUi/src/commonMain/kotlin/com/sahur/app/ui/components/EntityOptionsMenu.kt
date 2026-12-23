@@ -1,5 +1,9 @@
 package com.sahur.app.ui.components
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.DarkSurfaceVariant
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.Accent
@@ -22,22 +26,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.sahur.app.ui.design.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -182,7 +180,7 @@ fun EntityOptionsMenuBottomSheet(
         ModalBottomSheet(
             onDismissRequest = { showPlaylistSelector = false },
             containerColor = DarkSurface,
-            contentColor = Color.White
+            contentColor = LightText
         ) {
             Column(
                 modifier = Modifier
@@ -197,11 +195,11 @@ fun EntityOptionsMenuBottomSheet(
 
                 // "New playlist" entry always available at the top.
                 EntityMenuRow(
-                    icon = Icons.Default.Add,
+                    icon = Glyphs.Add,
                     label = stringResource(Res.string.entity_menu_new_playlist),
                     onClick = { showNewPlaylistDialog = true }
                 )
-                HorizontalDivider(color = Color.DarkGray)
+                HorizontalDivider(color = DarkSurfaceVariant)
 
                 if (isLoadingPlaylists || isAdding) {
                     Box(
@@ -215,7 +213,7 @@ fun EntityOptionsMenuBottomSheet(
                         modifier = Modifier.fillMaxWidth().height(100.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(stringResource(Res.string.playlist_not_found), color = Color.Gray)
+                        Text(stringResource(Res.string.playlist_not_found), color = SecondaryText)
                     }
                 } else {
                     LazyColumn(modifier = Modifier.fillMaxHeight(0.6f)) {
@@ -230,7 +228,7 @@ fun EntityOptionsMenuBottomSheet(
                                 val imgUrl = playlist.images.minByOrNull { it.width ?: 999 }?.url
                                 Surface(
                                     modifier = Modifier.size(40.dp).clip(AppShape(4.dp)),
-                                    color = Color.DarkGray
+                                    color = DarkSurfaceVariant
                                 ) {
                                     if (!imgUrl.isNullOrEmpty()) {
                                         AsyncImage(
@@ -242,11 +240,11 @@ fun EntityOptionsMenuBottomSheet(
                                 Spacer(modifier = Modifier.width(16.dp))
                                 Text(
                                     text = playlist.name,
-                                    color = Color.White,
+                                    color = LightText,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
-                            HorizontalDivider(color = Color.DarkGray)
+                            HorizontalDivider(color = DarkSurfaceVariant)
                         }
                     }
                 }
@@ -257,7 +255,7 @@ fun EntityOptionsMenuBottomSheet(
         ModalBottomSheet(
             onDismissRequest = onDismiss,
             containerColor = DarkSurface,
-            contentColor = Color.White
+            contentColor = LightText
         ) {
             Column(
                 modifier = Modifier
@@ -269,15 +267,15 @@ fun EntityOptionsMenuBottomSheet(
                 Text(
                     text = entityName,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = Color.White,
+                    color = LightText,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
-                HorizontalDivider(color = Color.DarkGray)
+                HorizontalDivider(color = DarkSurfaceVariant)
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // Share (always) — plain Spotify URL.
                 EntityMenuRow(
-                    icon = Icons.Default.Share,
+                    icon = Glyphs.Share,
                     label = stringResource(shareLabelRes),
                     onClick = {
                         ShareUtils.shareSpotifyLink(platform, entityType, entityId)
@@ -289,7 +287,7 @@ fun EntityOptionsMenuBottomSheet(
                 val prefs = platform.prefs("sahur_settings")
                 if (prefs.getBoolean("share_as_sahur_link", false)) {
                     EntityMenuRow(
-                        icon = Icons.Default.Share,
+                        icon = Glyphs.Share,
                         label = stringResource(Res.string.entity_menu_share_sahur),
                         onClick = {
                             ShareUtils.shareSahurLink(
@@ -308,7 +306,7 @@ fun EntityOptionsMenuBottomSheet(
                 // Go to artist (only when we have a primary artist id).
                 if (!primaryArtistId.isNullOrBlank()) {
                     EntityMenuRow(
-                        icon = Icons.Default.Person,
+                        icon = Glyphs.Person,
                         label = stringResource(Res.string.entity_menu_go_artist),
                         onClick = {
                             onGoToArtist(primaryArtistId)
@@ -321,7 +319,7 @@ fun EntityOptionsMenuBottomSheet(
                 if (tracks.isNotEmpty()) {
                     val addedToQueueMsg = stringResource(Res.string.added_to_queue)
                     EntityMenuRow(
-                        icon = Icons.AutoMirrored.Filled.QueueMusic,
+                        icon = Glyphs.QueueMusic,
                         label = stringResource(Res.string.track_menu_add_queue),
                         onClick = {
                             player.enqueueAll(tracks)
@@ -334,7 +332,7 @@ fun EntityOptionsMenuBottomSheet(
                 // Add all tracks to a playlist (only when there are tracks).
                 if (hasAddableTracks) {
                     EntityMenuRow(
-                        icon = Icons.AutoMirrored.Filled.PlaylistAdd,
+                        icon = Glyphs.PlaylistAdd,
                         label = stringResource(Res.string.entity_menu_add_all_playlist),
                         onClick = {
                             showPlaylistSelector = true
@@ -369,8 +367,8 @@ private fun NewPlaylistDialog(
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = DarkSurface,
-        titleContentColor = Color.White,
-        textContentColor = Color.White,
+        titleContentColor = LightText,
+        textContentColor = LightText,
         title = { Text(stringResource(Res.string.entity_menu_new_playlist)) },
         text = {
             OutlinedTextField(
@@ -400,27 +398,7 @@ private fun EntityMenuRow(
     label: String,
     onClick: () -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 14.dp, horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = Color.White,
-            modifier = Modifier.size(24.dp)
-        )
-        Spacer(modifier = Modifier.width(16.dp))
-        Text(
-            text = label,
-            color = Color.White,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Medium
-        )
-    }
+    com.sahur.app.ui.design.SheetRow(icon, label, OnClick = onClick)
 }
 
 // --- Thin suspend adapters over SpotifyRepository (keep the composable self-contained) ---

@@ -1,5 +1,11 @@
 package com.sahur.app.ui.screens
 
+import androidx.compose.animation.animateColorAsState
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
+import com.sahur.app.ui.theme.DarkSurfaceVariant
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.DarkSurface
@@ -41,31 +47,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bedtime
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.CallSplit
-import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
-import androidx.compose.material.icons.automirrored.filled.Subject
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Devices
-import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.DragHandle
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Radio
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.Translate
-import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -73,17 +57,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.sahur.app.ui.design.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
+import com.sahur.app.ui.design.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -286,7 +270,7 @@ fun YouTubeMappingDialog(
                                     .clickable { selectedTrackId = yt.id }
                                     .background(
                                         when {
-                                            selectedTrackId == yt.id -> Color.White.copy(alpha = 0.1f)
+                                            selectedTrackId == yt.id -> LightText.copy(alpha = 0.1f)
                                             yt.id == currentAltId && currentAltId.isNotBlank() -> Accent.copy(alpha = 0.14f)
                                             else -> Color.Transparent
                                         }
@@ -306,7 +290,7 @@ fun YouTubeMappingDialog(
                                         yt.title + (if (yt.id == currentAltId && currentAltId.isNotBlank()) "  · actual" else ""),
                                         maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold, fontSize = 14.sp
                                     )
-                                    Text(yt.author, fontSize = 12.sp, color = Color.Gray)
+                                    Text(yt.author, fontSize = 12.sp, color = SecondaryText)
                                 }
                                 
                                 // Preview play button
@@ -325,7 +309,7 @@ fun YouTubeMappingDialog(
                                     }
                                 }) {
                                     Icon(
-                                        imageVector = if (playingPreviewId == yt.id && playerState.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                        imageVector = if (playingPreviewId == yt.id && playerState.isPlaying) Glyphs.Pause else Glyphs.PlayArrow,
                                         contentDescription = "Preview",
                                         tint = Accent
                                     )
@@ -538,7 +522,7 @@ fun TrackScreen(
             // system back, so without this one a track that does not load is the end of the road.
             if (isLoading || errorMessage != null) {
                 IconButton(onClick = onBackClick, modifier = Modifier.align(Alignment.TopStart).statusBarsPadding()) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = Color.White)
+                    Icon(Glyphs.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = LightText)
                 }
             }
             if (isLoading) {
@@ -786,14 +770,14 @@ fun TrackScreen(
                                         Row(
                                             modifier = Modifier
                                                 .clip(AppShape(20.dp))
-                                                .background(Color.White.copy(alpha = 0.10f))
+                                                .background(LightText.copy(alpha = 0.10f))
                                                 .padding(2.dp)
                                         ) {
                                             mediaTabs.forEach { (mode, label) ->
                                                 val selected = mediaTab == mode
                                                 Text(
                                                     text = label,
-                                                    color = if (selected) Color.Black else Color.White,
+                                                    color = if (selected) OnAccent else LightText,
                                                     fontSize = 12.sp,
                                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                                                     modifier = Modifier
@@ -821,15 +805,17 @@ fun TrackScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         IconButton(onClick = onBackClick) {
-                                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = Color.White)
+                                            Icon(Glyphs.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = LightText)
                                         }
-                                        if (isLandscape) tabSelector() else Spacer(Modifier.weight(1f))
+                                        Spacer(Modifier.weight(1f))
+                                        if (isLandscape) tabSelector()
+                                        if (isLandscape) Spacer(Modifier.weight(1f))
                                         AbRepeatButton(audioPlayerService)
                                         SpeedButton(audioPlayerService)
                                         SleepTimerButton(audioPlayerService)
                                         trackToShow.let {
                                             IconButton(onClick = { showOptionsMenu = true }) {
-                                                Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color.White)
+                                                Icon(Glyphs.MoreVert, contentDescription = "More", tint = LightText)
                                             }
                                         }
                                     }
@@ -919,7 +905,7 @@ fun QueueBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = DarkSurface,
-        contentColor = Color.White
+        contentColor = LightText
     ) {
         Column(
             modifier = Modifier
@@ -944,19 +930,19 @@ fun QueueBottomSheet(
                     activeQueue?.let { Text(it, color = Accent, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
                 IconButton(onClick = { showSaveQueue = true }, enabled = playerState.queue.isNotEmpty()) {
-                    Icon(Icons.Default.Save, contentDescription = stringResource(Res.string.queue_save_as), tint = Color.White)
+                    Icon(Glyphs.Save, contentDescription = stringResource(Res.string.queue_save_as), tint = LightText)
                 }
                 IconButton(onClick = { showSavedQueues = true }) {
-                    Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = stringResource(Res.string.queue_saved), tint = Color.White)
+                    Icon(Glyphs.QueueMusic, contentDescription = stringResource(Res.string.queue_saved), tint = LightText)
                 }
                 val devices by com.sahur.app.devices.MyDevices.ui.collectAsState()
                 if (devices.on) {
                     var showDevices by remember { mutableStateOf(false) }
                     IconButton(onClick = { showDevices = true }) {
                         Icon(
-                            Icons.Default.Devices,
+                            Glyphs.Devices,
                             contentDescription = stringResource(Res.string.my_devices),
-                            tint = if (devices.others.isNotEmpty()) Accent else Color.White
+                            tint = if (devices.others.isNotEmpty()) Accent else LightText
                         )
                     }
                     if (showDevices) MyDevicesDialog(onDismiss = { showDevices = false })
@@ -965,9 +951,9 @@ fun QueueBottomSheet(
                 var showJam by remember { mutableStateOf(false) }
                 IconButton(onClick = { showJam = true }) {
                     Icon(
-                        Icons.Default.Groups,
+                        Glyphs.Groups,
                         contentDescription = stringResource(Res.string.jam_title),
-                        tint = if (LocalAppServices.current.inJam()) Accent else Color.White
+                        tint = if (LocalAppServices.current.inJam()) Accent else LightText
                     )
                 }
                 if (showJam) LocalAppServices.current.JamDialog(onDismiss = { showJam = false })
@@ -1003,7 +989,7 @@ fun QueueBottomSheet(
                     title = { Text(stringResource(Res.string.queue_saved)) },
                     text = {
                         if (savedQueues.isEmpty()) {
-                            Text(stringResource(Res.string.queue_saved_empty), color = Color.Gray)
+                            Text(stringResource(Res.string.queue_saved_empty), color = SecondaryText)
                         } else {
                             LazyColumn(Modifier.heightIn(max = 360.dp)) {
                                 items(savedQueues.size, key = { savedQueues[it].name }) { i ->
@@ -1021,16 +1007,16 @@ fun QueueBottomSheet(
                                         Column(Modifier.weight(1f)) {
                                             Text(
                                                 q.name,
-                                                color = if (q.name == activeQueue) Accent else Color.White,
+                                                color = if (q.name == activeQueue) Accent else LightText,
                                                 maxLines = 1, overflow = TextOverflow.Ellipsis
                                             )
                                             Text(
                                                 pluralStringResource(Res.plurals.track_count, q.tracks.size, q.tracks.size),
-                                                color = Color.Gray, fontSize = 12.sp
+                                                color = SecondaryText, fontSize = 12.sp
                                             )
                                         }
                                         IconButton(onClick = { audioPlayerService.deleteSavedQueue(q.name) }) {
-                                            Icon(Icons.Default.Delete, contentDescription = stringResource(Res.string.queue_saved_delete), tint = Color.Gray)
+                                            Icon(Glyphs.Delete, contentDescription = stringResource(Res.string.queue_saved_delete), tint = SecondaryText)
                                         }
                                     }
                                 }
@@ -1047,7 +1033,7 @@ fun QueueBottomSheet(
             Text(
                 text = stringResource(Res.string.queue_now_playing),
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                color = Color.Gray,
+                color = SecondaryText,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
             playerState.currentTrack?.let { current ->
@@ -1060,7 +1046,7 @@ fun QueueBottomSheet(
                     val imgUrl = current.album?.images?.minByOrNull { it.width ?: 999 }?.url
                     Surface(
                         modifier = Modifier.size(44.dp).clip(AppShape(4.dp)),
-                        color = Color.DarkGray
+                        color = DarkSurfaceVariant
                     ) {
                         if (!imgUrl.isNullOrEmpty()) {
                             AsyncImage(
@@ -1073,7 +1059,7 @@ fun QueueBottomSheet(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(current.name, fontWeight = FontWeight.SemiBold, color = Accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(current.artists.joinToString(", ") { it.name }, color = Color.LightGray, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(current.artists.joinToString(", ") { it.name }, color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -1084,7 +1070,7 @@ fun QueueBottomSheet(
             Text(
                 text = stringResource(Res.string.queue_next_up),
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                color = Color.Gray,
+                color = SecondaryText,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
 
@@ -1100,7 +1086,7 @@ fun QueueBottomSheet(
                     modifier = Modifier.fillMaxWidth().height(100.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(stringResource(Res.string.queue_empty), color = Color.Gray)
+                    Text(stringResource(Res.string.queue_empty), color = SecondaryText)
                 }
             } else {
                 // Drag-to-reorder (4.7), on sh.calvin.reorderable. The hand-written version lived in
@@ -1175,9 +1161,9 @@ fun QueueBottomSheet(
                                         contentAlignment = if (direction == SwipeToDismissBoxValue.StartToEnd) Alignment.CenterStart else Alignment.CenterEnd
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.Delete,
+                                            imageVector = Glyphs.Delete,
                                             contentDescription = "Delete",
-                                            tint = Color.White
+                                            tint = LightText
                                         )
                                     }
                                 },
@@ -1199,9 +1185,9 @@ fun QueueBottomSheet(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.DragHandle,
+                                            imageVector = Glyphs.DragHandle,
                                             contentDescription = "Drag to reorder",
-                                            tint = if (isDragging) Accent else Color.Gray,
+                                            tint = if (isDragging) Accent else SecondaryText,
                                             modifier = Modifier
                                                 .padding(end = 12.dp)
                                                 .draggableHandle(
@@ -1225,7 +1211,7 @@ fun QueueBottomSheet(
                                         val imgUrl = track.album?.images?.minByOrNull { it.width ?: 999 }?.url
                                         Surface(
                                             modifier = Modifier.size(40.dp).clip(AppShape(4.dp)),
-                                            color = Color.DarkGray
+                                            color = DarkSurfaceVariant
                                         ) {
                                             if (!imgUrl.isNullOrEmpty()) {
                                                 AsyncImage(
@@ -1237,8 +1223,8 @@ fun QueueBottomSheet(
                                         }
                                         Spacer(modifier = Modifier.width(12.dp))
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text(track.name, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                            Text(track.artists.joinToString(", ") { it.name }, color = Color.LightGray, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(track.name, fontWeight = FontWeight.SemiBold, color = LightText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(track.artists.joinToString(", ") { it.name }, color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
                                         // A remote cannot swipe: on a television the row has a button for it.
                                         if (com.sahur.app.ui.LocalAppPlatform.current.isTelevision) {
@@ -1249,7 +1235,7 @@ fun QueueBottomSheet(
                                                     audioPlayerService.removeFromQueue(index)
                                                 }
                                             }) {
-                                                Icon(Icons.Default.Delete, contentDescription = "Remove", tint = Color.Gray)
+                                                Icon(Glyphs.Delete, contentDescription = "Remove", tint = SecondaryText)
                                             }
                                         }
                                     }
@@ -1355,7 +1341,7 @@ fun TrackScreenControls(
                 Text(
                     text = track.name,
                     style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                    color = Color.White,
+                    color = LightText,
                     maxLines = 1,
                     modifier = Modifier.fillMaxWidth().bouncingMarquee()
                 )
@@ -1363,7 +1349,7 @@ fun TrackScreenControls(
                 Text(
                     text = track.artists.joinToString(", ") { it.name },
                     style = MaterialTheme.typography.titleMedium,
-                    color = if (isYtm) Color.White else Accent,
+                    color = if (isYtm) LightText else Accent,
                     modifier = Modifier.fillMaxWidth().bouncingMarquee().run {
                         if (!isYtm) clickable {
                             if (track.artists.isNotEmpty()) {
@@ -1395,12 +1381,13 @@ fun TrackScreenControls(
                     }
                 )
             } else {
-            val isLiked = track.id?.let { spotifyRepo.isTrackLiked(it) } ?: false
+            val likesDir = com.sahur.app.ui.LocalAppPlatform.current.filesDir
+            val isLiked = com.sahur.app.bridge.TrackFavorites.isSaved(likesDir, track)
             SpotifyLikeButton(
                 isLiked = isLiked,
                 onClick = {
                     coroutineScope.launch {
-                        spotifyRepo.toggleLikeTrack(track)
+                        com.sahur.app.bridge.TrackFavorites.toggle(likesDir, track)
                     }
                 }
             )
@@ -1414,7 +1401,7 @@ fun TrackScreenControls(
         Text(
             text = track.album?.name ?: "",
             style = MaterialTheme.typography.bodyLarge,
-            color = Color.LightGray,
+            color = SecondaryText,
             maxLines = 1,
             modifier = Modifier.fillMaxWidth().bouncingMarquee().clickable {
                 track.album?.let {
@@ -1444,9 +1431,9 @@ fun TrackScreenControls(
             },
             valueRange = 0f..totalDuration.toFloat().coerceAtLeast(1f),
             colors = SliderDefaults.colors(
-                thumbColor = Color.White,
+                thumbColor = LightText,
                 activeTrackColor = Accent,
-                inactiveTrackColor = Color.Gray.copy(alpha = 0.5f)
+                inactiveTrackColor = SecondaryText.copy(alpha = 0.5f)
             ),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
         )
@@ -1460,8 +1447,8 @@ fun TrackScreenControls(
                 val seconds = totalSecs % 60
                 formatMinSecUs(minutes, seconds)
             }
-            Text(formatTime(displayPosition.toLong()), color = Color.LightGray, fontSize = 12.sp)
-            Text(formatTime(totalDuration), color = Color.LightGray, fontSize = 12.sp)
+            Text(formatTime(displayPosition.toLong()), color = SecondaryText, fontSize = 12.sp)
+            Text(formatTime(totalDuration), color = SecondaryText, fontSize = 12.sp)
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -1487,10 +1474,10 @@ fun TrackScreenControls(
             if (!isLocal) {
                 IconButton(onClick = onShowMappingDialog, modifier = ctlMod) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.CallSplit,
+                        imageVector = Glyphs.CallSplit,
                         contentDescription = stringResource(Res.string.track_menu_view_youtube),
                         // Green when the current track is playing from a local file (local match).
-                        tint = if (isCurrentTrack && playerState.isLocalSource) Accent else Color.White,
+                        tint = if (isCurrentTrack && playerState.isLocalSource) Accent else LightText,
                         modifier = Modifier.size(28.dp)
                     )
                 }
@@ -1503,7 +1490,7 @@ fun TrackScreenControls(
             if (djServices.djActive()) {
                 IconButton(onClick = { djServices.djNext() }, modifier = ctlMod) {
                     Icon(
-                        imageVector = Icons.Default.Radio,
+                        imageVector = Glyphs.Radio,
                         contentDescription = "DJ",
                         tint = Accent,
                         modifier = Modifier.size(28.dp)
@@ -1513,8 +1500,8 @@ fun TrackScreenControls(
 
             // Shuffle / Repeat Mode Button
             IconButton(onClick = { audioPlayerService.cyclePlaybackMode() }, modifier = ctlMod) {
-                val icon = if (playerState.isRepeat) Icons.Default.Repeat else Icons.Default.Shuffle
-                val tint = if (playerState.isShuffle || playerState.isRepeat) Accent else Color.White
+                val icon = if (playerState.isRepeat) Glyphs.Repeat else Glyphs.Shuffle
+                val tint = if (playerState.isShuffle || playerState.isRepeat) Accent else LightText
                 Icon(
                     imageVector = icon,
                     contentDescription = "Playback Mode",
@@ -1530,9 +1517,9 @@ fun TrackScreenControls(
                 enabled = hasPrevious
             ) {
                 Icon(
-                    imageVector = Icons.Default.SkipPrevious,
+                    imageVector = Glyphs.SkipPrevious,
                     contentDescription = "Previous",
-                    tint = if (hasPrevious) Color.White else Color.Gray,
+                    tint = if (hasPrevious) LightText else SecondaryText,
                     modifier = Modifier.size(36.dp)
                 )
             }
@@ -1561,7 +1548,7 @@ fun TrackScreenControls(
                             }
                         },
                     shape = CircleShape,
-                    color = if (isBuffering) Accent.copy(alpha = 0.4f) else Accent
+                    color = if (isBuffering) LightText.copy(alpha = 0.4f) else LightText
                 ) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -1570,14 +1557,14 @@ fun TrackScreenControls(
                         if (isBuffering) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(32.dp),
-                                color = Color.White,
+                                color = LightText,
                                 strokeWidth = 3.dp
                             )
                         } else {
                             Icon(
-                                imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                imageVector = if (isPlaying) Glyphs.Pause else Glyphs.PlayArrow,
                                 contentDescription = if (isPlaying) "Pause" else "Play",
-                                tint = Color.Black,
+                                tint = DarkBackground,
                                 modifier = Modifier.size(40.dp)
                             )
                         }
@@ -1590,7 +1577,7 @@ fun TrackScreenControls(
                         val strokeWidth = 4.dp.toPx()
                         val sweepAngle = (bufferPercent / 100f) * 360f
                         drawArc(
-                            color = Color.White.copy(alpha = 0.9f),
+                            color = LightText.copy(alpha = 0.9f),
                             startAngle = -90f,
                             sweepAngle = sweepAngle,
                             useCenter = false,
@@ -1616,9 +1603,9 @@ fun TrackScreenControls(
                 enabled = hasNext
             ) {
                 Icon(
-                    imageVector = Icons.Default.SkipNext,
+                    imageVector = Glyphs.SkipNext,
                     contentDescription = "Next",
-                    tint = if (hasNext) Color.White else Color.Gray,
+                    tint = if (hasNext) LightText else SecondaryText,
                     modifier = Modifier.size(36.dp)
                 )
             }
@@ -1626,9 +1613,9 @@ fun TrackScreenControls(
             // Queue Button
             IconButton(onClick = onShowQueue, modifier = ctlMod) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.PlaylistPlay,
+                    imageVector = Glyphs.PlaylistPlay,
                     contentDescription = "View Queue",
-                    tint = Color.White,
+                    tint = LightText,
                     modifier = Modifier.size(32.dp)
                 )
             }
@@ -1636,9 +1623,9 @@ fun TrackScreenControls(
             // Lyrics Button (Far Right)
             IconButton(onClick = { showLyrics = !showLyrics }, modifier = ctlMod) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.Subject,
+                    imageVector = Glyphs.Subject,
                     contentDescription = "Lyrics",
-                    tint = if (showLyrics) Accent else Color.White,
+                    tint = if (showLyrics) Accent else LightText,
                     modifier = Modifier.size(28.dp)
                 )
             }
@@ -1660,7 +1647,7 @@ fun TrackScreenControls(
             ) {
                 Text(
                     text = playerState.errorMessage.ifBlank { stringResource(Res.string.track_menu_url_not_found) },
-                    color = Color.White,
+                    color = LightText,
                     fontSize = 12.sp,
                     modifier = Modifier.weight(1f)
                 )
@@ -1674,7 +1661,7 @@ fun TrackScreenControls(
                         audioPlayerService.retryCurrentTrack(fallbackTrackId = track.id)
                     }
                 }) {
-                    Text(stringResource(Res.string.general_retry), color = Color.White, fontSize = 12.sp)
+                    Text(stringResource(Res.string.general_retry), color = LightText, fontSize = 12.sp)
                 }
             }
         }
@@ -1715,7 +1702,7 @@ fun TrackScreenControls(
  * it next time. When it has nothing, it says so and the lines shown stay.
  */
 @Composable
-private fun LyricsProviderSwitcher(
+internal fun LyricsProviderSwitcher(
     track: FullTrack,
     current: LyricsResult?,
     onChange: (LyricsResult?) -> Unit,
@@ -1776,7 +1763,7 @@ private fun LyricsProviderSwitcher(
                         .padding(horizontal = 4.dp)
                         .size(if (i == index) 8.dp else 7.dp)
                         .clip(androidx.compose.foundation.shape.CircleShape)
-                        .background(if (i == index) Color.White else Color.Gray.copy(alpha = 0.6f))
+                        .background(if (i == index) LightText else SecondaryText.copy(alpha = 0.6f))
                         .clickable { open(i) }
                 )
             }
@@ -1787,7 +1774,7 @@ private fun LyricsProviderSwitcher(
                     nothingFrom != null -> stringResource(Res.string.lyrics_provider_nothing, nameOf(nothingFrom!!))
                     else -> nameOf(providers[index])
                 },
-                color = Color.Gray,
+                color = SecondaryText,
                 fontSize = 12.sp
             )
         }
@@ -1803,7 +1790,9 @@ fun LyricsView(
     offsetMs: Long = 0L,
     listState: LazyListState,
     /** Identifies the track for the translation cache. */
-    trackKey: String? = null
+    trackKey: String? = null,
+    Frame: Modifier? = null,
+    OnSeek: ((Long) -> Unit)? = null
 ) {
     // Translation (4.7): off until asked for, then one line under each line. See AppServices.translateLyrics.
     val services = LocalAppServices.current
@@ -1862,11 +1851,11 @@ fun LyricsView(
         msg?.let { platform.toast(it, long = true) }
     }
     Box(
-        modifier = Modifier
+        modifier = Frame ?: Modifier
             .fillMaxWidth()
             .heightIn(min = 200.dp, max = 350.dp)
-            .clip(AppShape(16.dp))
-            .background(Color.White.copy(alpha = 0.06f))
+            .clip(AppShape(12.dp))
+            .background(LightText.copy(alpha = 0.06f))
             .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
         when {
@@ -1879,7 +1868,7 @@ fun LyricsView(
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
                         text = stringResource(Res.string.lyrics_not_found),
-                        color = Color.Gray,
+                        color = SecondaryText,
                         fontSize = 14.sp,
                         textAlign = TextAlign.Center
                     )
@@ -1893,25 +1882,29 @@ fun LyricsView(
                     modifier = Modifier.fillMaxSize(),
                     // Clear of the translate button in the top corner, on both sides to stay centred:
                     // a long active line ran under it.
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 28.dp),
+                    contentPadding = if (Frame == null) androidx.compose.foundation.layout.PaddingValues(horizontal = 28.dp) else androidx.compose.foundation.layout.PaddingValues(top = 44.dp, bottom = 240.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     itemsIndexed(synced) { index, line ->
                         val isActive = index == currentIdx
+                        val ActiveSize = if (Frame == null) 18 else 21
+                        val Shade by animateColorAsState(if (isActive) LightText else SecondaryText.copy(alpha = if (Frame == null) .5f else .62f), com.sahur.app.ui.design.Motion.Normal())
                         Text(
                             text = line.text.ifBlank { "♪" },
-                            color = if (isActive) Color.White else Color.Gray.copy(alpha = 0.5f),
-                            fontSize = if (isActive) 18.sp else 15.sp,
-                            fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
-                            textAlign = TextAlign.Center,
+                            color = Shade,
+                            fontSize = if (Frame != null) ActiveSize.sp else if (isActive) 18.sp else 15.sp,
+                            lineHeight = if (Frame != null) 28.sp else androidx.compose.ui.unit.TextUnit.Unspecified,
+                            fontWeight = if (isActive || Frame != null) FontWeight.Bold else FontWeight.Normal,
+                            textAlign = if (Frame == null) TextAlign.Center else TextAlign.Start,
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .then(if (OnSeek != null) Modifier.clickable(remember { MutableInteractionSource() }, null) { OnSeek(line.timeMs) } else Modifier)
                                 .padding(top = if (isActive) 8.dp else 4.dp, bottom = if (!under?.getOrNull(index).isNullOrEmpty()) 0.dp else if (isActive) 8.dp else 4.dp)
                         )
                         under?.getOrNull(index)?.takeIf { it.isNotEmpty() }?.joinToString("\n")?.let { t ->
                             Text(
                                 text = t,
-                                color = if (isActive) Accent else Color.Gray.copy(alpha = 0.45f),
+                                color = if (isActive) Accent else SecondaryText.copy(alpha = 0.45f),
                                 fontSize = 13.sp,
                                 fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                                 textAlign = TextAlign.Center,
@@ -1930,7 +1923,7 @@ fun LyricsView(
                             if (t.isBlank()) l else "$l\n($t)"
                         }.joinToString("\n")
                     } else lyricsResult.plain.orEmpty(),
-                    color = Color.LightGray,
+                    color = SecondaryText,
                     fontSize = 14.sp,
                     lineHeight = 22.sp,
                     textAlign = TextAlign.Center,
@@ -1944,7 +1937,7 @@ fun LyricsView(
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
                         text = stringResource(Res.string.lyrics_not_found),
-                        color = Color.Gray,
+                        color = SecondaryText,
                         fontSize = 14.sp,
                         textAlign = TextAlign.Center
                     )
@@ -1953,13 +1946,13 @@ fun LyricsView(
         }
         if (romanized != null && !isLoading) {
             val label = stringResource(Res.string.lyrics_romanize)
-            androidx.compose.material3.TextButton(
+            com.sahur.app.ui.design.TextButton(
                 onClick = { romanizeOn = !romanizeOn; prefs.putBoolean("lyrics_romanize", romanizeOn) },
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
                 modifier = Modifier.align(Alignment.TopStart).size(32.dp)
                     .semantics { contentDescription = label }
             ) {
-                Text("Aa", color = if (romanizeOn) Accent else Color.White.copy(alpha = 0.7f), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("Aa", color = if (romanizeOn) Accent else LightText.copy(alpha = 0.7f), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
         }
         if (sourceLines.isNotEmpty() && !isLoading) {
@@ -1971,12 +1964,12 @@ fun LyricsView(
             ) {
                 if (translateOn && translation == null) CircularProgressIndicator(color = Accent, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
                 else Icon(
-                    Icons.Default.Translate,
+                    Glyphs.Translate,
                     contentDescription = stringResource(Res.string.lyrics_translate),
                     tint = when {
                         translateOn && translated != null -> Accent
-                        translateOn && (notNeeded || failed) -> Color.Gray
-                        else -> Color.White.copy(alpha = 0.7f)
+                        translateOn && (notNeeded || failed) -> SecondaryText
+                        else -> LightText.copy(alpha = 0.7f)
                     }
                 )
             }
@@ -1999,7 +1992,7 @@ fun TrackCoverSimple(
         modifier = Modifier
             .size(size)
             .clip(AppShape(8.dp)),
-        color = Color.DarkGray
+        color = DarkSurfaceVariant
     ) {
         if (!imgUrl.isNullOrEmpty()) {
             AsyncImage(
@@ -2037,9 +2030,9 @@ private fun SleepTimerButton(audioPlayerService: PlayerController) {
             else if (songsLeft > 1) Text("${songsLeft}♪", color = Accent, fontSize = 12.sp)
             IconButton(onClick = { open = true }) {
                 Icon(
-                    androidx.compose.material.icons.Icons.Default.Bedtime,
+                    Glyphs.Bedtime,
                     contentDescription = stringResource(Res.string.sleep_timer),
-                    tint = if (active) Accent else Color.White
+                    tint = if (active) Accent else LightText
                 )
             }
         }
@@ -2053,13 +2046,13 @@ private fun SleepTimerButton(audioPlayerService: PlayerController) {
             val songOptions = listOf(2, 3, 5)
             options.forEach { (label, minutes) ->
                 androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(label, color = Color.White) },
+                    text = { Text(label, color = LightText) },
                     onClick = { audioPlayerService.setSleepTimer(minutes); open = false }
                 )
             }
             songOptions.forEach { songs ->
                 androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.sleep_timer_songs, songs), color = Color.White) },
+                    text = { Text(stringResource(Res.string.sleep_timer_songs, songs), color = LightText) },
                     onClick = { audioPlayerService.setSleepAfterTracks(songs); open = false }
                 )
             }
@@ -2115,9 +2108,9 @@ private fun AbRepeatButton(audioPlayerService: PlayerController) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                Icons.Default.Repeat,
+                Glyphs.Repeat,
                 contentDescription = null,
-                tint = if (ab.a != null) Accent else Color.White,
+                tint = if (ab.a != null) Accent else LightText,
                 modifier = Modifier.size(20.dp)
             )
             if (badge != null) {
@@ -2151,12 +2144,12 @@ private fun SpeedButton(audioPlayerService: PlayerController) {
         if (supported && ps.snap(speed) != 1f) Text("${formatSpeed(ps.snap(speed))}×", color = Accent, fontSize = 12.sp)
         IconButton(onClick = { if (supported) open = true else platform.toast(notHere) }) {
             Icon(
-                Icons.Default.Speed,
+                Glyphs.Speed,
                 contentDescription = stringResource(Res.string.playback_speed),
                 tint = when {
-                    !supported -> Color.White.copy(alpha = 0.35f)
+                    !supported -> LightText.copy(alpha = 0.35f)
                     changed -> Accent
-                    else -> Color.White
+                    else -> LightText
                 }
             )
         }
@@ -2165,11 +2158,11 @@ private fun SpeedButton(audioPlayerService: PlayerController) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { open = false },
             containerColor = DarkSurface,
-            title = { Text(stringResource(Res.string.playback_speed), color = Color.White) },
+            title = { Text(stringResource(Res.string.playback_speed), color = LightText) },
             text = {
                 Column {
-                    Text(stringResource(Res.string.playback_speed_value, formatSpeed(ps.snap(speed))), color = Color.White)
-                    androidx.compose.material3.Slider(
+                    Text(stringResource(Res.string.playback_speed_value, formatSpeed(ps.snap(speed))), color = LightText)
+                    com.sahur.app.ui.design.Slider(
                         value = speed,
                         onValueChange = { speed = ps.snap(it) },
                         onValueChangeFinished = { apply() },
@@ -2178,25 +2171,25 @@ private fun SpeedButton(audioPlayerService: PlayerController) {
                     )
                     Text(
                         stringResource(Res.string.playback_pitch_value, if (semitones > 0) "+$semitones" else "$semitones"),
-                        color = Color.White
+                        color = LightText
                     )
-                    androidx.compose.material3.Slider(
+                    com.sahur.app.ui.design.Slider(
                         value = semitones.toFloat(),
                         onValueChange = { semitones = it.toInt() },
                         onValueChangeFinished = { apply() },
                         valueRange = -ps.MAX_SEMITONES.toFloat()..ps.MAX_SEMITONES.toFloat(),
                         steps = ps.MAX_SEMITONES * 2 - 1
                     )
-                    Text(stringResource(Res.string.playback_speed_desc), color = Color.Gray, fontSize = 12.sp)
+                    Text(stringResource(Res.string.playback_speed_desc), color = SecondaryText, fontSize = 12.sp)
                 }
             },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = { open = false }) {
+                com.sahur.app.ui.design.TextButton(onClick = { open = false }) {
                     Text(stringResource(Res.string.settings_close), color = Accent)
                 }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(
+                com.sahur.app.ui.design.TextButton(
                     enabled = changed,
                     onClick = { speed = 1f; semitones = 0; apply() }
                 ) { Text(stringResource(Res.string.playback_speed_reset)) }

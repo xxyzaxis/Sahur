@@ -1,5 +1,7 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.DarkSurfaceHigh
@@ -11,9 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
+import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
@@ -57,19 +59,19 @@ fun ServerLinkSection(spotifyRepository: SpotifyRepository?) {
 
     Text(
         stringResource(Res.string.server_link_title),
-        color = Accent, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+        color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(bottom = 8.dp)
     )
-    Card(
+    FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(16.dp)) {
-            Text(stringResource(Res.string.server_link_desc), color = Color.Gray, fontSize = 12.sp)
+            Text(stringResource(Res.string.server_link_desc), color = SecondaryText, fontSize = 12.sp)
             if (cookie == null) {
                 Spacer(Modifier.height(8.dp))
-                Text(stringResource(Res.string.server_link_no_session), color = Color.Gray, fontSize = 12.sp)
+                Text(stringResource(Res.string.server_link_no_session), color = SecondaryText, fontSize = 12.sp)
                 return@Column
             }
             Spacer(Modifier.height(8.dp))
@@ -106,7 +108,7 @@ fun ServerLinkSection(spotifyRepository: SpotifyRepository?) {
                 colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh),
             ) {
                 if (busy) CircularProgressIndicator(Modifier.size(18.dp), color = Accent, strokeWidth = 2.dp)
-                else Text(stringResource(Res.string.server_link_button), color = Color.White, fontSize = 12.sp)
+                else Text(stringResource(Res.string.server_link_button), color = LightText, fontSize = 12.sp)
             }
             outcome?.let { result ->
                 Spacer(Modifier.height(6.dp))

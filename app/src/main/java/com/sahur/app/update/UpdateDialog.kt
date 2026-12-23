@@ -1,5 +1,8 @@
 package com.sahur.app.update
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.DarkSurfaceHigh
@@ -19,13 +22,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -96,7 +99,7 @@ fun UpdateAvailableDialog(info: AppUpdate.UpdateInfo, onDismiss: () -> Unit) {
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = info.title.ifBlank { info.tag },
-                    color = Color.White,
+                    color = LightText,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -106,7 +109,7 @@ fun UpdateAvailableDialog(info: AppUpdate.UpdateInfo, onDismiss: () -> Unit) {
                 Box(modifier = Modifier.weight(1f, fill = false)) {
                     Text(
                         text = cleanMarkdown(info.body).ifBlank { info.tag },
-                        color = Color(0xFFDDDDDD),
+                        color = SecondaryText,
                         fontSize = 13.sp,
                         modifier = Modifier
                             .heightIn(max = 300.dp)
@@ -128,7 +131,7 @@ fun UpdateAvailableDialog(info: AppUpdate.UpdateInfo, onDismiss: () -> Unit) {
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 text = "${(s.progress * 100).toInt()}%",
-                                color = Color.Gray, fontSize = 12.sp
+                                color = SecondaryText, fontSize = 12.sp
                             )
                         } else {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -137,14 +140,14 @@ fun UpdateAvailableDialog(info: AppUpdate.UpdateInfo, onDismiss: () -> Unit) {
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(Modifier.width(10.dp))
-                                Text(stringResource(R.string.update_downloading), color = Color.Gray, fontSize = 13.sp)
+                                Text(stringResource(R.string.update_downloading), color = SecondaryText, fontSize = 13.sp)
                             }
                         }
                     }
                     is DlState.ChooseInstaller -> {
                         Text(
                             stringResource(R.string.update_choose_installer),
-                            color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+                            color = LightText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
                         )
                         Spacer(Modifier.height(8.dp))
                         s.installers.forEach { inst ->
@@ -154,7 +157,7 @@ fun UpdateAvailableDialog(info: AppUpdate.UpdateInfo, onDismiss: () -> Unit) {
                                 colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh),
                                 shape = AppShape(10.dp)
                             ) {
-                                Text(inst.label, color = Color.White, modifier = Modifier.fillMaxWidth())
+                                Text(inst.label, color = LightText, modifier = Modifier.fillMaxWidth())
                             }
                             Spacer(Modifier.height(6.dp))
                         }
@@ -178,7 +181,7 @@ fun UpdateAvailableDialog(info: AppUpdate.UpdateInfo, onDismiss: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onDismiss, enabled = !downloading) {
-                        Text(stringResource(R.string.update_cancel), color = Color.Gray)
+                        Text(stringResource(R.string.update_cancel), color = SecondaryText)
                     }
                     Spacer(Modifier.width(8.dp))
 
@@ -213,7 +216,7 @@ fun UpdateAvailableDialog(info: AppUpdate.UpdateInfo, onDismiss: () -> Unit) {
                                 is DlState.Failed -> stringResource(R.string.update_retry)
                                 else -> stringResource(R.string.update_download)
                             }
-                            Text(label, color = Color.Black, fontWeight = FontWeight.Bold)
+                            Text(label, color = OnAccent, fontWeight = FontWeight.Bold)
                         }
                     } else if (info.apkUrl == null) {
                         // No ABI-matched APK asset: offer the release page instead.
@@ -222,7 +225,7 @@ fun UpdateAvailableDialog(info: AppUpdate.UpdateInfo, onDismiss: () -> Unit) {
                             colors = ButtonDefaults.buttonColors(containerColor = Accent),
                             shape = AppShape(10.dp)
                         ) {
-                            Text(stringResource(R.string.update_open_github), color = Color.Black, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.update_open_github), color = LightText, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

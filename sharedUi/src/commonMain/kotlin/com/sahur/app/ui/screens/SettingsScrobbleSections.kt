@@ -1,6 +1,8 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/screens/SettingsScrobbleSections.kt
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.Accent
@@ -10,11 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
+import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,21 +68,21 @@ fun ListenBrainzSection() {
     Spacer(modifier = Modifier.height(24.dp))
     Text(
         "ListenBrainz",
-        color = Accent,
-        fontSize = 14.sp,
+        color = LightText,
+        fontSize = 17.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(bottom = 8.dp)
     )
-    Card(
+    FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(Res.string.settings_listenbrainz_desc), color = Color.Gray, fontSize = 12.sp)
+            Text(stringResource(Res.string.settings_listenbrainz_desc), color = SecondaryText, fontSize = 12.sp)
             Spacer(Modifier.height(8.dp))
             if (user != null) {
-                Text(stringResource(Res.string.settings_listenbrainz_connected, user!!), color = Color.White, fontSize = 15.sp)
+                Text(stringResource(Res.string.settings_listenbrainz_connected, user!!), color = LightText, fontSize = 15.sp)
                 TextButton(onClick = {
                     prefs.remove(lb.PREF_TOKEN); prefs.remove(lb.PREF_USER)
                     token = ""; user = null
@@ -128,17 +130,17 @@ fun LastFmSection() {
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     Spacer(modifier = Modifier.height(24.dp))
-    Text("Last.fm", color = Accent, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
-    Card(
+    Text("Last.fm", color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+    FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(Res.string.settings_lastfm_desc), color = Color.Gray, fontSize = 12.sp)
+            Text(stringResource(Res.string.settings_lastfm_desc), color = SecondaryText, fontSize = 12.sp)
             Spacer(Modifier.height(8.dp))
             if (user != null) {
-                Text(stringResource(Res.string.settings_listenbrainz_connected, user!!), color = Color.White, fontSize = 15.sp)
+                Text(stringResource(Res.string.settings_listenbrainz_connected, user!!), color = LightText, fontSize = 15.sp)
                 TextButton(onClick = { lf.logout(platform); user = null }) {
                     Text(stringResource(Res.string.settings_listenbrainz_disconnect), color = Color(0xFFCC2200))
                 }

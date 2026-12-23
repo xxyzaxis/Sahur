@@ -1,5 +1,8 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.DarkSurfaceVariant
@@ -17,12 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AddLink
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,8 +27,8 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import com.sahur.app.ui.design.TextButton
+import com.sahur.app.ui.design.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -61,10 +58,10 @@ fun DownloadsScreen(
         topBar = {
             TopAppBar(
                 windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-                title = { Text(stringResource(Res.string.home_downloads), color = Color.White) },
+                title = { Text(stringResource(Res.string.home_downloads), color = LightText) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = Color.White)
+                        Icon(Glyphs.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = LightText)
                     }
                 },
                 actions = {
@@ -75,18 +72,18 @@ fun DownloadsScreen(
                     }
                     // Custom download by URL: paste any link to choose video/audio qualities.
                     IconButton(onClick = onOpenCustom) {
-                        Icon(Icons.Default.AddLink, contentDescription = stringResource(Res.string.cd_title), tint = Accent)
+                        Icon(Glyphs.AddLink, contentDescription = stringResource(Res.string.cd_title), tint = Accent)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = DarkBackground)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = androidx.compose.ui.graphics.Color.Transparent)
             )
         },
-        containerColor = DarkBackground,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         modifier = modifier
     ) { innerPadding ->
         if (downloads.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
-                Text(stringResource(Res.string.downloads_no_active), color = Color.Gray, style = MaterialTheme.typography.bodyLarge)
+            Box(modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.TopCenter) {
+                com.sahur.app.ui.design.EmptyNote(stringResource(Res.string.downloads_no_active), stringResource(Res.string.downloads_empty_detail), Symbol = Glyphs.Download)
             }
         } else {
             LazyColumn(
@@ -106,7 +103,7 @@ fun DownloadRow(task: DownloadTask) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = com.sahur.app.ui.design.Space.Page, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -116,9 +113,9 @@ fun DownloadRow(task: DownloadTask) {
             contentAlignment = Alignment.Center
         ) {
             when (task.status) {
-                DownloadStatus.COMPLETE -> Icon(Icons.Default.CheckCircle, contentDescription = stringResource(Res.string.track_menu_download_complete), tint = Accent)
-                DownloadStatus.ERROR -> Icon(Icons.Default.Error, contentDescription = stringResource(Res.string.general_error), tint = Color.Red)
-                else -> Icon(Icons.Default.FileDownload, contentDescription = stringResource(Res.string.a11y_downloading), tint = Color.White)
+                DownloadStatus.COMPLETE -> Icon(Glyphs.CheckCircle, contentDescription = stringResource(Res.string.track_menu_download_complete), tint = Accent)
+                DownloadStatus.ERROR -> Icon(Glyphs.Error, contentDescription = stringResource(Res.string.general_error), tint = Color.Red)
+                else -> Icon(Glyphs.FileDownload, contentDescription = stringResource(Res.string.a11y_downloading), tint = LightText)
             }
         }
 
@@ -127,7 +124,7 @@ fun DownloadRow(task: DownloadTask) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = task.title,
-                color = Color.White,
+                color = LightText,
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -136,7 +133,7 @@ fun DownloadRow(task: DownloadTask) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = task.artist,
-                    color = Color.LightGray,
+                    color = SecondaryText,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

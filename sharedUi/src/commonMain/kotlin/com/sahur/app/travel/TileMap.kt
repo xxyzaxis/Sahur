@@ -1,5 +1,6 @@
 package com.sahur.app.travel
 
+import com.sahur.app.ui.theme.LightText
 import com.sahur.app.ui.theme.Accent
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
@@ -360,7 +361,7 @@ private fun DrawScope.drawMarks(view: MapView, marks: TravelMarks, tilePx: Float
     fun point(geo: TravelRouting.Geo?, color: Color, radius: Float) {
         geo ?: return
         val p = view.screenOf(geo.lat, geo.lon, size.width, size.height, tilePx)
-        drawCircle(Color.White, radius = (radius + 2).dp.toPx(), center = p)
+        drawCircle(LightText, radius = (radius + 2).dp.toPx(), center = p)
         drawCircle(color, radius = radius.dp.toPx(), center = p)
     }
     point(marks.user, Accent.copy(alpha = 0.95f), 8f)

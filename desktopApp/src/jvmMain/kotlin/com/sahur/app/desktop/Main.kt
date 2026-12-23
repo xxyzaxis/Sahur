@@ -1,6 +1,7 @@
 // desktopApp/src/jvmMain/kotlin/com/sahur/app/desktop/Main.kt
 package com.sahur.app.desktop
 
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -255,6 +256,7 @@ fun main(args: Array<String>) {
             state = windowState,
             visible = windowVisible,
             onPreviewKeyEvent = com.sahur.app.ui.shell.ShellState::HandleKey,
+			onKeyEvent = com.sahur.app.ui.shell.ShellState::HandleUnusedKey,
         ) {
 			val IsFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
 			androidx.compose.runtime.SideEffect {
@@ -291,7 +293,8 @@ fun main(args: Array<String>) {
             }
             // The window's native handle is what Windows attaches the media overlay to.
             val handle = window.windowHandle
-            LaunchedEffect(handle) { com.sahur.app.engine.WindowStyle.darkFrame(handle) }
+			val Look = com.sahur.app.ui.theme.Appearance.CurrentPalette
+			LaunchedEffect(handle, Look) { com.sahur.app.engine.WindowStyle.Frame(handle, Look.Background.toArgb(), Look.Text.toArgb(), !Look.IsLight) }
             LaunchedEffect(handle) {
                 MediaKeys.run(
                     player = player,

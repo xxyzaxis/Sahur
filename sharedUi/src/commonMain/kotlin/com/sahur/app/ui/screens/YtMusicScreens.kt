@@ -1,5 +1,10 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
+import com.sahur.app.ui.theme.DarkSurfaceVariant
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.DarkSurface
@@ -25,21 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Album
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -53,7 +44,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
+import com.sahur.app.ui.design.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -165,10 +156,10 @@ fun YtMusicSearchScreen(
         topBar = {
             TopAppBar(
                 windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-                title = { Text(stringResource(Res.string.ytm_title), color = Color.White, maxLines = 1) },
+                title = { Text(stringResource(Res.string.ytm_title), color = LightText, maxLines = 1) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = Color.White)
+                        Icon(Glyphs.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = LightText)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = YtmDark)
@@ -179,19 +170,19 @@ fun YtMusicSearchScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it; runSearch(it) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = com.sahur.app.ui.design.Space.Page, vertical = 8.dp),
                 shape = AppShape(24.dp),
-                placeholder = { Text(stringResource(Res.string.ytm_search_placeholder), color = Color.Gray) },
-                leadingIcon = { Icon(Icons.Default.Search, null, tint = Color.White) },
+                placeholder = { Text(stringResource(Res.string.ytm_search_placeholder), color = SecondaryText) },
+                leadingIcon = { Icon(Glyphs.Search, null, tint = LightText) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
                         IconButton(onClick = { query = ""; runSearch("") }) {
-                            Icon(Icons.Default.Clear, "Clear", tint = Color.White)
+                            Icon(Glyphs.Clear, "Clear", tint = LightText)
                         }
                     } else {
                         // Paste a YTM link from the clipboard.
                         IconButton(onClick = { pasteYtmLink() }) {
-                            Icon(Icons.Default.Add, stringResource(Res.string.ytm_paste_link), tint = Color.White)
+                            Icon(Glyphs.Add, stringResource(Res.string.ytm_paste_link), tint = LightText)
                         }
                     }
                 },
@@ -200,8 +191,8 @@ fun YtMusicSearchScreen(
                     unfocusedContainerColor = DarkSurface,
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White,
+                    focusedTextColor = LightText,
+                    unfocusedTextColor = LightText,
                     cursorColor = YtmGreen
                 ),
                 singleLine = true,
@@ -214,11 +205,11 @@ fun YtMusicSearchScreen(
                     CircularProgressIndicator(color = YtmGreen)
                 }
                 results == null -> Box(Modifier.fillMaxSize(), Alignment.Center) {
-                    Text(stringResource(Res.string.ytm_search_empty), color = Color.Gray,
+                    Text(stringResource(Res.string.ytm_search_empty), color = SecondaryText,
                         modifier = Modifier.padding(24.dp))
                 }
                 results!!.isEmpty() -> Box(Modifier.fillMaxSize(), Alignment.Center) {
-                    Text(stringResource(Res.string.ytm_no_results), color = Color.Gray)
+                    Text(stringResource(Res.string.ytm_no_results), color = SecondaryText)
                 }
                 else -> {
                     val r = results!!
@@ -513,16 +504,16 @@ private fun YtmDetailScaffold(
         topBar = {
             TopAppBar(
                 windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-                title = { Text(title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(title, color = LightText, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = Color.White)
+                        Icon(Glyphs.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = LightText)
                     }
                 },
                 actions = {
                     if (onShare != null) {
                         IconButton(onClick = onShare) {
-                            Icon(Icons.Default.Share, stringResource(Res.string.ytm_share), tint = Color.White)
+                            Icon(Glyphs.Share, stringResource(Res.string.ytm_share), tint = LightText)
                         }
                     }
                 },
@@ -543,7 +534,7 @@ private fun YtmLoading(padding: PaddingValues) {
 @Composable
 private fun YtmNotFound(padding: PaddingValues) {
     Box(Modifier.fillMaxSize().padding(padding), Alignment.Center) {
-        Text(stringResource(Res.string.ytm_not_found), color = Color.Gray)
+        Text(stringResource(Res.string.ytm_not_found), color = SecondaryText)
     }
 }
 
@@ -555,13 +546,13 @@ private fun YtmError(padding: PaddingValues, onRetry: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(24.dp)
         ) {
-            Text(stringResource(Res.string.ytm_load_error), color = Color.Gray)
+            Text(stringResource(Res.string.ytm_load_error), color = SecondaryText)
             Spacer(Modifier.height(12.dp))
             Button(
                 onClick = onRetry,
                 colors = ButtonDefaults.buttonColors(containerColor = YtmGreen)
             ) {
-                Text(stringResource(Res.string.ytm_retry), color = Color.Black)
+                Text(stringResource(Res.string.ytm_retry), color = LightText)
             }
         }
     }
@@ -572,8 +563,8 @@ fun YtmSectionHeader(title: String) {
     Text(
         title,
         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-        color = Color.White,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+        color = LightText,
+        modifier = Modifier.padding(horizontal = com.sahur.app.ui.design.Space.Page, vertical = 12.dp)
     )
 }
 
@@ -620,21 +611,21 @@ fun YtmTrackListItem(
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.track_menu_add_queue)) },
                     onClick = { showMenu = false; onAddToQueue() },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null) }
+                    leadingIcon = { Icon(Glyphs.PlaylistAdd, null) }
                 )
             }
             if (onGoToQueue != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.track_menu_go_queue)) },
                     onClick = { showMenu = false; onGoToQueue() },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistPlay, null) }
+                    leadingIcon = { Icon(Glyphs.PlaylistPlay, null) }
                 )
             }
             if (onAddToPlaylist != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.track_menu_add_playlist)) },
                     onClick = { showMenu = false; onAddToPlaylist() },
-                    leadingIcon = { Icon(Icons.Default.Add, null) }
+                    leadingIcon = { Icon(Glyphs.Add, null) }
                 )
             }
             if (track.artists.isNotEmpty() && onOpenArtist != null) {
@@ -642,7 +633,7 @@ fun YtmTrackListItem(
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.track_options_view_artist)) },
                     onClick = { showMenu = false; onOpenArtist(a.id, a.name) },
-                    leadingIcon = { Icon(Icons.Default.Person, null) }
+                    leadingIcon = { Icon(Glyphs.Person, null) }
                 )
             }
             val albumId = track.albumId
@@ -650,7 +641,7 @@ fun YtmTrackListItem(
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.track_menu_go_album)) },
                     onClick = { showMenu = false; onOpenAlbum(albumId, "") },
-                    leadingIcon = { Icon(Icons.Default.Album, null) }
+                    leadingIcon = { Icon(Glyphs.Album, null) }
                 )
             }
             val services = com.sahur.app.ui.LocalAppServices.current
@@ -679,7 +670,7 @@ fun YtmTrackListItem(
                         )
                         platform.toast(downloadingStr)
                     },
-                    leadingIcon = { Icon(Icons.Default.Download, null) }
+                    leadingIcon = { Icon(Glyphs.Download, null) }
                 )
             }
             DropdownMenuItem(
@@ -688,7 +679,7 @@ fun YtmTrackListItem(
                     showMenu = false
                     ShareUtils.shareYtmLink(platform, LinkTarget.YtmTrack(track.videoId).canonicalUrl)
                 },
-                leadingIcon = { Icon(Icons.Default.Share, null) }
+                leadingIcon = { Icon(Glyphs.Share, null) }
             )
             if (shareAsSahur) {
                 DropdownMenuItem(
@@ -703,7 +694,7 @@ fun YtmTrackListItem(
                             imageUrl = track.thumbnailUrl.takeIf { it.isNotBlank() }
                         )
                     },
-                    leadingIcon = { Icon(Icons.Default.Share, null) }
+                    leadingIcon = { Icon(Glyphs.Share, null) }
                 )
             }
         }
@@ -721,32 +712,12 @@ fun YtmResultRow(
     trailing: @Composable (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
-    Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        val shape = if (isCircle) CircleShape else AppShape(4.dp)
-        Surface(Modifier.size(56.dp).clip(shape), color = Color.DarkGray) {
-            if (!imageUrl.isNullOrBlank()) {
-                AsyncImage(imageUrl, title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            } else {
-                Box(Modifier.fillMaxSize(), Alignment.Center) {
-                    Text(title.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (subtitle.isNotBlank()) {
-                Spacer(Modifier.height(2.dp))
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Color.LightGray,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        trailing?.invoke()
-    }
+	Row(verticalAlignment = Alignment.CenterVertically) {
+
+		SearchResultRow(title, subtitle, imageUrl, onClick, Modifier.weight(1f), isCircle)
+		trailing?.invoke()
+
+	}
 }
 
 @Composable
@@ -763,41 +734,41 @@ private fun YtmDetailHeader(
     Column {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.Top) {
             val shape = if (isCircle) CircleShape else AppShape(12.dp)
-            Surface(Modifier.size(120.dp).clip(shape), color = Color.DarkGray) {
+            Surface(Modifier.size(120.dp).clip(shape), color = DarkSurfaceVariant) {
                 if (thumbnail.isNotBlank()) {
                     AsyncImage(thumbnail, title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 } else {
                     Box(Modifier.fillMaxSize(), Alignment.Center) {
-                        Text(title.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
+                        Text(title.take(1).uppercase(), color = LightText, fontWeight = FontWeight.Bold)
                     }
                 }
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, color = Color.White, fontWeight = FontWeight.Bold,
+                Text(title, color = LightText, fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleLarge)
                 if (!info1.isNullOrBlank()) {
                     Spacer(Modifier.height(4.dp))
-                    Text(info1, color = Color.LightGray, style = MaterialTheme.typography.bodyMedium)
+                    Text(info1, color = SecondaryText, style = MaterialTheme.typography.bodyMedium)
                 }
                 if (!info2.isNullOrBlank()) {
-                    Text(info2, color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
+                    Text(info2, color = SecondaryText, style = MaterialTheme.typography.bodyMedium)
                 }
                 if (isSaved != null && onSave != null) {
                     Spacer(Modifier.height(12.dp))
                     Button(
                         onClick = onSave,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isSaved) YtmGreen else Color.DarkGray)
+                            containerColor = if (isSaved) YtmGreen else DarkSurfaceVariant)
                     ) {
                         Icon(
-                            if (isSaved) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            null, tint = if (isSaved) Color.Black else Color.White
+                            if (isSaved) Glyphs.Favorite else Glyphs.FavoriteBorder,
+                            null, tint = if (isSaved) LightText else LightText
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
                             stringResource(if (isSaved) Res.string.ytm_unsave else Res.string.ytm_save),
-                            color = if (isSaved) Color.Black else Color.White
+                            color = if (isSaved) LightText else LightText
                         )
                     }
                 }
@@ -807,11 +778,11 @@ private fun YtmDetailHeader(
             Button(
                 onClick = onPlayAll,
                 colors = ButtonDefaults.buttonColors(containerColor = YtmGreen),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+                modifier = Modifier.fillMaxWidth().padding(horizontal = com.sahur.app.ui.design.Space.Page, vertical = 4.dp)
             ) {
-                Icon(Icons.Default.PlayArrow, null, tint = Color.Black)
+                Icon(Glyphs.PlayArrow, null, tint = LightText)
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(Res.string.ytm_play_all), color = Color.Black)
+                Text(stringResource(Res.string.ytm_play_all), color = LightText)
             }
         }
         Spacer(Modifier.height(8.dp))

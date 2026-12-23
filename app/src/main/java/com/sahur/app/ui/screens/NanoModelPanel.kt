@@ -1,5 +1,6 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.Accent
 import android.content.Intent
 import android.net.Uri
@@ -12,7 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -59,7 +60,7 @@ internal fun NanoModelPanel() {
             OnDeviceModel.Status.UNSUPPORTED -> stringResource(R.string.settings_dj_local_unsupported)
             else -> stringResource(R.string.settings_dj_local_note)
         }
-        Text(text, color = if (status == OnDeviceModel.Status.READY) green else Color.Gray, fontSize = 12.sp)
+        Text(text, color = if (status == OnDeviceModel.Status.READY) green else SecondaryText, fontSize = 12.sp)
 
         // Model and size, when known.
         val details = listOfNotNull(
@@ -67,7 +68,7 @@ internal fun NanoModelPanel() {
             size.takeIf { it > 0 }?.let { stringResource(R.string.settings_dj_local_size, bytes(it)) }
         )
         if (status == OnDeviceModel.Status.READY && details.isNotEmpty()) {
-            Text(details.joinToString(" · "), color = Color.Gray, fontSize = 12.sp)
+            Text(details.joinToString(" · "), color = SecondaryText, fontSize = 12.sp)
         }
 
         if (status == OnDeviceModel.Status.DOWNLOADING) {
@@ -80,7 +81,7 @@ internal fun NanoModelPanel() {
                 )
                 Text(
                     stringResource(R.string.settings_dj_local_progress, bytes(p.downloaded), bytes(p.total)),
-                    color = Color.Gray, fontSize = 12.sp
+                    color = SecondaryText, fontSize = 12.sp
                 )
             } else {
                 // AICore downloads in its own process; after an app restart only "downloading" is known.
@@ -113,12 +114,12 @@ internal fun NanoModelPanel() {
                         )
                     }
                 }) {
-                    Text(stringResource(R.string.settings_dj_local_manage), color = Color.LightGray)
+                    Text(stringResource(R.string.settings_dj_local_manage), color = SecondaryText)
                 }
             }
         }
         if (status == OnDeviceModel.Status.READY) {
-            Text(stringResource(R.string.settings_dj_local_manage_desc), color = Color.Gray, fontSize = 11.sp)
+            Text(stringResource(R.string.settings_dj_local_manage_desc), color = SecondaryText, fontSize = 11.sp)
         }
     }
 }

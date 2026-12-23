@@ -1,5 +1,10 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
+import com.sahur.app.ui.theme.FaintText
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.DarkSurface
@@ -21,30 +26,23 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import com.sahur.app.ui.design.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
+import com.sahur.app.ui.design.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -149,16 +147,16 @@ fun MatchEditorScreen(
         topBar = {
             TopAppBar(
                 windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-                title = { Text(stringResource(Res.string.match_editor_title), color = Color.White, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Res.string.match_editor_title), color = LightText, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Color.White)
+                        Icon(Glyphs.ArrowBack, contentDescription = null, tint = LightText)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = DarkBackground)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = androidx.compose.ui.graphics.Color.Transparent)
             )
         },
-        containerColor = DarkBackground
+        containerColor = androidx.compose.ui.graphics.Color.Transparent
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 12.dp)
@@ -167,10 +165,10 @@ fun MatchEditorScreen(
                 Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = { showAdd = true },
-                    colors = ButtonDefaults.buttonColors(containerColor = green, contentColor = Color.Black),
+                    colors = ButtonDefaults.buttonColors(containerColor = green, contentColor = OnAccent),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Glyphs.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(Res.string.match_editor_add), fontWeight = FontWeight.SemiBold)
                 }
@@ -182,7 +180,7 @@ fun MatchEditorScreen(
                     label = { Text(stringResource(Res.string.match_editor_search_hint)) },
                     singleLine = true,
                     colors = TextFieldDefaults.colors(
-                        focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                        focusedTextColor = LightText, unfocusedTextColor = LightText,
                         focusedContainerColor = DarkSurface, unfocusedContainerColor = DarkSurface,
                         focusedLabelColor = green, focusedIndicatorColor = green
                     )
@@ -196,13 +194,13 @@ fun MatchEditorScreen(
                             label = { Text(label, fontSize = 12.sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 containerColor = DarkSurfaceHigh, selectedContainerColor = green,
-                                labelColor = Color.White, selectedLabelColor = Color.Black
+                                labelColor = OnAccent, selectedLabelColor = OnAccent
                             )
                         )
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Text("${filtered.size} / ${mappings.size} matches", color = Color.Gray, fontSize = 12.sp)
+                Text("${filtered.size} / ${mappings.size} matches", color = SecondaryText, fontSize = 12.sp)
                 Spacer(Modifier.height(4.dp))
             }
 
@@ -225,14 +223,14 @@ fun MatchEditorScreen(
                     )
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(ft?.name ?: tid, color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(ft?.name ?: tid, color = LightText, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
                             ft?.artists?.joinToString(", ") { it.name } ?: "…",
-                            color = Color.Gray, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                            color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             "YT: $ytId · " + stringResource(if (isUser) Res.string.match_chosen else Res.string.match_auto),
-                            color = if (isUser) green else Color(0xFF7C8492), fontSize = 11.sp, maxLines = 1
+                            color = if (isUser) green else FaintText, fontSize = 11.sp, maxLines = 1
                         )
                     }
                     // Play the current match. Resolving goes to the network, so show a spinner while
@@ -257,8 +255,8 @@ fun MatchEditorScreen(
                             runCatching { audioPlayerService.playPreview(previewTrack, ytId) }
                         }) {
                             Icon(
-                                if (isNowPlaying) Icons.AutoMirrored.Filled.VolumeUp
-                                else Icons.Default.PlayArrow,
+                                if (isNowPlaying) Glyphs.VolumeUp
+                                else Glyphs.PlayArrow,
                                 contentDescription = stringResource(Res.string.match_play),
                                 tint = green
                             )
@@ -271,11 +269,11 @@ fun MatchEditorScreen(
                             durationMs = 0, isrc = "", artists = emptyList(), album = null
                         )
                     }) {
-                        Icon(Icons.Default.Edit, contentDescription = stringResource(Res.string.match_edit), tint = Color.White)
+                        Icon(Glyphs.Edit, contentDescription = stringResource(Res.string.match_edit), tint = LightText)
                     }
                     // Delete.
                     IconButton(onClick = { editorScope.launch { MatchStore.remove(platform.filesDir, audioPlayerService, tid); mappings = MatchStore.readAll(platform.filesDir).toList() } }) {
-                        Icon(Icons.Default.Delete, contentDescription = stringResource(Res.string.match_delete), tint = Color(0xFFCC3333))
+                        Icon(Glyphs.Delete, contentDescription = stringResource(Res.string.match_delete), tint = Color(0xFFCC3333))
                     }
                 }
             }
@@ -285,7 +283,7 @@ fun MatchEditorScreen(
                     Text(
                         if (mappings.isEmpty()) stringResource(Res.string.match_none_saved)
                         else stringResource(Res.string.match_none_found),
-                        color = Color.Gray, fontSize = 13.sp, modifier = Modifier.padding(vertical = 24.dp)
+                        color = SecondaryText, fontSize = 13.sp, modifier = Modifier.padding(vertical = 24.dp)
                     )
                 }
             }
@@ -344,7 +342,7 @@ private fun SongPickerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = DarkSurface,
-        title = { Text(stringResource(Res.string.match_editor_find_song), color = Color.White) },
+        title = { Text(stringResource(Res.string.match_editor_find_song), color = LightText) },
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
                 OutlinedTextField(
@@ -356,7 +354,7 @@ private fun SongPickerDialog(
                 )
                 Button(
                     onClick = { search() },
-                    colors = ButtonDefaults.buttonColors(containerColor = green, contentColor = Color.Black),
+                    colors = ButtonDefaults.buttonColors(containerColor = green, contentColor = OnAccent),
                     modifier = Modifier.padding(top = 8.dp).align(Alignment.End)
                 ) { Text(stringResource(Res.string.common_search)) }
                 Spacer(Modifier.height(8.dp))
@@ -373,16 +371,16 @@ private fun SongPickerDialog(
                             )
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(t.name, color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(t.artists.joinToString(", ") { it.name }, color = Color.Gray, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(t.name, color = LightText, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(t.artists.joinToString(", ") { it.name }, color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
-                    if (searching) item { Text(stringResource(Res.string.common_searching), color = Color.Gray, modifier = Modifier.padding(8.dp)) }
+                    if (searching) item { Text(stringResource(Res.string.common_searching), color = SecondaryText, modifier = Modifier.padding(8.dp)) }
                 }
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.settings_close), color = green) } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.settings_close), color = LightText) } }
     )
 }

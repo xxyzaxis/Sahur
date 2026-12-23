@@ -1,44 +1,77 @@
 package com.sahur.app.ui.theme
 
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import com.sahur.app.platform.KeyValueStore
 
 data class Palette(
 	val Id: String,
+	val IsLight: Boolean,
 	val Background: Color,
 	val Surface: Color,
 	val SurfaceHigh: Color,
 	val SurfaceHighest: Color,
+	val Text: Color,
+	val TextMuted: Color,
+	val TextFaint: Color,
+	val Line: Color,
 )
 
 object Appearance {
 
+	val Dark = Palette(
+		"dark", false, Color(0xFF0D0D0E), Color(0xFF141415), Color(0xFF1D1D1F), Color(0xFF2B2B2E),
+		Color(0xFFF5F4F2), Color(0xFFA4A29E), Color(0xFF75736F), Color(0x14FFFFFF),
+	)
+	val Light = Palette(
+		"light", true, Color(0xFFEAE8E4), Color(0xFFF8F7F5), Color(0xFFECEAE6), Color(0xFFDAD7D1),
+		Color(0xFF181716), Color(0xFF5C5955), Color(0xFF85817B), Color(0x17000000),
+	)
 	val Palettes: List<Palette> = listOf(
-		Palette("graphite", Color(0xFF0F1115), Color(0xFF171A20), Color(0xFF20242C), Color(0xFF2D323D)),
-		Palette("black", Color(0xFF000000), Color(0xFF0C0C0E), Color(0xFF17171A), Color(0xFF27272C)),
-		Palette("ocean", Color(0xFF0A1219), Color(0xFF111C26), Color(0xFF192836), Color(0xFF26394A)),
-		Palette("forest", Color(0xFF0B1311), Color(0xFF121D1A), Color(0xFF1A2925), Color(0xFF283B35)),
-		Palette("plum", Color(0xFF130E18), Color(0xFF1D1624), Color(0xFF291F33), Color(0xFF3A2D48)),
-		Palette("ember", Color(0xFF15100D), Color(0xFF201814), Color(0xFF2C211B), Color(0xFF3E3028)),
+		Dark,
+		Palette(
+			"graphite", false, Color(0xFF17181A), Color(0xFF1E1F22), Color(0xFF292A2E), Color(0xFF383A3F),
+			Color(0xFFF4F4F3), Color(0xFFABABA9), Color(0xFF7D7D7C), Color(0x17FFFFFF),
+		),
+		Palette(
+			"black", false, Color(0xFF000000), Color(0xFF080808), Color(0xFF161617), Color(0xFF262628),
+			Color(0xFFF6F5F3), Color(0xFFA09E9A), Color(0xFF706E6B), Color(0x17FFFFFF),
+		),
+		Light,
 	)
 	val Accents: List<Color> = listOf(
 		Color(0xFFFF4D57), Color(0xFFFF8A3D), Color(0xFFFFC24B), Color(0xFF9BE15D), Color(0xFF3DDBB4),
 		Color(0xFF4CC2FF), Color(0xFF7C9CFF), Color(0xFFB58CFF), Color(0xFFFF7AC6), Color(0xFFEEF0F3),
 	)
-	val HomeSections: List<String> = listOf("hero", "shortcuts", "continue", "albums", "again", "discover")
+	val HomeSections: List<String> = listOf("hero", "recent", "playlists", "artists", "albums", "rediscover", "releases", "discover")
 
-	var CurrentPalette by mutableStateOf(Palettes.first())
+	var PaletteId by mutableStateOf("dark")
+		private set
+	var IsSystemDark by mutableStateOf(true)
+	val CurrentPalette: Palette get() = when (PaletteId) {
+		"system" -> if (IsSystemDark) Dark else Light
+		else -> Palettes.firstOrNull { it.Id == PaletteId } ?: Dark
+	}
+	var LibraryView by mutableStateOf("grid")
+		private set
+	var SongView by mutableStateOf("detailed")
+		private set
+	var LibraryOrder by mutableStateOf("recent")
+		private set
+	var HiddenLinks by mutableStateOf(emptySet<String>())
 		private set
 	var ChosenAccent by mutableStateOf(Accents.first())
 		private set
 	var CoverAccent by mutableStateOf<Color?>(null)
-	var IsAccentFromCover by mutableStateOf(true)
+	var IsAccentFromCover by mutableStateOf(false)
 		private set
 	var IsAmbient by mutableStateOf(true)
 		private set
@@ -52,7 +85,7 @@ object Appearance {
 		private set
 	var InterfaceScale by mutableStateOf(1f)
 		private set
-	var CardSize by mutableStateOf(168)
+	var CardSize by mutableStateOf(176)
 		private set
 	var ShownSections by mutableStateOf(HomeSections)
 		private set
@@ -60,16 +93,34 @@ object Appearance {
 
 	private var _store: KeyValueStore? = null
 
-	val AccentColor: Color get() = CoverAccent.takeIf { IsAccentFromCover } ?: ChosenAccent
+	val AccentColor: Color by derivedStateOf {
+
+		val Base = CoverAccent.takeIf { IsAccentFromCover } ?: ChosenAccent
+		var Tone = Base
+		var Depth = 0f
+		while (CurrentPalette.IsLight && Tone.luminance() > .18f && Depth < 1f) {
+
+			Depth += .04f
+			Tone = lerp(Base, Color.Black, Depth)
+
+		}
+		Tone
+
+	}
+	val OnAccentColor: Color get() = if (AccentColor.luminance() > .24f) Color(0xFF121110) else Color.White
 	val IsMoving: Boolean get() = IsAnimated && IsWindowActive
 
 	fun Load(Store: KeyValueStore) {
 
 		_store = Store
-		CurrentPalette = Palettes.firstOrNull { it.Id == Store.getString("appearance_palette") } ?: Palettes.first()
+		PaletteId = Store.getString("appearance_theme")?.takeIf { Id -> Id == "system" || Palettes.any { it.Id == Id } } ?: "dark"
+		LibraryView = Store.getString("library_view") ?: "grid"
+		SongView = Store.getString("song_view") ?: "detailed"
+		LibraryOrder = Store.getString("library_order") ?: "recent"
+		HiddenLinks = Store.getStringSet("sidebar_hidden", emptySet())
 		ChosenAccent = Store.getString("appearance_accent")?.toLongOrNull(16)?.let { Color(it) } ?: Accents.first()
 
-		IsAccentFromCover = Store.getBoolean("appearance_accent_cover", true)
+		IsAccentFromCover = Store.getBoolean("appearance_accent_cover", false)
 		IsAmbient = Store.getBoolean("appearance_ambient", true)
 		IsAnimated = Store.getBoolean("appearance_animated", true)
 		IsSidebarCompact = Store.getBoolean("appearance_sidebar_compact", false)
@@ -77,17 +128,45 @@ object Appearance {
 
 		CornerScale = Store.getFloat("appearance_corners", 1f).coerceIn(0f, 2f)
 		InterfaceScale = Store.getFloat("appearance_scale", 1f).coerceIn(.8f, 1.4f)
-		CardSize = Store.getInt("appearance_card_size", 168).coerceIn(120, 240)
+		CardSize = Store.getInt("appearance_card_size", 176).coerceIn(120, 240)
 
-		val Saved = Store.getString("appearance_home")?.split(',')
+		val Saved = Store.getString("home_sections")?.split(',')
 		ShownSections = Saved?.filter { it in HomeSections } ?: HomeSections
 
 	}
 
-	fun SetPalette(Value: Palette) {
+	fun SetPalette(Id: String) {
 
-		CurrentPalette = Value
-		_store?.putString("appearance_palette", Value.Id)
+		PaletteId = Id
+		_store?.putString("appearance_theme", Id)
+
+	}
+
+	fun SetLibraryView(Value: String) {
+
+		LibraryView = Value
+		_store?.putString("library_view", Value)
+
+	}
+
+	fun SetSongView(Value: String) {
+
+		SongView = Value
+		_store?.putString("song_view", Value)
+
+	}
+
+	fun SetLibraryOrder(Value: String) {
+
+		LibraryOrder = Value
+		_store?.putString("library_order", Value)
+
+	}
+
+	fun SetLinkShown(Id: String, IsShown: Boolean) {
+
+		HiddenLinks = if (IsShown) HiddenLinks - Id else HiddenLinks + Id
+		_store?.putStringSet("sidebar_hidden", HiddenLinks)
 
 	}
 
@@ -158,7 +237,7 @@ object Appearance {
 	fun SetShownSections(Value: List<String>) {
 
 		ShownSections = Value
-		_store?.putString("appearance_home", Value.joinToString(","))
+		_store?.putString("home_sections", Value.joinToString(","))
 
 	}
 
@@ -166,9 +245,9 @@ object Appearance {
 
 		val Store = _store ?: return
 		listOf(
-			"appearance_palette", "appearance_accent", "appearance_accent_cover", "appearance_ambient",
+			"appearance_theme", "appearance_accent", "appearance_accent_cover", "appearance_ambient",
 			"appearance_animated", "appearance_sidebar_compact", "appearance_panel_open", "appearance_corners",
-			"appearance_scale", "appearance_card_size", "appearance_home",
+			"appearance_scale", "appearance_card_size", "home_sections", "sidebar_hidden", "library_view", "song_view", "library_order",
 		).forEach { Store.remove(it) }
 		Load(Store)
 

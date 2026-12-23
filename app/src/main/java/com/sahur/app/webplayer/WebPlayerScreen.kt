@@ -1,5 +1,8 @@
 package com.sahur.app.webplayer
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.DarkSurfaceVariant
 import com.sahur.app.ui.theme.Accent
@@ -18,19 +21,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.DesktopWindows
-import androidx.compose.material.icons.filled.Mouse
-import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -103,44 +99,44 @@ fun WebPlayerScreen(
         ) {
             IconButton(onClick = onBackClick) {
                 Icon(
-                    Icons.AutoMirrored.Filled.ArrowBack,
+                    Glyphs.ArrowBack,
                     contentDescription = stringResource(R.string.settings_back),
-                    tint = Color.White
+                    tint = LightText
                 )
             }
             Text(
                 text = stringResource(R.string.web_player_title),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = Color.White,
+                color = LightText,
                 modifier = Modifier.weight(1f)
             )
             TextButton(onClick = { layoutWidth = WebPlayerController.cycleLayoutWidth(context) }) {
                 Icon(
-                    if (layoutWidth == 0) Icons.Default.PhoneAndroid else Icons.Default.DesktopWindows,
+                    if (layoutWidth == 0) Glyphs.PhoneAndroid else Glyphs.DesktopWindows,
                     contentDescription = stringResource(R.string.web_player_layout_width),
-                    tint = Color.White,
+                    tint = LightText,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(Modifier.width(4.dp))
                 Text(
                     text = if (layoutWidth == 0) stringResource(R.string.web_player_layout_mobile)
                            else layoutWidth.toString(),
-                    color = Color.White,
+                    color = LightText,
                     fontSize = 12.sp
                 )
             }
             IconButton(onClick = { pointerMode = !pointerMode }) {
                 Icon(
-                    if (pointerMode) Icons.Default.Mouse else Icons.Default.TouchApp,
+                    if (pointerMode) Glyphs.Mouse else Glyphs.TouchApp,
                     contentDescription = stringResource(R.string.web_player_pointer),
-                    tint = if (pointerMode) Accent else Color.White
+                    tint = if (pointerMode) Accent else LightText
                 )
             }
             IconButton(onClick = { WebPlayerController.getOrCreate(context).reload() }) {
                 Icon(
-                    Icons.Default.Refresh,
+                    Glyphs.Refresh,
                     contentDescription = stringResource(R.string.web_player_reload),
-                    tint = Color.White
+                    tint = LightText
                 )
             }
         }
@@ -149,7 +145,7 @@ fun WebPlayerScreen(
         Text(
             text = if (pointerMode) stringResource(R.string.web_player_pointer_hint)
                    else stringResource(R.string.web_player_two_finger_hint),
-            color = Color(0xFF8D95A2),
+            color = SecondaryText,
             fontSize = 11.sp,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)
         )
@@ -270,6 +266,6 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCursor(at: Offs
         lineTo(at.x + 12f * s, at.y + 12f * s)
         close()
     }
-    drawPath(path, Color.White)
+    drawPath(path, LightText)
     drawPath(path, Color(0xFF101010), style = Stroke(width = 1.5f * s))
 }

@@ -1,5 +1,9 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.DarkSurface
@@ -19,27 +23,21 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
+import com.sahur.app.ui.design.FlatCard
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
+import com.sahur.app.ui.design.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
+import com.sahur.app.ui.design.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -192,43 +190,37 @@ fun DjScreen(
         topBar = {
             TopAppBar(
                 windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-                title = { Text(stringResource(Res.string.dj_title), color = Color.White, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(Res.string.dj_title), color = LightText, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = Color.White)
+                        Icon(Glyphs.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = LightText)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = DarkBackground)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = androidx.compose.ui.graphics.Color.Transparent)
             )
         },
-        containerColor = DarkBackground
+        containerColor = androidx.compose.ui.graphics.Color.Transparent
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 16.dp)
                 .verticalScroll(rememberScrollState())
+                .padding(horizontal = com.sahur.app.ui.design.Space.Page)
+                .widthIn(max = 720.dp)
         ) {
             Spacer(Modifier.height(8.dp))
-            // Compact chip for the current mode (tap to change it in Settings).
-            Card(
-                colors = CardDefaults.cardColors(containerColor = DarkSurface),
-                shape = RoundedCornerShape(50),
-                modifier = Modifier.clickable { onOpenSettings() }
-            ) {
-                Row(Modifier.padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(Res.string.dj_current_mode, modeLabel), color = green, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(Res.string.dj_change_in_settings), color = Color.Gray, fontSize = 11.sp)
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            Text(stringResource(Res.string.dj_subtitle), color = Color.Gray, fontSize = 13.sp)
+            Text(stringResource(Res.string.dj_subtitle), color = SecondaryText, style = com.sahur.app.ui.design.Type.Body)
+			Row(Modifier.clickable { onOpenSettings() }.padding(vertical = 6.dp), Arrangement.spacedBy(8.dp)) {
+
+				Text(stringResource(Res.string.dj_current_mode, modeLabel), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
+				Text(stringResource(Res.string.dj_change_in_settings), color = LightText, style = com.sahur.app.ui.design.Type.Meta)
+
+			}
 
             Spacer(Modifier.height(16.dp))
             // ── Card: ask the DJ (request + mic + actions) ────────────────────────────────────
-            Card(
+            FlatCard(
                 colors = CardDefaults.cardColors(containerColor = DarkSurface),
                 shape = AppShape(16.dp),
                 modifier = Modifier.fillMaxWidth()
@@ -241,12 +233,12 @@ fun DjScreen(
                         modifier = Modifier.fillMaxWidth(),
                         trailingIcon = {
                             IconButton(onClick = { onMicClick() }) {
-                                Icon(Icons.Default.Mic, contentDescription = stringResource(Res.string.dj_mic), tint = green)
+                                Icon(Glyphs.Mic, contentDescription = stringResource(Res.string.dj_mic), tint = green)
                             }
                         },
                         colors = TextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
+                            focusedTextColor = LightText,
+                            unfocusedTextColor = LightText,
                             focusedContainerColor = DarkBackground,
                             unfocusedContainerColor = DarkBackground,
                             focusedLabelColor = green,
@@ -266,40 +258,22 @@ fun DjScreen(
                             "happy" to Res.string.dj_chip_happy, "sad" to Res.string.dj_chip_sad
                         )
                         moods.forEach { (query, label) ->
-                            androidx.compose.material3.AssistChip(
-                                onClick = { request = query; startDj() },
-                                label = { Text(stringResource(label), color = Color.White) },
-                                enabled = !isLoading
-                            )
+                            com.sahur.app.ui.design.ActionButton(stringResource(label), IsEnabled = !isLoading) { request = query; startDj() }
                         }
                         topArtists.forEach { name ->
-                            androidx.compose.material3.AssistChip(
-                                onClick = { request = "more like $name"; startDj() },
-                                label = { Text(stringResource(Res.string.dj_chip_more_like, name), color = Color.White, maxLines = 1) },
-                                enabled = !isLoading
-                            )
+                            com.sahur.app.ui.design.ActionButton(stringResource(Res.string.dj_chip_more_like, name), IsEnabled = !isLoading) { request = "more like $name"; startDj() }
                         }
                     }
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        Button(
-                            onClick = { startDj() },
-                            enabled = !isLoading,
-                            colors = ButtonDefaults.buttonColors(containerColor = green),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Color.Black)
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(Res.string.dj_start), color = Color.Black, fontWeight = FontWeight.Bold)
-                        }
+                        com.sahur.app.ui.design.ActionButton(stringResource(Res.string.dj_start), IsPrimary = true, IsEnabled = !isLoading, Symbol = Glyphs.PlayArrow) { startDj() }
                         OutlinedButton(
                             onClick = { if (resultTracks.isNotEmpty()) onEnqueueTracks(resultTracks) },
-                            enabled = !isLoading && resultTracks.isNotEmpty(),
-                            modifier = Modifier.weight(1f)
+                            enabled = !isLoading && resultTracks.isNotEmpty()
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null, tint = Color.White)
+                            Icon(Glyphs.QueueMusic, contentDescription = null, tint = LightText)
                             Spacer(Modifier.width(6.dp))
-                            Text(stringResource(Res.string.dj_enqueue), color = Color.White)
+                            Text(stringResource(Res.string.dj_enqueue), color = LightText)
                         }
                     }
                     if (isLoading) {
@@ -315,16 +289,15 @@ fun DjScreen(
             // ── Autonomous DJ ("Livi"): one tap announces a mood (voice) and enqueues a block ──
             if (autoState == null) {
                 OutlinedButton(
-                    onClick = { DjAutoController.start(platform, player, services.djVoice, spotifyRepo, favoritesProvider) },
-                    modifier = Modifier.fillMaxWidth()
+                    onClick = { DjAutoController.start(platform, player, services.djVoice, spotifyRepo, favoritesProvider) }
                 ) {
-                    Icon(Icons.Default.Mic, contentDescription = null, tint = green)
+                    Icon(Glyphs.Mic, contentDescription = null, tint = green)
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(Res.string.dj_auto_start), color = Color.White)
+                    Text(stringResource(Res.string.dj_auto_start), color = LightText)
                 }
             } else {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF14261A)),
+                FlatCard(
+                    colors = CardDefaults.cardColors(containerColor = DarkSurface),
                     shape = AppShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -346,14 +319,14 @@ fun DjScreen(
                                 colors = ButtonDefaults.buttonColors(containerColor = green),
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Icon(Icons.Default.SkipNext, contentDescription = null, tint = Color.Black)
+                                Icon(Glyphs.SkipNext, contentDescription = null, tint = LightText)
                                 Spacer(Modifier.width(6.dp))
-                                Text(stringResource(Res.string.dj_auto_next), color = Color.Black)
+                                Text(stringResource(Res.string.dj_auto_next), color = LightText)
                             }
                             OutlinedButton(onClick = { DjAutoController.stop() }, modifier = Modifier.weight(1f)) {
-                                Icon(Icons.Default.Stop, contentDescription = null, tint = Color.White)
+                                Icon(Glyphs.Stop, contentDescription = null, tint = LightText)
                                 Spacer(Modifier.width(6.dp))
-                                Text(stringResource(Res.string.dj_auto_stop), color = Color.White)
+                                Text(stringResource(Res.string.dj_auto_stop), color = LightText)
                             }
                         }
                     }
@@ -363,18 +336,18 @@ fun DjScreen(
             // ── DJ intro ──
             intro?.let { line ->
                 Spacer(Modifier.height(16.dp))
-                Card(
+                FlatCard(
                     colors = CardDefaults.cardColors(containerColor = DarkSurface),
                     shape = AppShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("🎧", fontSize = 22.sp)
+                        Icon(Glyphs.AutoAwesome, null, tint = SecondaryText)
                         Spacer(Modifier.width(12.dp))
                         Column {
                             Text(stringResource(Res.string.dj_intro_label), color = green, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(3.dp))
-                            Text(line, color = Color.White, fontSize = 15.sp)
+                            Text(line, color = LightText, fontSize = 15.sp)
                         }
                     }
                 }
@@ -390,10 +363,10 @@ fun DjScreen(
                 Spacer(Modifier.height(16.dp))
                 Text(
                     stringResource(Res.string.dj_queue_built, resultTracks.size),
-                    color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
+                    color = LightText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
                 )
                 Spacer(Modifier.height(8.dp))
-                Card(
+                FlatCard(
                     colors = CardDefaults.cardColors(containerColor = DarkSurface),
                     shape = AppShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -406,13 +379,13 @@ fun DjScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 if (isNow) {
-                                    Icon(Icons.Default.PlayArrow, contentDescription = null, tint = green, modifier = Modifier.size(20.dp).width(28.dp))
+                                    Icon(Glyphs.PlayArrow, contentDescription = null, tint = green, modifier = Modifier.size(20.dp).width(28.dp))
                                 } else {
-                                    Text((i + 1).toString().padStart(2, '0'), color = Color.Gray, fontSize = 13.sp, modifier = Modifier.width(28.dp))
+                                    Text((i + 1).toString().padStart(2, '0'), color = SecondaryText, fontSize = 13.sp, modifier = Modifier.width(28.dp))
                                 }
                                 Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                                    Text(t.name, color = if (isNow) green else Color.White, fontSize = 14.sp, maxLines = 1, fontWeight = if (isNow) FontWeight.Bold else FontWeight.Normal)
-                                    Text(t.artists.joinToString(", ") { it.name }, color = Color.Gray, fontSize = 12.sp, maxLines = 1)
+                                    Text(t.name, color = if (isNow) green else LightText, fontSize = 14.sp, maxLines = 1, fontWeight = if (isNow) FontWeight.Bold else FontWeight.Normal)
+                                    Text(t.artists.joinToString(", ") { it.name }, color = SecondaryText, fontSize = 12.sp, maxLines = 1)
                                 }
                             }
                         }

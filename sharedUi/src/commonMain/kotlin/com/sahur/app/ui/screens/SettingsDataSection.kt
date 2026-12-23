@@ -1,6 +1,9 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/screens/SettingsDataSection.kt
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.Accent
@@ -12,11 +15,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
+import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.OutlinedButton
+import com.sahur.app.ui.design.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -84,12 +87,12 @@ fun DataExportSection() {
     Spacer(modifier = Modifier.height(24.dp))
     Text(
         stringResource(Res.string.settings_data_export),
-        color = Accent,
-        fontSize = 14.sp,
+        color = LightText,
+        fontSize = 17.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(bottom = 8.dp)
     )
-    Card(
+    FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
@@ -97,7 +100,7 @@ fun DataExportSection() {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 stringResource(Res.string.settings_data_export_desc),
-                color = Color.Gray,
+                color = SecondaryText,
                 fontSize = 12.sp
             )
             Spacer(Modifier.height(12.dp))
@@ -110,13 +113,13 @@ fun DataExportSection() {
                     colors = ButtonDefaults.buttonColors(containerColor = Accent),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text(stringResource(Res.string.settings_data_export_button), color = Color.Black)
+                    Text(stringResource(Res.string.settings_data_export_button), color = LightText)
                 }
                 OutlinedButton(
                     onClick = restore,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text(stringResource(Res.string.settings_data_restore_button), color = Color.White)
+                    Text(stringResource(Res.string.settings_data_restore_button), color = LightText)
                 }
             }
         }

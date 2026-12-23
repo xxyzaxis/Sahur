@@ -99,7 +99,7 @@ interface AppPlatform {
 }
 
 @Composable
-fun IsWideWindow(): Boolean = isLandscape() && windowWidthDp() >= 860 && windowHeightDp() >= 520
+fun IsWideWindow(): Boolean = windowWidthDp() >= 680 && windowHeightDp() >= 440
 
 val LocalAppPlatform = staticCompositionLocalOf<AppPlatform> { error("no AppPlatform provided") }
 

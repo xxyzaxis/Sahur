@@ -1,6 +1,10 @@
 // sharedUi/src/desktopMain/kotlin/com/sahur/app/ui/DesktopSettingsSections.kt
 package com.sahur.app.ui
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.resources.upd_whats_new
 import com.sahur.app.ui.resources.upd_failed_download
 import com.sahur.app.ui.resources.upd_starting
@@ -22,18 +26,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
+import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -100,7 +102,7 @@ private fun SectionTitle(text: String) {
 
 @Composable
 private fun SectionCard(content: @Composable () -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = CardColor), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+    FlatCard(colors = CardDefaults.cardColors(containerColor = CardColor), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) { content() }
     }
 }
@@ -125,7 +127,7 @@ internal fun DesktopWindowSection() {
                 },
             )
         } else {
-            Text(stringResource(Res.string.desktop_close_to_tray_unavailable), color = Color.Gray, fontSize = 13.sp)
+            Text(stringResource(Res.string.desktop_close_to_tray_unavailable), color = SecondaryText, fontSize = 13.sp)
         }
     }
 }
@@ -157,7 +159,7 @@ internal fun DesktopMcpSection() {
         )
         endpoint?.let { open ->
             Spacer(Modifier.height(8.dp))
-            Text(stringResource(Res.string.desktop_mcp_listening, open.url), color = Color.Gray, fontSize = 12.sp)
+            Text(stringResource(Res.string.desktop_mcp_listening, open.url), color = SecondaryText, fontSize = 12.sp)
             Spacer(Modifier.height(8.dp))
             Button(
                 onClick = {
@@ -167,7 +169,7 @@ internal fun DesktopMcpSection() {
                 colors = ButtonDefaults.buttonColors(containerColor = Green),
                 shape = AppShape(10.dp),
             ) {
-                Text(stringResource(Res.string.desktop_mcp_copy_config), color = Color.Black, fontWeight = FontWeight.Bold)
+                Text(stringResource(Res.string.desktop_mcp_copy_config), color = LightText, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -213,11 +215,11 @@ internal fun DesktopUpdatesSection() {
             shape = AppShape(10.dp),
         ) {
             if (check.checking) {
-                CircularProgressIndicator(color = Color.Black, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+                CircularProgressIndicator(color = LightText, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(Res.string.update_checking), color = Color.Black, fontWeight = FontWeight.Bold)
+                Text(stringResource(Res.string.update_checking), color = LightText, fontWeight = FontWeight.Bold)
             } else {
-                Text(stringResource(Res.string.update_check), color = Color.Black, fontWeight = FontWeight.Bold)
+                Text(stringResource(Res.string.update_check), color = LightText, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -233,7 +235,7 @@ internal fun DesktopUpdateAction() {
         Spacer(Modifier.width(8.dp))
     } else {
         IconButton(onClick = check::start) {
-            Icon(Icons.Default.Refresh, contentDescription = stringResource(Res.string.update_check), tint = Color.White)
+            Icon(Glyphs.Refresh, contentDescription = stringResource(Res.string.update_check), tint = LightText)
         }
     }
 }
@@ -341,7 +343,7 @@ internal fun DesktopUpdateDialog(info: DesktopUpdate.UpdateInfo, onDismiss: () -
 		title = {
 			Column {
 
-				Text(stringResource(Res.string.update_available_title), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+				Text(stringResource(Res.string.update_available_title), color = LightText, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
 				Text(info.title.ifBlank { info.tag }, color = Green, fontSize = 15.sp, fontWeight = FontWeight.Bold)
 
 			}
@@ -349,9 +351,9 @@ internal fun DesktopUpdateDialog(info: DesktopUpdate.UpdateInfo, onDismiss: () -
 		text = {
 			Column {
 
-				Text(stringResource(Res.string.upd_whats_new), color = Color.Gray, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+				Text(stringResource(Res.string.upd_whats_new), color = SecondaryText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
 				Text(
-					DesktopUpdate.plainNotes(info.body).ifBlank { info.tag }, color = Color(0xFFDDDDDD), fontSize = 14.sp,
+					DesktopUpdate.plainNotes(info.body).ifBlank { info.tag }, color = SecondaryText, fontSize = 14.sp,
 					modifier = Modifier.padding(top = 4.dp).heightIn(max = 280.dp).verticalScroll(rememberScrollState()),
 				)
 
@@ -360,7 +362,7 @@ internal fun DesktopUpdateDialog(info: DesktopUpdate.UpdateInfo, onDismiss: () -
 					Spacer(Modifier.height(16.dp))
 					Text(
 						if (IsStarting) stringResource(Res.string.upd_starting) else stringResource(Res.string.upd_downloading, (Value * 100).toInt()),
-						color = Color.White, fontSize = 13.sp,
+						color = LightText, fontSize = 13.sp,
 					)
 					androidx.compose.material3.LinearProgressIndicator({ Value }, Modifier.fillMaxWidth().padding(top = 6.dp), color = Green)
 
@@ -371,7 +373,7 @@ internal fun DesktopUpdateDialog(info: DesktopUpdate.UpdateInfo, onDismiss: () -
 		},
 		confirmButton = {
 			Button(::Start, enabled = !IsBusy, colors = ButtonDefaults.buttonColors(containerColor = Green), shape = com.sahur.app.ui.theme.AppShape(12.dp)) {
-				Text(stringResource(if (CanInstall) Res.string.upd_now else Res.string.update_open_github), color = Color.Black, fontWeight = FontWeight.Bold)
+				Text(stringResource(if (CanInstall) Res.string.upd_now else Res.string.update_open_github), color = LightText, fontWeight = FontWeight.Bold)
 			}
 		},
 		dismissButton = {
@@ -381,8 +383,8 @@ internal fun DesktopUpdateDialog(info: DesktopUpdate.UpdateInfo, onDismiss: () -
 				Platform.prefs().putString("update_skipped", info.tag)
 				onDismiss()
 
-			}) { Text(stringResource(Res.string.upd_skip), color = Color.Gray) }
-			TextButton(onDismiss) { Text(stringResource(Res.string.upd_later), color = Color.White) }
+			}) { Text(stringResource(Res.string.upd_skip), color = SecondaryText) }
+			TextButton(onDismiss) { Text(stringResource(Res.string.upd_later), color = LightText) }
 		},
 	)
 

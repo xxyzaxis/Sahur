@@ -1,6 +1,9 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/screens/SpotifyHashInspectorSection.kt
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.DarkSurfaceHigh
@@ -26,15 +29,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Card
+import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -90,12 +91,12 @@ fun SpotifyHashInspectorSection() {
     Spacer(modifier = Modifier.height(24.dp))
     Text(
         "Spotify GQL Hashes",
-        color = Accent,
-        fontSize = 14.sp,
+        color = LightText,
+        fontSize = 17.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(bottom = 8.dp)
     )
-    Card(
+    FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
@@ -111,14 +112,14 @@ fun SpotifyHashInspectorSection() {
                     val cachedCount = hashes.count { it.value.isNotBlank() }
                     Text(
                         "$cachedCount / ${hashes.size} hashes cached",
-                        color = Color.White,
+                        color = LightText,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
                     )
                     if (lastRefreshed.isNotEmpty()) {
                         Text(
                             "Last refresh: $lastRefreshed",
-                            color = Color.Gray,
+                            color = SecondaryText,
                             fontSize = 11.sp
                         )
                     }
@@ -154,7 +155,7 @@ fun SpotifyHashInspectorSection() {
                             )
                         } else {
                             Icon(
-                                Icons.Default.Refresh,
+                                Glyphs.Refresh,
                                 contentDescription = "Refresh hashes",
                                 tint = Accent
                             )
@@ -181,7 +182,7 @@ fun SpotifyHashInspectorSection() {
                         Spacer(Modifier.height(12.dp))
                         Text(
                             "No hashes cached. Tap refresh to scrape them from Spotify.",
-                            color = Color.Gray,
+                            color = SecondaryText,
                             fontSize = 13.sp
                         )
                     } else {
@@ -220,7 +221,7 @@ private fun HashEntryRow(operationName: String, hash: String) {
     ) {
         Text(
             operationName,
-            color = Color.White,
+            color = LightText,
             fontSize = 12.sp,
             modifier = Modifier.weight(1f)
         )

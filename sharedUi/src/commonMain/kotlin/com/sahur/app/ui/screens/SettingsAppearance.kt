@@ -1,5 +1,7 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.OnAccent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,10 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -37,8 +35,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sahur.app.ui.LocalAppPlatform
 import com.sahur.app.ui.resources.*
-import com.sahur.app.ui.shell.Pill
-import com.sahur.app.ui.shell.TrackSlider
+import com.sahur.app.ui.design.Track
+import com.sahur.app.ui.design.Type
+import com.sahur.app.ui.design.Corner
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.Appearance
 import com.sahur.app.ui.theme.DarkSurface
@@ -50,10 +49,10 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun SettingsGroup(Title: String, Content: @Composable ColumnScope.() -> Unit) {
 
-	Column(Modifier.fillMaxWidth().padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+	Column(Modifier.fillMaxWidth().padding(top = 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
 
-		Text(Title, color = LightText, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-		Column(Modifier.fillMaxWidth().clip(AppShape(16.dp)).background(DarkSurface).padding(18.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = Content)
+		Text(Title, color = LightText, style = Type.Title)
+		Content()
 
 	}
 
@@ -64,9 +63,46 @@ private fun SliderRow(Title: String, Shown: String, Value: Float, OnChange: (Flo
 
 	Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
 
-		Text(Title, color = LightText, fontSize = 14.sp, modifier = Modifier.weight(1f))
-		TrackSlider(Value, Modifier.width(200.dp), OnCommit = OnChange)
-		Text(Shown, color = SecondaryText, fontSize = 13.sp, modifier = Modifier.width(52.dp))
+		Text(Title, color = LightText, style = Type.Body, modifier = Modifier.weight(1f))
+		Track(Value, Modifier.width(200.dp), OnCommit = OnChange)
+		Text(Shown, color = SecondaryText, style = Type.Meta, modifier = Modifier.width(48.dp))
+
+	}
+
+}
+
+@Composable
+private fun Preview(Look: com.sahur.app.ui.theme.Palette, modifier: Modifier = Modifier) {
+
+	val Main = Appearance.AccentColor
+
+	Row(modifier.height(132.dp).clip(Corner.Menu).background(Look.Background).border(1.dp, Look.Line, Corner.Menu)) {
+
+		Column(Modifier.width(if (Appearance.IsSidebarCompact) 26.dp else 64.dp).padding(10.dp), Arrangement.spacedBy(7.dp)) {
+
+			com.sahur.app.ui.shell.SunMark(12.dp, Main)
+			repeat(4) { Box(Modifier.fillMaxWidth(if (it == 0) .9f else .7f).height(5.dp).background(if (it == 0) Main else Look.TextFaint.copy(alpha = .5f), Corner.Round)) }
+
+		}
+		Column(Modifier.weight(1f).padding(top = 6.dp)) {
+
+			Column(Modifier.weight(1f).fillMaxWidth().clip(AppShape(8.dp)).background(Look.Surface).padding(10.dp), Arrangement.spacedBy(8.dp)) {
+
+				Box(Modifier.size(70.dp, 8.dp).background(Look.Text, Corner.Round))
+				Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { repeat(5) { Box(Modifier.size((Appearance.CardSize / 5).dp).background(if (it == 1) Main else Look.SurfaceHighest, Corner.Art)) } }
+
+			}
+			Box(Modifier.fillMaxWidth().padding(vertical = 5.dp).height(2.dp).background(Look.SurfaceHighest)) { Box(Modifier.fillMaxWidth(.4f).height(2.dp).background(Main)) }
+			Row(Modifier.fillMaxWidth().height(20.dp).padding(bottom = 6.dp), Arrangement.Center, Alignment.CenterVertically) { Box(Modifier.size(13.dp).background(Look.Text, Corner.Round)) }
+
+		}
+		if (Appearance.IsPanelOpen) Column(Modifier.width(68.dp).padding(10.dp), Arrangement.spacedBy(6.dp)) {
+
+			Box(Modifier.size(48.dp).background(Look.SurfaceHighest, Corner.Art))
+			Box(Modifier.size(40.dp, 5.dp).background(Look.Text, Corner.Round))
+			Box(Modifier.size(28.dp, 5.dp).background(Look.TextFaint, Corner.Round))
+
+		}
 
 	}
 
@@ -76,49 +112,13 @@ private fun SliderRow(Title: String, Shown: String, Value: Float, OnChange: (Flo
 @Composable
 fun AppearanceSection() {
 
+	Preview(Appearance.CurrentPalette, Modifier.fillMaxWidth().padding(top = 20.dp).height(150.dp))
+
 	SettingsGroup(stringResource(Res.string.look_theme)) {
-
-		FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-			Appearance.Palettes.forEach { Palette ->
-
-				val IsSelected = Palette == Appearance.CurrentPalette
-				Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-
-					Row(
-						Modifier.size(104.dp, 66.dp).clip(AppShape(14.dp)).background(Palette.Background)
-							.border(2.dp, if (IsSelected) Appearance.AccentColor else Palette.SurfaceHighest, AppShape(14.dp))
-							.clickable { Appearance.SetPalette(Palette) }.padding(9.dp),
-						horizontalArrangement = Arrangement.spacedBy(6.dp),
-					) {
-
-						Box(Modifier.size(22.dp, 48.dp).clip(AppShape(6.dp)).background(Palette.SurfaceHigh))
-						Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-
-							Box(Modifier.size(52.dp, 28.dp).clip(AppShape(6.dp)).background(Palette.SurfaceHighest))
-							Box(Modifier.size(34.dp, 12.dp).clip(AppShape(6.dp)).background(Appearance.AccentColor))
-
-						}
-
-					}
-					Text(
-						stringResource(
-							when (Palette.Id) {
-								"black" -> Res.string.look_black
-								"ocean" -> Res.string.look_ocean
-								"forest" -> Res.string.look_forest
-								"plum" -> Res.string.look_plum
-								"ember" -> Res.string.look_ember
-								else -> Res.string.look_graphite
-							}
-						),
-						color = if (IsSelected) LightText else SecondaryText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-					)
-
-				}
-
-			}
-		}
-
+		com.sahur.app.ui.design.Segments(
+			listOf("system" to stringResource(Res.string.theme_system), "light" to stringResource(Res.string.theme_light), "dark" to stringResource(Res.string.theme_dark), "graphite" to stringResource(Res.string.look_graphite), "black" to stringResource(Res.string.look_black)),
+			Appearance.PaletteId,
+		) { Appearance.SetPalette(it) }
 	}
 
 	SettingsGroup(stringResource(Res.string.look_accent)) {
@@ -127,7 +127,7 @@ fun AppearanceSection() {
 		FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
 			Appearance.Accents.forEach { Value ->
 				Box(Modifier.size(36.dp).clip(CircleShape).background(Value).clickable { Appearance.SetAccent(Value) }, contentAlignment = Alignment.Center) {
-					if (Value == Appearance.ChosenAccent && !Appearance.IsAccentFromCover) Icon(Icons.Rounded.Check, null, tint = Color(0xFF101216))
+					if (Value == Appearance.ChosenAccent && !Appearance.IsAccentFromCover) Icon(Glyphs.Check, null, tint = OnAccent)
 				}
 			}
 		}
@@ -170,21 +170,21 @@ fun AppearanceSection() {
 					SettingSwitchRow(
 						stringResource(
 							when (Id) {
-								"hero" -> Res.string.look_home_hero
-								"albums" -> Res.string.merged_filter_local
-								"shortcuts" -> Res.string.look_home_shortcuts
-								"continue" -> Res.string.home_continue_listening
-								"again" -> Res.string.home_listen_again
+								"hero" -> Res.string.home_continue_listening
+								"albums" -> Res.string.home_on_device
+								"recent" -> Res.string.home_recent
+								"playlists" -> Res.string.shell_your_playlists
+								"artists" -> Res.string.home_your_artists
+								"rediscover" -> Res.string.home_listen_again
+								"releases" -> Res.string.home_new_releases
 								else -> Res.string.look_home_discover
 							}
 						),
 						"", IsShown,
 					) { Appearance.SetShownSections(if (it) Appearance.ShownSections + Id else Appearance.ShownSections - Id) }
 				}
-				IconButton({ Move(-1) }, enabled = Index > 0) { Icon(Icons.Rounded.KeyboardArrowUp, stringResource(Res.string.look_up), tint = if (Index > 0) LightText else SecondaryText.copy(alpha = .3f)) }
-				IconButton({ Move(1) }, enabled = IsShown && Index < Appearance.ShownSections.lastIndex) {
-					Icon(Icons.Rounded.KeyboardArrowDown, stringResource(Res.string.look_down), tint = if (IsShown && Index < Appearance.ShownSections.lastIndex) LightText else SecondaryText.copy(alpha = .3f))
-				}
+				com.sahur.app.ui.design.IconAction(Glyphs.KeyboardArrowUp, stringResource(Res.string.look_up), Side = 30.dp, IsEnabled = Index > 0) { Move(-1) }
+				com.sahur.app.ui.design.IconAction(Glyphs.KeyboardArrowDown, stringResource(Res.string.look_down), Side = 30.dp, IsEnabled = IsShown && Index < Appearance.ShownSections.lastIndex) { Move(1) }
 
 			}
 
@@ -192,7 +192,7 @@ fun AppearanceSection() {
 
 	}
 
-	Box(Modifier.padding(vertical = 24.dp)) { Pill(stringResource(Res.string.look_reset), false) { Appearance.Reset() } }
+	Box(Modifier.padding(vertical = 28.dp)) { com.sahur.app.ui.design.ActionButton(stringResource(Res.string.look_reset)) { Appearance.Reset() } }
 
 }
 
@@ -206,30 +206,22 @@ fun PlaybackSection() {
 
 	SettingsGroup(stringResource(Res.string.play_source)) {
 
-		Text(stringResource(Res.string.play_source_desc), color = SecondaryText, fontSize = 13.sp)
-		FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-			listOf(true to Res.string.play_source_local, false to Res.string.play_source_online).forEach { (Value, Label) ->
-				Pill(stringResource(Label), IsLocalPreferred == Value) {
+		Text(stringResource(Res.string.play_source_desc), color = SecondaryText, style = Type.Meta)
+		com.sahur.app.ui.design.Segments(listOf(true to stringResource(Res.string.play_source_local), false to stringResource(Res.string.play_source_online)), IsLocalPreferred) {
 
-					IsLocalPreferred = Value
-					Store.putBoolean("settings_match_local_first", Value)
+			IsLocalPreferred = it
+			Store.putBoolean("settings_match_local_first", it)
 
-				}
-			}
 		}
 
 	}
 
 	SettingsGroup(stringResource(Res.string.play_tap)) {
-		FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-			listOf("list" to Res.string.play_tap_list, "single" to Res.string.play_tap_single, "queue" to Res.string.play_tap_queue).forEach { (Value, Label) ->
-				Pill(stringResource(Label), Tap == Value) {
+		com.sahur.app.ui.design.Segments(listOf("list" to stringResource(Res.string.play_tap_list), "single" to stringResource(Res.string.play_tap_single), "queue" to stringResource(Res.string.play_tap_queue)), Tap) {
 
-					Tap = Value
-					Store.putString("playback_tap", Value)
+			Tap = it
+			Store.putString("playback_tap", it)
 
-				}
-			}
 		}
 	}
 

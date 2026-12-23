@@ -1,6 +1,7 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/Toasts.kt
 package com.sahur.app.ui
 
+import com.sahur.app.ui.theme.LightText
 import com.sahur.app.ui.theme.AppShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -43,7 +44,7 @@ fun Toasts(toasts: StateFlow<ToastMessage?>, modifier: Modifier = Modifier) {
     AnimatedVisibility(visible, modifier.padding(bottom = 110.dp), enter = fadeIn(), exit = fadeOut()) {
         Text(
             toast?.message.orEmpty(),
-            color = Color.White,
+            color = LightText,
             modifier = Modifier
                 .widthIn(max = 520.dp)
                 .background(Color(0xE6323232), AppShape(20.dp))

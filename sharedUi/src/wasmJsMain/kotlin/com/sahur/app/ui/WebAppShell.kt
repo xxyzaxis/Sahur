@@ -1,6 +1,9 @@
 // sharedUi/src/wasmJsMain/kotlin/com/sahur/app/ui/WebAppShell.kt
 package com.sahur.app.ui
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.Accent
 import androidx.compose.foundation.background
@@ -10,11 +13,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -99,10 +102,10 @@ class WebAppShell(private val onLanguage: (String) -> Unit) : AppShell {
             // The way the phone and the desktop do it: Spotify's own page, in a window the server opens
             // (sahur-login), since no page can frame Spotify's login or read its cookie.
             if (window == true && !windowFailed) {
-                Text(stringResource(Res.string.web_sign_in_window_hint), color = Color.LightGray)
+                Text(stringResource(Res.string.web_sign_in_window_hint), color = SecondaryText)
                 Button(
                     enabled = !waiting,
-                    colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
+                    colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
                     onClick = {
                         waiting = true
                         scope.launch {
@@ -116,25 +119,25 @@ class WebAppShell(private val onLanguage: (String) -> Unit) : AppShell {
                         }
                     },
                 ) { Text(stringResource(Res.string.web_sign_in_window)) }
-                if (waiting) Text(stringResource(Res.string.web_sign_in_waiting), color = Color.Gray)
+                if (waiting) Text(stringResource(Res.string.web_sign_in_waiting), color = SecondaryText)
                 if (!otherWays) {
                     TextButton(onClick = { otherWays = true }) {
                         Text(stringResource(Res.string.web_sign_in_other_ways), color = Accent)
                     }
-                    TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel), color = Accent) }
+                    TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel), color = LightText) }
                     return@Column
                 }
             }
             if (windowFailed) Text(stringResource(Res.string.web_sign_in_window_failed), color = Color(0xFFFFB74D))
             // Without a screen on the server: the phone or desktop app hands this server its session
             // (ServerLink), and the page only has to look again.
-            Text(stringResource(Res.string.web_sign_in_from_app, pageOrigin()), color = Color.White)
+            Text(stringResource(Res.string.web_sign_in_from_app, pageOrigin()), color = LightText)
             Button(
-                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
+                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
                 onClick = { reloadPage() },
             ) { Text(stringResource(Res.string.web_sign_in_check_again)) }
-            Text(stringResource(Res.string.web_sign_in_or_paste), color = Color.Gray)
-            Text(stringResource(Res.string.desktop_sign_in_help), color = Color.LightGray)
+            Text(stringResource(Res.string.web_sign_in_or_paste), color = SecondaryText)
+            Text(stringResource(Res.string.desktop_sign_in_help), color = SecondaryText)
             OutlinedTextField(
                 value = cookie,
                 onValueChange = { cookie = it.trim() },
@@ -145,10 +148,10 @@ class WebAppShell(private val onLanguage: (String) -> Unit) : AppShell {
             )
             Button(
                 enabled = cookie.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
+                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
                 onClick = { onLogin(cookie) },
             ) { Text(stringResource(Res.string.spotify_sign_in)) }
-            TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel), color = Accent) }
+            TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel), color = LightText) }
         }
     }
 
@@ -168,8 +171,8 @@ class WebAppShell(private val onLanguage: (String) -> Unit) : AppShell {
             Modifier.fillMaxSize().background(Background).statusBarsPadding().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(Res.string.feature_not_on_platform), color = Color.LightGray)
-            TextButton(onClick = host.back) { Text(stringResource(Res.string.cancel), color = Accent) }
+            Text(stringResource(Res.string.feature_not_on_platform), color = SecondaryText)
+            TextButton(onClick = host.back) { Text(stringResource(Res.string.cancel), color = LightText) }
         }
     }
 
@@ -177,41 +180,44 @@ class WebAppShell(private val onLanguage: (String) -> Unit) : AppShell {
     @Composable
     override fun SettingsSections(slot: SettingsSlot, host: ShellHost) {
         when (slot) {
-            SettingsSlot.GENERAL -> {
-                com.sahur.app.ui.screens.CacheStorageSection()
-                com.sahur.app.ui.screens.AdvancedDataSection()
-                com.sahur.app.ui.screens.DriveSyncSection(host.spotifyRepo, host.ytmRepo)
-            }
-            SettingsSlot.AUDIO -> Unit
-            SettingsSlot.GENERAL_DJ -> com.sahur.app.ui.screens.DjSettingsSection()
-            SettingsSlot.AUDIO_SOURCES -> {
-                com.sahur.app.ui.screens.AudioSourcesOrderSection()
+            SettingsSlot.PLAYBACK -> {
                 com.sahur.app.ui.screens.AutoplayRadioSection()
-                com.sahur.app.ui.screens.BlocklistSection()
-                // What Web Audio can do in the page (WebAudioGraph); not normalisation, ReplayGain
-                // or skipping silence, which need the track measured or read first.
+                com.sahur.app.ui.screens.FadeBetweenSongsSection()
+                com.sahur.app.ui.screens.ShuffleSection()
+                com.sahur.app.ui.screens.PreviousButtonSection()
+                com.sahur.app.ui.screens.PauseFadeSection()
+            }
+            SettingsSlot.SOUND -> {
                 com.sahur.app.ui.screens.EqualizerSection()
                 com.sahur.app.ui.screens.AutoEqSection()
                 com.sahur.app.ui.screens.StereoToolsSection()
-                com.sahur.app.ui.screens.FadeBetweenSongsSection()
-                com.sahur.app.ui.screens.PreviousButtonSection()
-                com.sahur.app.ui.screens.ShuffleSection()
-                com.sahur.app.ui.screens.PauseFadeSection()
-                com.sahur.app.ui.screens.DataExportSection()
-                com.sahur.app.ui.screens.ListenBrainzSection()
-                com.sahur.app.ui.screens.LastFmSection()
+            }
+            SettingsSlot.LIBRARY -> {
+                com.sahur.app.ui.screens.BlocklistSection()
+            }
+            SettingsSlot.SOURCES -> {
+                com.sahur.app.ui.screens.AudioSourcesOrderSection()
                 com.sahur.app.ui.screens.InvidiousBackendSection()
                 com.sahur.app.ui.screens.DeezerBackendSection()
                 com.sahur.app.ui.screens.SubsonicBackendSection()
             }
+            SettingsSlot.DATA -> {
+                com.sahur.app.ui.screens.DriveSyncSection(host.spotifyRepo, host.ytmRepo)
+                com.sahur.app.ui.screens.DataExportSection()
+                com.sahur.app.ui.screens.AdvancedDataSection()
+                com.sahur.app.ui.screens.CacheStorageSection()
+            }
+            SettingsSlot.DJ -> com.sahur.app.ui.screens.DjSettingsSection()
+            SettingsSlot.GENERAL -> Unit
+            SettingsSlot.SERVICES -> {
+                com.sahur.app.ui.screens.ListenBrainzSection()
+                com.sahur.app.ui.screens.LastFmSection()
+                WebMcpSection()
+            }
             SettingsSlot.DOWNLOADS -> Text(
-                stringResource(
-                    if (LocalAppServices.current.can(AppServices.Feature.DOWNLOADS)) Res.string.web_downloads_on_server
-                    else Res.string.web_downloads_no_folder
-                ),
-                color = Color.Gray
+                stringResource(if (LocalAppServices.current.can(AppServices.Feature.DOWNLOADS)) Res.string.web_downloads_on_server else Res.string.web_downloads_no_folder),
+                color = SecondaryText
             )
-            SettingsSlot.INTEGRATIONS -> WebMcpSection()
             SettingsSlot.ADVANCED -> {
                 com.sahur.app.ui.screens.DiagnosticsSection(onViewLogs = { host.navigate(Screen.LogViewer) })
                 com.sahur.app.ui.screens.SpotifyHashInspectorSection()

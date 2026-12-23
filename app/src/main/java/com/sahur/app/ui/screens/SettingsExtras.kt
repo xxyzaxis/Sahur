@@ -3,6 +3,9 @@
 
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.DarkSurfaceVariant
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.DarkSurfaceHigh
@@ -27,7 +30,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
+import com.sahur.app.ui.design.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
@@ -71,13 +74,13 @@ internal fun AndroidAutoPreviewSection(context: Context) {
     var path by remember { mutableStateOf(listOf("root")) }
 
     Spacer(modifier = Modifier.height(24.dp))
-    Text(stringResource(R.string.settings_debug), color = Accent, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+    Text(stringResource(R.string.settings_debug), color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
     Card(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(stringResource(R.string.settings_auto_preview), color = Color.White, fontSize = 14.sp)
-                    Text(stringResource(R.string.settings_auto_preview_hint), color = Color.Gray, fontSize = 12.sp)
+                    Text(stringResource(R.string.settings_auto_preview), color = LightText, fontSize = 14.sp)
+                    Text(stringResource(R.string.settings_auto_preview_hint), color = SecondaryText, fontSize = 12.sp)
                 }
                 Switch(checked = enabled, onCheckedChange = { enabled = it; prefs.edit { putBoolean("debug_auto_preview", it) } },
                     colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Accent))
@@ -99,7 +102,7 @@ internal fun AndroidAutoPreviewSection(context: Context) {
                 if (loadingNodes && nodes.isEmpty()) {
                     CircularProgressIndicator(color = Accent, strokeWidth = 2.dp, modifier = Modifier.size(20.dp).padding(vertical = 4.dp))
                 } else if (nodes.isEmpty()) {
-                    Text(stringResource(R.string.settings_auto_preview_empty), color = Color.Gray, fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
+                    Text(stringResource(R.string.settings_auto_preview_empty), color = SecondaryText, fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
                 } else nodes.take(60).forEach { node ->
                     val art = node.imageUrl ?: node.track?.album?.images?.firstOrNull()?.url
                     Row(
@@ -119,15 +122,15 @@ internal fun AndroidAutoPreviewSection(context: Context) {
                                     modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop
                                 )
                             } else {
-                                Text(if (node.browsable) "▸" else "♪", color = Color.Gray, fontSize = 16.sp)
+                                Text(if (node.browsable) "▸" else "♪", color = SecondaryText, fontSize = 16.sp)
                             }
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(node.title, color = Color.White, fontSize = 14.sp, maxLines = 1)
-                            if (node.subtitle.isNotBlank()) Text(node.subtitle, color = Color.Gray, fontSize = 12.sp, maxLines = 1)
+                            Text(node.title, color = LightText, fontSize = 14.sp, maxLines = 1)
+                            if (node.subtitle.isNotBlank()) Text(node.subtitle, color = SecondaryText, fontSize = 12.sp, maxLines = 1)
                         }
-                        if (node.browsable) Text("›", color = Color.Gray, fontSize = 18.sp)
+                        if (node.browsable) Text("›", color = SecondaryText, fontSize = 18.sp)
                     }
                 }
             }
@@ -159,12 +162,12 @@ internal fun TravelMapSection(context: Context) {
         Column(Modifier.padding(16.dp)) {
             Text(
                 stringResource(R.string.travel_maptiler_key),
-                color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
+                color = LightText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 stringResource(R.string.travel_maptiler_key_desc),
-                color = Color.Gray, fontSize = 12.sp
+                color = SecondaryText, fontSize = 12.sp
             )
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
@@ -174,10 +177,10 @@ internal fun TravelMapSection(context: Context) {
                     prefs.edit { putString(com.sahur.app.travel.TravelSettings.KEY_MAPTILER_KEY, mapTilerKey) }
                 },
                 singleLine = true,
-                placeholder = { Text("abcDEF123456", color = Color(0xFF4A5160), fontSize = 13.sp) },
+                placeholder = { Text("abcDEF123456", color = DarkSurfaceVariant, fontSize = 13.sp) },
                 modifier = Modifier.fillMaxWidth(),
                 colors = TextFieldDefaults.colors(
-                    focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                    focusedTextColor = LightText, unfocusedTextColor = LightText,
                     focusedContainerColor = DarkSurfaceHigh, unfocusedContainerColor = DarkSurfaceHigh,
                     focusedIndicatorColor = green, focusedLabelColor = green, cursorColor = green
                 )
@@ -185,7 +188,7 @@ internal fun TravelMapSection(context: Context) {
             Spacer(Modifier.height(8.dp))
             Text(
                 stringResource(if (mapTilerKey.isBlank()) R.string.travel_maptiler_key_off else R.string.travel_maptiler_key_on),
-                color = Color.Gray, fontSize = 11.sp
+                color = SecondaryText, fontSize = 11.sp
             )
         }
     }
@@ -199,12 +202,12 @@ internal fun TravelMapSection(context: Context) {
         Column(Modifier.padding(16.dp)) {
             Text(
                 stringResource(R.string.travel_google_key),
-                color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
+                color = LightText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 stringResource(R.string.travel_google_key_desc),
-                color = Color.Gray, fontSize = 12.sp
+                color = SecondaryText, fontSize = 12.sp
             )
             Spacer(Modifier.height(8.dp))
             var googleKey by remember {
@@ -219,10 +222,10 @@ internal fun TravelMapSection(context: Context) {
                     prefs.edit { putString(com.sahur.app.travel.TravelSettings.KEY_GEOCODING_API_KEY, googleKey) }
                 },
                 singleLine = true,
-                placeholder = { Text("AIzaSy...", color = Color(0xFF4A5160), fontSize = 13.sp) },
+                placeholder = { Text("AIzaSy...", color = DarkSurfaceVariant, fontSize = 13.sp) },
                 modifier = Modifier.fillMaxWidth(),
                 colors = TextFieldDefaults.colors(
-                    focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                    focusedTextColor = LightText, unfocusedTextColor = LightText,
                     focusedContainerColor = DarkSurfaceHigh, unfocusedContainerColor = DarkSurfaceHigh,
                     focusedIndicatorColor = green, focusedLabelColor = green, cursorColor = green
                 )
@@ -233,7 +236,7 @@ internal fun TravelMapSection(context: Context) {
                     stringResource(R.string.travel_google_key_off)
                 else
                     stringResource(R.string.travel_google_key_on),
-                color = Color.Gray, fontSize = 11.sp
+                color = SecondaryText, fontSize = 11.sp
             )
         }
     }

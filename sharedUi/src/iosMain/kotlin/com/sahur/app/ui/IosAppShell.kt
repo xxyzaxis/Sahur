@@ -3,6 +3,9 @@
 
 package com.sahur.app.ui
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.Accent
 import androidx.compose.foundation.background
@@ -13,11 +16,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -98,8 +101,8 @@ class IosAppShell(private val onLanguage: (String) -> Unit) : AppShell {
         DisposableEffect(web) { onDispose { web.stopLoading() } }
         Column(Modifier.fillMaxSize().background(Background).statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel), color = Accent) }
-                TextButton(onClick = onPaste) { Text(stringResource(Res.string.desktop_sign_in_paste_instead), color = Accent) }
+                TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel), color = LightText) }
+                TextButton(onClick = onPaste) { Text(stringResource(Res.string.desktop_sign_in_paste_instead), color = LightText) }
             }
             UIKitView(factory = { web }, modifier = Modifier.fillMaxSize())
         }
@@ -133,7 +136,7 @@ class IosAppShell(private val onLanguage: (String) -> Unit) : AppShell {
         }
         DisposableEffect(web) { onDispose { web.stopLoading() } }
         Column(Modifier.fillMaxSize().background(Background).statusBarsPadding()) {
-            TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel), color = Accent) }
+            TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel), color = LightText) }
             UIKitView(factory = { web }, modifier = Modifier.fillMaxSize())
         }
     }
@@ -146,7 +149,7 @@ class IosAppShell(private val onLanguage: (String) -> Unit) : AppShell {
             Modifier.fillMaxSize().background(Background).statusBarsPadding().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(Res.string.desktop_sign_in_help), color = Color.LightGray)
+            Text(stringResource(Res.string.desktop_sign_in_help), color = SecondaryText)
             OutlinedTextField(
                 value = cookie,
                 onValueChange = { cookie = it.trim() },
@@ -157,10 +160,10 @@ class IosAppShell(private val onLanguage: (String) -> Unit) : AppShell {
             )
             Button(
                 enabled = cookie.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
+                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
                 onClick = { onLogin(cookie) },
             ) { Text(stringResource(Res.string.spotify_sign_in)) }
-            TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel), color = Accent) }
+            TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel), color = LightText) }
         }
     }
 
@@ -185,8 +188,8 @@ class IosAppShell(private val onLanguage: (String) -> Unit) : AppShell {
             Modifier.fillMaxSize().background(Background).statusBarsPadding().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(Res.string.feature_not_on_platform), color = Color.LightGray)
-            TextButton(onClick = host.back) { Text(stringResource(Res.string.cancel), color = Accent) }
+            Text(stringResource(Res.string.feature_not_on_platform), color = SecondaryText)
+            TextButton(onClick = host.back) { Text(stringResource(Res.string.cancel), color = LightText) }
         }
     }
 
@@ -194,37 +197,43 @@ class IosAppShell(private val onLanguage: (String) -> Unit) : AppShell {
     @Composable
     override fun SettingsSections(slot: SettingsSlot, host: ShellHost) {
         when (slot) {
-            SettingsSlot.GENERAL -> {
-                com.sahur.app.ui.screens.CacheStorageSection()
-                com.sahur.app.ui.screens.AdvancedDataSection()
-                com.sahur.app.ui.screens.DriveSyncSection(host.spotifyRepo, host.ytmRepo)
-            }
-            SettingsSlot.AUDIO -> Unit
-            SettingsSlot.GENERAL_DJ -> com.sahur.app.ui.screens.DjSettingsSection()
-            SettingsSlot.AUDIO_SOURCES -> {
-                com.sahur.app.ui.screens.LocalMusicSection()
-                com.sahur.app.ui.screens.AudioSourcesOrderSection()
+            SettingsSlot.PLAYBACK -> {
                 com.sahur.app.ui.screens.AutoplayRadioSection()
-                com.sahur.app.ui.screens.BlocklistSection()
+                com.sahur.app.ui.screens.FadeBetweenSongsSection()
+                com.sahur.app.ui.screens.ShuffleSection()
+                com.sahur.app.ui.screens.PreviousButtonSection()
+                com.sahur.app.ui.screens.PauseFadeSection()
+                com.sahur.app.ui.screens.SkipSilenceSection()
+            }
+            SettingsSlot.SOUND -> {
                 com.sahur.app.ui.screens.NormalizeVolumeSection()
                 com.sahur.app.ui.screens.EqualizerSection()
                 com.sahur.app.ui.screens.AutoEqSection()
                 com.sahur.app.ui.screens.StereoToolsSection()
-                com.sahur.app.ui.screens.FadeBetweenSongsSection()
-                com.sahur.app.ui.screens.PreviousButtonSection()
-                com.sahur.app.ui.screens.ShuffleSection()
-                com.sahur.app.ui.screens.PauseFadeSection()
-                com.sahur.app.ui.screens.SkipSilenceSection()
-                com.sahur.app.ui.screens.DataExportSection()
-                com.sahur.app.ui.screens.ListenBrainzSection()
-                com.sahur.app.ui.screens.LastFmSection()
+            }
+            SettingsSlot.LIBRARY -> {
+                com.sahur.app.ui.screens.LocalMusicSection()
+                com.sahur.app.ui.screens.BlocklistSection()
+            }
+            SettingsSlot.SOURCES -> {
+                com.sahur.app.ui.screens.AudioSourcesOrderSection()
                 com.sahur.app.ui.screens.InvidiousBackendSection()
                 com.sahur.app.ui.screens.DeezerBackendSection()
                 com.sahur.app.ui.screens.SubsonicBackendSection()
             }
+            SettingsSlot.DATA -> {
+                com.sahur.app.ui.screens.DriveSyncSection(host.spotifyRepo, host.ytmRepo)
+                com.sahur.app.ui.screens.DataExportSection()
+                com.sahur.app.ui.screens.AdvancedDataSection()
+                com.sahur.app.ui.screens.CacheStorageSection()
+            }
+            SettingsSlot.DJ -> com.sahur.app.ui.screens.DjSettingsSection()
+            SettingsSlot.GENERAL -> Unit
+            SettingsSlot.SERVICES -> {
+                com.sahur.app.ui.screens.ListenBrainzSection()
+                com.sahur.app.ui.screens.LastFmSection()
+            }
             SettingsSlot.DOWNLOADS -> com.sahur.app.ui.screens.DownloadFolderSection()
-            SettingsSlot.INTEGRATIONS ->
-                Text(stringResource(Res.string.feature_not_on_platform), color = Color.Gray)
             SettingsSlot.ADVANCED -> {
                 com.sahur.app.ui.screens.DiagnosticsSection(onViewLogs = { host.navigate(Screen.LogViewer) })
                 com.sahur.app.ui.screens.SpotifyHashInspectorSection()

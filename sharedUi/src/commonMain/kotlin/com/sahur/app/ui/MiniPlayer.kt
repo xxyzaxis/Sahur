@@ -1,5 +1,9 @@
 package com.sahur.app.ui
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.DarkSurfaceVariant
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurfaceHigh
 import com.sahur.app.ui.theme.Accent
@@ -15,13 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -80,7 +78,7 @@ fun MiniPlayer(
             progress = { progress.coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxWidth().height(2.dp),
             color = Accent,
-            trackColor = Color.Gray.copy(alpha = 0.3f),
+            trackColor = SecondaryText.copy(alpha = 0.3f),
         )
 
         Row(
@@ -94,7 +92,7 @@ fun MiniPlayer(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(AppShape(4.dp)),
-                color = Color.DarkGray
+                color = DarkSurfaceVariant
             ) {
                 if (!imgUrl.isNullOrEmpty()) {
                     AsyncImage(
@@ -105,9 +103,9 @@ fun MiniPlayer(
                     )
                 } else {
                     Icon(
-                        imageVector = Icons.Default.MusicNote,
+                        imageVector = Glyphs.MusicNote,
                         contentDescription = null,
-                        tint = Color.LightGray,
+                        tint = SecondaryText,
                         modifier = Modifier.padding(8.dp)
                     )
                 }
@@ -119,7 +117,7 @@ fun MiniPlayer(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = track.name,
-                    color = Color.White,
+                    color = LightText,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -127,7 +125,7 @@ fun MiniPlayer(
                 )
                 Text(
                     text = track.artists.joinToString(", ") { it.name },
-                    color = Color.LightGray,
+                    color = SecondaryText,
                     fontSize = 12.sp,
                     maxLines = 1,
                     modifier = Modifier.bouncingMarquee()
@@ -154,9 +152,9 @@ fun MiniPlayer(
                 enabled = hasPrevious
             ) {
                 Icon(
-                    imageVector = Icons.Default.SkipPrevious,
+                    imageVector = Glyphs.SkipPrevious,
                     contentDescription = "Previous",
-                    tint = if (hasPrevious) Color.White else Color.Gray,
+                    tint = if (hasPrevious) LightText else SecondaryText,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -171,9 +169,9 @@ fun MiniPlayer(
                     )
                 } else {
                     Icon(
-                        imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                        imageVector = if (isPlaying) Glyphs.Pause else Glyphs.PlayArrow,
                         contentDescription = if (isPlaying) "Pause" else "Play",
-                        tint = Color.White,
+                        tint = LightText,
                         modifier = Modifier.size(28.dp)
                     )
                 }
@@ -185,9 +183,9 @@ fun MiniPlayer(
                 enabled = hasNext
             ) {
                 Icon(
-                    imageVector = Icons.Default.SkipNext,
+                    imageVector = Glyphs.SkipNext,
                     contentDescription = "Next",
-                    tint = if (hasNext) Color.White else Color.Gray,
+                    tint = if (hasNext) LightText else SecondaryText,
                     modifier = Modifier.size(24.dp)
                 )
             }

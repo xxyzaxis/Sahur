@@ -1,6 +1,9 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/screens/SettingsYtmAccount.kt
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.DarkSurface
@@ -18,13 +21,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
+import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -78,26 +81,26 @@ fun YtmAccountSection(shell: AppShell, repo: YtMusicRepository) {
     val scope = rememberCoroutineScope()
     var connecting by remember { mutableStateOf(false) }
     val copied = stringResource(Res.string.ytm_account_copied)
-    Text(stringResource(Res.string.ytm_account), color = Green, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
-    Card(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+    Text(stringResource(Res.string.ytm_account), color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+    FlatCard(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            Text(stringResource(Res.string.ytm_account_desc), color = Color.Gray, fontSize = 12.sp)
+            Text(stringResource(Res.string.ytm_account_desc), color = SecondaryText, fontSize = 12.sp)
             ProblemText()
             val account = session.account
             if (account == null) {
                 Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = { connecting = true }, enabled = !session.busy,
-                    colors = ButtonDefaults.buttonColors(containerColor = Green, contentColor = Color.Black),
+                    colors = ButtonDefaults.buttonColors(containerColor = Green, contentColor = OnAccent),
                 ) { Text(stringResource(if (session.busy) Res.string.ytm_account_checking else Res.string.ytm_account_connect)) }
             } else {
                 Spacer(Modifier.height(8.dp))
-                Text(listOf(account.name, account.handle).filter { it.isNotBlank() }.joinToString(" · "), color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text(listOf(account.name, account.handle).filter { it.isNotBlank() }.joinToString(" · "), color = LightText, fontWeight = FontWeight.SemiBold)
                 val lib = session.library
                 Text(
                     if (session.busy) stringResource(Res.string.ytm_account_checking)
                     else stringResource(Res.string.ytm_account_counts, lib.tracks.size, lib.albums.size, lib.artists.size, lib.playlists.size),
-                    color = Color.Gray, fontSize = 12.sp,
+                    color = SecondaryText, fontSize = 12.sp,
                 )
                 @Composable
                 fun Action(label: String, run: suspend () -> Unit) =
@@ -150,14 +153,14 @@ private fun ConnectDialog(shell: AppShell, onDone: () -> Unit) {
                 Text(stringResource(Res.string.ytm_account_risk), fontSize = 13.sp)
                 ProblemText()
                 if (pasting) {
-                    Text(stringResource(Res.string.ytm_account_paste_help), color = Color.Gray, fontSize = 12.sp)
+                    Text(stringResource(Res.string.ytm_account_paste_help), color = SecondaryText, fontSize = 12.sp)
                     OutlinedTextField(
                         value = cookie, onValueChange = { cookie = it }, singleLine = true,
                         label = { Text(stringResource(Res.string.ytm_account_cookie)) },
                         visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(),
                     )
                 } else {
-                    TextButton(onClick = { pasting = true }) { Text(stringResource(Res.string.ytm_account_paste), color = Color.Gray, fontSize = 12.sp) }
+                    TextButton(onClick = { pasting = true }) { Text(stringResource(Res.string.ytm_account_paste), color = SecondaryText, fontSize = 12.sp) }
                 }
             }
         },

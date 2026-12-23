@@ -56,9 +56,9 @@ fun FollowCoverColor(Url: String?) {
 
 	val Context = LocalPlatformContext.current
 
-	LaunchedEffect(Url, Appearance.IsAccentFromCover) {
+	LaunchedEffect(Url) {
 
-		if (Url.isNullOrBlank() || !Appearance.IsAccentFromCover) {
+		if (Url.isNullOrBlank()) {
 			Appearance.CoverAccent = null
 			return@LaunchedEffect
 		}

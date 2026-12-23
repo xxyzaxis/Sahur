@@ -1,5 +1,8 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkSurface
 import com.sahur.app.ui.theme.DarkSurfaceHigh
@@ -36,13 +39,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -137,7 +137,7 @@ internal fun YtmHomeFeed(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 LazyRow(
                     modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(start = 12.dp, end = 4.dp),
+                    contentPadding = PaddingValues(start = com.sahur.app.ui.design.Space.Page, end = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(home?.moods.orEmpty(), key = { it.id }) { m -> MoodChip(m) { openMood = m } }
@@ -148,9 +148,9 @@ internal fun YtmHomeFeed(
                     onClick = { scope.launch { refreshing = true; repo.ensureHome(seeds, force = true); refreshing = false } }
                 ) {
                     Icon(
-                        Icons.Default.Refresh,
+                        Glyphs.Refresh,
                         contentDescription = stringResource(Res.string.ytm_home_refresh),
-                        tint = if (refreshing) Color.Gray else Green
+                        tint = if (refreshing) SecondaryText else Green
                     )
                 }
             }
@@ -161,7 +161,7 @@ internal fun YtmHomeFeed(
             }
             loaded && !refreshing -> item(key = "failed") {
                 Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(Res.string.ytm_home_load_failed), color = Color.Gray, fontSize = 14.sp)
+                    Text(stringResource(Res.string.ytm_home_load_failed), color = SecondaryText, fontSize = 14.sp)
                     TextButton(onClick = { scope.launch { refreshing = true; repo.ensureHome(seeds, force = true); refreshing = false } }) {
                         Text(stringResource(Res.string.general_retry), color = Green)
                     }
@@ -187,7 +187,7 @@ private fun MoodChip(mood: YtmMood, onClick: () -> Unit) {
         Box(Modifier.width(4.dp).height(34.dp).background(accent))
         Text(
             mood.name,
-            color = Color.White,
+            color = LightText,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
@@ -200,12 +200,12 @@ private fun MoodChip(mood: YtmMood, onClick: () -> Unit) {
 private fun ShelfHeader(text: String) {
     Text(
         text,
-        color = Color.White,
+        color = LightText,
         fontWeight = FontWeight.Bold,
         fontSize = 20.sp,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 10.dp)
+        modifier = Modifier.padding(start = com.sahur.app.ui.design.Space.Page, end = com.sahur.app.ui.design.Space.Page, top = 18.dp, bottom = 10.dp)
     )
 }
 
@@ -224,28 +224,28 @@ private fun YtmShelf(
         ShelfHeader(title)
         when (shelf.kind) {
             "quick_picks", "ranked" -> TrackPages(shelf.tracks, ranked = shelf.kind == "ranked", currentTrackId) { onTrackClick(full, it) }
-            "videos" -> LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            "videos" -> LazyRow(contentPadding = PaddingValues(horizontal = com.sahur.app.ui.design.Space.Page), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 itemsIndexed(shelf.tracks, key = { i, t -> "${t.videoId}$i" }) { i, t ->
                     Card(t.thumbnailUrl, t.title, t.artists.joinToString(", ") { it.name }, width = 240.dp, aspect = 16f / 9f) { onTrackClick(full, i) }
                 }
             }
-            "tracks" -> LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            "tracks" -> LazyRow(contentPadding = PaddingValues(horizontal = com.sahur.app.ui.design.Space.Page), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 itemsIndexed(shelf.tracks, key = { i, t -> "${t.videoId}$i" }) { i, t ->
                     val playing = currentTrackId == "ytm:${t.videoId}"
                     Card(t.thumbnailUrl, t.title, t.artists.joinToString(", ") { it.name }, highlight = playing) { onTrackClick(full, i) }
                 }
             }
-            "albums" -> LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            "albums" -> LazyRow(contentPadding = PaddingValues(horizontal = com.sahur.app.ui.design.Space.Page), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(shelf.albums, key = { it.browseId }) { a ->
                     Card(a.thumbnailUrl, a.title, a.year?.toString().orEmpty()) { onOpenAlbum(a.browseId, a.title) }
                 }
             }
-            "playlists" -> LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            "playlists" -> LazyRow(contentPadding = PaddingValues(horizontal = com.sahur.app.ui.design.Space.Page), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(shelf.playlists, key = { it.playlistId }) { p ->
                     Card(p.thumbnailUrl, p.title, p.author.orEmpty()) { onOpenPlaylist(p.playlistId, p.title) }
                 }
             }
-            "artists" -> LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            "artists" -> LazyRow(contentPadding = PaddingValues(horizontal = com.sahur.app.ui.design.Space.Page), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 items(shelf.artists, key = { it.id }) { a ->
                     Column(
                         Modifier.width(112.dp).clickable { onOpenArtist(a.id, a.name) },
@@ -253,7 +253,7 @@ private fun YtmShelf(
                     ) {
                         Cover(a.thumbnailUrl, Modifier.size(112.dp).clip(CircleShape), px = 336)
                         Spacer(Modifier.height(6.dp))
-                        Text(a.name, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(a.name, color = LightText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -274,7 +274,7 @@ private fun TrackPages(tracks: List<YtmTrack>, ranked: Boolean, currentTrackId: 
             rows = GridCells.Fixed(ROWS_PER_PAGE),
             state = state,
             flingBehavior = rememberSnapFlingBehavior(lazyGridState = state),
-            contentPadding = PaddingValues(horizontal = 8.dp),
+            contentPadding = PaddingValues(horizontal = com.sahur.app.ui.design.Space.Page - 8.dp),
             modifier = Modifier.fillMaxWidth().height(ListRowHeight * ROWS_PER_PAGE)
         ) {
             itemsIndexed(tracks, key = { i, t -> "${t.videoId}$i" }) { i, t ->
@@ -294,15 +294,15 @@ private fun TrackRow(track: YtmTrack, rank: Int?, playing: Boolean, width: Dp, o
         if (rank != null) {
             Text(
                 "$rank",
-                color = if (rank <= 3) Green else Color.LightGray,
+                color = if (rank <= 3) Green else SecondaryText,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp,
                 modifier = Modifier.width(36.dp).padding(start = 12.dp)
             )
         }
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            Text(track.title, color = if (playing) Green else Color.White, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(track.artists.joinToString(", ") { it.name }, color = Color.Gray, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(track.title, color = if (playing) Green else LightText, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(track.artists.joinToString(", ") { it.name }, color = SecondaryText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -320,9 +320,9 @@ private fun Card(
     Column(Modifier.width(width).clickable(onClick = onClick)) {
         Cover(image, Modifier.fillMaxWidth().aspectRatio(aspect).clip(AppShape(8.dp)), px = 456)
         Spacer(Modifier.height(6.dp))
-        Text(title, color = if (highlight) Green else Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(title, color = if (highlight) Green else LightText, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (subtitle.isNotBlank()) {
-            Text(subtitle, color = Color.Gray, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -352,10 +352,10 @@ private fun PlaceholderBox(modifier: Modifier, shape: androidx.compose.ui.graphi
 @Composable
 private fun ShelfPlaceholder(listRows: Boolean) {
     Column(Modifier.padding(top = 18.dp)) {
-        PlaceholderBox(Modifier.padding(start = 16.dp, bottom = 12.dp).width(160.dp).height(20.dp), AppShape(4.dp))
+        PlaceholderBox(Modifier.padding(start = com.sahur.app.ui.design.Space.Page, bottom = 12.dp).width(160.dp).height(20.dp), AppShape(4.dp))
         if (listRows) {
             repeat(ROWS_PER_PAGE) {
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(horizontal = com.sahur.app.ui.design.Space.Page, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     PlaceholderBox(Modifier.size(48.dp), AppShape(4.dp))
                     Column(Modifier.padding(start = 12.dp)) {
                         PlaceholderBox(Modifier.width(180.dp).height(14.dp), AppShape(3.dp))
@@ -365,7 +365,7 @@ private fun ShelfPlaceholder(listRows: Boolean) {
                 }
             }
         } else {
-            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.padding(horizontal = com.sahur.app.ui.design.Space.Page), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 repeat(3) { PlaceholderBox(Modifier.size(152.dp)) }
             }
         }
@@ -390,9 +390,9 @@ private fun YtmGenreView(
         item(key = "header") {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.ytm_home_back), tint = Color.White)
+                    Icon(Glyphs.ArrowBack, contentDescription = stringResource(Res.string.ytm_home_back), tint = LightText)
                 }
-                Text(mood.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                Text(mood.name, color = LightText, fontWeight = FontWeight.Bold, fontSize = 22.sp)
             }
         }
         val g = genre
@@ -401,7 +401,7 @@ private fun YtmGenreView(
                 YtmShelf(shelf, null, { _, _ -> }, { _, _ -> }, { _, _ -> }, onOpenPlaylist)
             }
             loaded -> item(key = "failed") {
-                Text(stringResource(Res.string.ytm_home_load_failed), color = Color.Gray, modifier = Modifier.padding(24.dp))
+                Text(stringResource(Res.string.ytm_home_load_failed), color = SecondaryText, modifier = Modifier.padding(24.dp))
             }
             else -> items(3, key = { "ghost$it" }) { ShelfPlaceholder(listRows = false) }
         }

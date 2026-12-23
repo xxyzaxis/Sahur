@@ -1,6 +1,7 @@
 // sharedUi/src/wasmJsMain/kotlin/com/sahur/app/ui/WebAppServices.kt
 package com.sahur.app.ui
 
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.AppShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -151,7 +152,7 @@ class WebAppServices(
 
     @Composable
     override fun LocalDjSettings() {
-        Text(stringResource(Res.string.feature_not_on_platform), color = androidx.compose.ui.graphics.Color.Gray)
+        Text(stringResource(Res.string.feature_not_on_platform), color = SecondaryText)
     }
 
     override fun chatModel(): ChatModel = chat

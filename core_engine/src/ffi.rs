@@ -24,7 +24,7 @@
 // - `SystemMediaControls*`: the desktop's media controls (feature `media-controls`, not in the iOS
 //   build). On iOS, Now Playing and the remote commands are MPNowPlayingInfoCenter and
 //   MPRemoteCommandCenter, which the app drives itself.
-// - `WindowStyle.darkFrame`: a desktop window's title bar.
+// - `WindowStyle.Frame`: a desktop window's title bar.
 //
 // Memory: every string returned is allocated here and must be handed back to `sahur_free`. A null
 // argument is read as `{}`. Nothing here panics across the boundary: a panic inside a method answers

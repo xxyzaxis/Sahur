@@ -3668,14 +3668,16 @@ pub extern "system" fn Java_com_sahur_app_platform_SecretStore_removeNative<'loc
 }
 
 
-/// JNI Bridge: paints the desktop window's frame in the app's colours (a dark title bar on
-/// Windows; nothing elsewhere). `hwnd` is the window's native handle. Answers whether it took.
+/// JNI Bridge: paints the desktop window's frame in the app's colors (Windows; nothing elsewhere). `hwnd` is the window's native handle. Answers whether it took.
 #[cfg(feature = "window-style")]
 #[no_mangle]
-pub extern "system" fn Java_com_sahur_app_engine_WindowStyle_darkFrameNative<'local>(
+pub extern "system" fn Java_com_sahur_app_engine_WindowStyle_frameNative<'local>(
     _env: EnvUnowned<'local>,
     _class: JClass<'local>,
     hwnd: jlong,
+    caption: jni::sys::jint,
+    text: jni::sys::jint,
+    is_dark: jni::sys::jboolean,
 ) -> jni::sys::jboolean {
-    window_style::dark_frame(hwnd as isize)
+    window_style::frame(hwnd as isize, caption as u32, text as u32, is_dark)
 }

@@ -1,5 +1,8 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.AppShape
 import org.jetbrains.compose.resources.StringResource
 import androidx.compose.foundation.background
@@ -17,14 +20,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,11 +87,11 @@ fun SearchEmptyState(
                     Text(
                         stringResource(Res.string.search_recent),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Color.White,
+                        color = LightText,
                         modifier = Modifier.weight(1f)
                     )
                     TextButton(onClick = onClearRecent) {
-                        Text(stringResource(Res.string.search_recent_clear), color = Color.LightGray)
+                        Text(stringResource(Res.string.search_recent_clear), color = SecondaryText)
                     }
                 }
             }
@@ -103,20 +103,20 @@ fun SearchEmptyState(
                         .padding(start = 16.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.History, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(20.dp))
+                    Icon(Glyphs.History, contentDescription = null, tint = SecondaryText, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(16.dp))
                     Text(
                         q,
-                        color = Color.White,
+                        color = LightText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = { onRecentRemove(q) }) {
                         Icon(
-                            Icons.Default.Close,
+                            Glyphs.Close,
                             contentDescription = stringResource(Res.string.search_recent_remove, q),
-                            tint = Color.Gray,
+                            tint = SecondaryText,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -129,7 +129,7 @@ fun SearchEmptyState(
             Text(
                 stringResource(Res.string.search_browse),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = Color.White,
+                color = LightText,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
         }
@@ -159,7 +159,7 @@ private fun CategoryTile(cat: SearchCategory, onClick: (SearchCategory) -> Unit,
     ) {
         Text(
             stringResource(cat.label),
-            color = Color.White,
+            color = LightText,
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

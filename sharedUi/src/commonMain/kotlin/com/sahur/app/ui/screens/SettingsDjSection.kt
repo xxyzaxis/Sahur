@@ -1,6 +1,10 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/screens/SettingsDjSection.kt
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.design.Glyphs
+import com.sahur.app.ui.theme.LightText
+import com.sahur.app.ui.theme.SecondaryText
+import com.sahur.app.ui.theme.OnAccent
 import com.sahur.app.ui.theme.AppShape
 import com.sahur.app.ui.theme.DarkBackground
 import com.sahur.app.ui.theme.DarkSurface
@@ -15,12 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
+import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -33,9 +35,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
-import androidx.compose.material3.Switch
+import com.sahur.app.ui.design.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sahur.app.ui.design.TextButton
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -63,7 +65,7 @@ private fun voiceDotColor(l: com.sahur.app.dj.DjProviders.Latency?): Color =
         com.sahur.app.dj.DjProviders.Latency.OK -> Color(0xFFFFC107)
         com.sahur.app.dj.DjProviders.Latency.SLOW -> Color(0xFFFF7043)
         com.sahur.app.dj.DjProviders.Latency.DOWN -> Color(0xFFE53935)
-        else -> Color.Gray
+        else -> SecondaryText
     }
 
 /**
@@ -89,22 +91,22 @@ fun DjSettingsSection() {
                 // DJ AI section.
                 Text(
                     text = stringResource(Res.string.settings_dj),
-                    color = Accent,
-                    fontSize = 14.sp,
+                    color = LightText,
+                    fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
-                Card(
+                FlatCard(
                     colors = CardDefaults.cardColors(containerColor = DarkSurface),
                     shape = AppShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text(stringResource(Res.string.settings_dj_mode), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(Res.string.settings_dj_mode), color = LightText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(modifier = Modifier.height(4.dp))
                         // The desktop's local mode is a model on the computer, not Gemini Nano.
                         val desktop = platform.kind == com.sahur.app.ui.AppPlatform.Kind.DESKTOP
-                        Text(stringResource(if (desktop) Res.string.settings_dj_mode_desc_desktop else Res.string.settings_dj_mode_desc), color = Color.Gray, fontSize = 12.sp)
+                        Text(stringResource(if (desktop) Res.string.settings_dj_mode_desc_desktop else Res.string.settings_dj_mode_desc), color = SecondaryText, fontSize = 12.sp)
                         Spacer(modifier = Modifier.height(8.dp))
 
                         val djModes = listOf(
@@ -129,7 +131,7 @@ fun DjSettingsSection() {
                                     colors = RadioButtonDefaults.colors(selectedColor = Accent)
                                 )
                                 Spacer(modifier = Modifier.padding(start = 12.dp))
-                                Text(name, color = Color.White, fontSize = 15.sp)
+                                Text(name, color = LightText, fontSize = 15.sp)
                             }
                         }
 
@@ -137,7 +139,7 @@ fun DjSettingsSection() {
                             Spacer(modifier = Modifier.height(12.dp))
 
                             // AI provider: free/keyless list plus a latency indicator and add/remove controls.
-                            Text(stringResource(Res.string.settings_dj_provider), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(Res.string.settings_dj_provider), color = LightText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                             Spacer(modifier = Modifier.height(6.dp))
                             var providersVersion by remember { mutableIntStateOf(0) }
                             val djProviders = remember(providersVersion) { com.sahur.app.dj.DjProviders.visibleProviders(platform) }
@@ -172,16 +174,16 @@ fun DjSettingsSection() {
                                         com.sahur.app.dj.DjProviders.Latency.OK -> Color(0xFFFFC107)
                                         com.sahur.app.dj.DjProviders.Latency.SLOW -> Color(0xFFFF7043)
                                         com.sahur.app.dj.DjProviders.Latency.DOWN -> Color(0xFFE53935)
-                                        else -> Color.Gray
+                                        else -> SecondaryText
                                     }
                                     Text("●", color = dotColor, fontSize = 12.sp)
                                     Spacer(modifier = Modifier.padding(start = 8.dp))
-                                    Text(p.label, color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                                    Text(p.label, color = LightText, fontSize = 14.sp, modifier = Modifier.weight(1f))
                                     TextButton(onClick = {
                                         com.sahur.app.dj.DjProviders.removeProvider(platform, p)
                                         providersVersion++
                                     }) {
-                                        Text(stringResource(Res.string.settings_dj_remove), color = Color.Gray, fontSize = 12.sp)
+                                        Text(stringResource(Res.string.settings_dj_remove), color = SecondaryText, fontSize = 12.sp)
                                     }
                                 }
                             }
@@ -222,8 +224,8 @@ fun DjSettingsSection() {
 
                             Spacer(modifier = Modifier.height(12.dp))
                             val djFieldColors = TextFieldDefaults.colors(
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White,
+                                focusedTextColor = LightText,
+                                unfocusedTextColor = LightText,
                                 focusedContainerColor = DarkBackground,
                                 unfocusedContainerColor = DarkBackground
                             )
@@ -254,7 +256,7 @@ fun DjSettingsSection() {
                                 colors = djFieldColors
                             )
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text(stringResource(Res.string.settings_dj_api_desc), color = Color.Gray, fontSize = 12.sp)
+                            Text(stringResource(Res.string.settings_dj_api_desc), color = SecondaryText, fontSize = 12.sp)
                         }
 
                         if (djMode == "local") {
@@ -264,14 +266,14 @@ fun DjSettingsSection() {
 
                         // DJ voice (hybrid: native TTS plus an optional cloud endpoint).
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text(stringResource(Res.string.settings_dj_voice), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(Res.string.settings_dj_voice), color = LightText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         // Said, not hidden: the settings stay, and apply once there is a voice.
                         if (!services.can(com.sahur.app.ui.AppServices.Feature.DJ_VOICE)) {
-                            Text(stringResource(Res.string.settings_dj_voice_none), color = Color.Gray, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                            Text(stringResource(Res.string.settings_dj_voice_none), color = SecondaryText, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
                         }
                         val djVoiceFieldColors = TextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
+                            focusedTextColor = LightText,
+                            unfocusedTextColor = LightText,
                             focusedContainerColor = DarkBackground,
                             unfocusedContainerColor = DarkBackground
                         )
@@ -286,7 +288,7 @@ fun DjSettingsSection() {
                             modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(stringResource(Res.string.settings_dj_voice_enabled), color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                            Text(stringResource(Res.string.settings_dj_voice_enabled), color = LightText, fontSize = 14.sp, modifier = Modifier.weight(1f))
                             Switch(
                                 checked = djVoiceEnabled,
                                 onCheckedChange = {
@@ -456,7 +458,7 @@ fun DjSettingsSection() {
                                         }
                                     }
                                 }
-                                Text(stringResource(Res.string.settings_dj_tts_edge_note), color = Color.Gray, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                                Text(stringResource(Res.string.settings_dj_tts_edge_note), color = SecondaryText, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
                             }
                             // Google Translate: voice per language (no voice selection), free and tokenless.
                             "gtranslate" -> {
@@ -468,7 +470,7 @@ fun DjSettingsSection() {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text("●", color = voiceDotColor(gtHealth.value), fontSize = 12.sp)
                                     Spacer(Modifier.width(8.dp))
-                                    Text(stringResource(Res.string.settings_dj_tts_gtranslate_note), color = Color.Gray, fontSize = 12.sp)
+                                    Text(stringResource(Res.string.settings_dj_tts_gtranslate_note), color = SecondaryText, fontSize = 12.sp)
                                 }
                             }
                             // OpenAI voices (keyless Pollinations or own OpenAI) plus the endpoint fields.
@@ -529,7 +531,7 @@ fun DjSettingsSection() {
                                 if (djTtsEngine == "pollinations") {
                                     Text(
                                         stringResource(Res.string.settings_dj_tts_pollinations_note),
-                                        color = Color.Gray, fontSize = 12.sp,
+                                        color = SecondaryText, fontSize = 12.sp,
                                         modifier = Modifier.padding(top = 4.dp)
                                     )
                                 } else {
@@ -567,20 +569,20 @@ fun DjSettingsSection() {
                                 voice.preview(onDone = { previewLoading = false })
                             },
                             enabled = !previewLoading,
-                            colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
+                            colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             if (previewLoading) {
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(18.dp),
                                     strokeWidth = 2.dp,
-                                    color = Color.Black
+                                    color = LightText
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(stringResource(Res.string.common_loading), color = Color.Black, fontSize = 14.sp)
+                                Text(stringResource(Res.string.common_loading), color = LightText, fontSize = 14.sp)
                             } else {
                                 Icon(
-                                    Icons.Filled.PlayArrow,
+                                    Glyphs.PlayArrow,
                                     contentDescription = null,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -591,7 +593,7 @@ fun DjSettingsSection() {
 
                         // Automatic DJ source (favorites / balanced / discover).
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text(stringResource(Res.string.settings_dj_auto_source), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(Res.string.settings_dj_auto_source), color = LightText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         var djAutoSource by remember { mutableStateOf(prefs.getString(com.sahur.app.dj.DjSettings.KEY_AUTO_SOURCE) ?: "balanced") }
                         val djAutoSources = listOf(
                             "favorites" to stringResource(Res.string.dj_auto_source_favorites),
@@ -615,7 +617,7 @@ fun DjSettingsSection() {
                                     colors = RadioButtonDefaults.colors(selectedColor = Accent)
                                 )
                                 Spacer(modifier = Modifier.padding(start = 12.dp))
-                                Text(name, color = Color.White, fontSize = 14.sp)
+                                Text(name, color = LightText, fontSize = 14.sp)
                             }
                         }
                     }
