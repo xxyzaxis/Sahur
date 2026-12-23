@@ -28,6 +28,8 @@ object ShellState {
 
 	var Window by mutableStateOf<WindowActions?>(null)
 	var IsTyping: () -> Boolean = { false }
+	var IsTaskbarWheelOn by mutableStateOf(true)
+	var CanUseTaskbar by mutableStateOf(false)
 	var CanFloat by mutableStateOf(false)
 	var IsFloating by mutableStateOf(false)
 	var IsPaletteOpen by mutableStateOf(false)

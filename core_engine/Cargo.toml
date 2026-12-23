@@ -36,7 +36,7 @@ media-controls = ["dep:souvlaki"]
 secure-store = ["dep:keyring"]
 # The desktop window's frame in the app's colours (src/window_style.rs): a dark title bar on Windows
 # through DWM. Nothing on Linux and macOS, whose frames follow the system's theme.
-window-style = ["dep:windows-sys", "dep:rfd"]
+window-style = ["dep:windows-sys", "dep:windows", "dep:rfd"]
 
 [dependencies]
 # JNI bridge with Android
@@ -164,6 +164,7 @@ rquickjs-sys = { version = "0.15.0", features = ["bindgen"] }
 # DwmSetWindowAttribute for the dark title bar (feature window-style). 0.59 is already in the lock
 # through keyring and cpal.
 windows-sys = { version = "0.59", optional = true, features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_System_Com", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "0.54", optional = true, features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_Threading", "Win32_UI_Accessibility", "Win32_UI_WindowsAndMessaging"] }
 rfd = { version = "0.15", optional = true, default-features = false }
 
 [target.'cfg(target_os = "ios")'.dependencies]

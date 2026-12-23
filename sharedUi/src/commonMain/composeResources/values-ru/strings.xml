@@ -978,4 +978,6 @@
     <string name="drop_here">Бросьте песни, чтобы включить, или папки, чтобы добавить</string>
     <string name="drop_added">Папка добавлена в медиатеку</string>
     <string name="drop_nothing">Среди этих файлов нет песен</string>
+    <string name="taskbar_wheel">Прокрутка на панели задач</string>
+    <string name="taskbar_wheel_desc">Наведите на Сахур в панели задач и крутите колесо, чтобы менять громкость.</string>
 </resources>

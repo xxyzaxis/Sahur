@@ -338,4 +338,13 @@ fun PlaybackSection() {
 		}
 	}
 
+	if (com.sahur.app.ui.shell.ShellState.CanUseTaskbar) SettingsGroup(stringResource(Res.string.shell_volume)) {
+		SettingSwitchRow(stringResource(Res.string.taskbar_wheel), stringResource(Res.string.taskbar_wheel_desc), com.sahur.app.ui.shell.ShellState.IsTaskbarWheelOn) {
+
+			com.sahur.app.ui.shell.ShellState.IsTaskbarWheelOn = it
+			Store.putBoolean("taskbar_wheel", it)
+
+		}
+	}
+
 }

@@ -30,6 +30,8 @@ pub mod ffi;
 pub mod media_controls;
 #[cfg(feature = "window-style")]
 pub mod window_style;
+#[cfg(feature = "window-style")]
+pub mod taskbar_wheel;
 pub mod music_folders;
 #[cfg(feature = "secure-store")]
 pub mod secrets;
@@ -3693,6 +3695,18 @@ pub extern "system" fn Java_com_sahur_app_engine_WindowStyle_installNative<'loca
 #[no_mangle]
 pub extern "system" fn Java_com_sahur_app_engine_WindowStyle_grabNative<'local>(_env: EnvUnowned<'local>, _class: JClass<'local>, hwnd: jlong, action: jni::sys::jint) {
     window_style::grab(hwnd as isize, action as u32)
+}
+
+#[cfg(feature = "window-style")]
+#[no_mangle]
+pub extern "system" fn Java_com_sahur_app_engine_WindowStyle_nextTurnNative<'local>(_env: EnvUnowned<'local>, _class: JClass<'local>) -> jni::sys::jint {
+    taskbar_wheel::next()
+}
+
+#[cfg(feature = "window-style")]
+#[no_mangle]
+pub extern "system" fn Java_com_sahur_app_engine_WindowStyle_wheelNative<'local>(_env: EnvUnowned<'local>, _class: JClass<'local>, is_on: jni::sys::jboolean) {
+    taskbar_wheel::enable(is_on)
 }
 
 #[cfg(feature = "window-style")]

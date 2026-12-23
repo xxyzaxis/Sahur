@@ -1268,4 +1268,6 @@
     <string name="drop_here">Suelta canciones para oírlas o carpetas para añadirlas</string>
     <string name="drop_added">Carpeta añadida a la biblioteca</string>
     <string name="drop_nothing">No hay canciones en lo que has soltado</string>
+    <string name="taskbar_wheel">Rueda en la barra de tareas</string>
+    <string name="taskbar_wheel_desc">Apunta a Сахур en la barra de tareas y gira la rueda para cambiar el volumen.</string>
 </resources>

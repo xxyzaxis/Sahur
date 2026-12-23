@@ -1269,4 +1269,6 @@
     <string name="drop_here">Drop songs to play them, or folders to add them</string>
     <string name="drop_added">Folder added to your library</string>
     <string name="drop_nothing">There are no songs in what you dropped</string>
+    <string name="taskbar_wheel">Scroll on the taskbar</string>
+    <string name="taskbar_wheel_desc">Point at Сахур in the taskbar and turn the mouse wheel to change the volume.</string>
 </resources>

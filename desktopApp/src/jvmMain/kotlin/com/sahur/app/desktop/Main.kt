@@ -352,6 +352,16 @@ fun main(args: Array<String>) {
             }
             // The window's native handle is what Windows attaches the media overlay to.
             val handle = window.windowHandle
+			LaunchedEffect(Unit) {
+
+				com.sahur.app.ui.shell.ShellState.CanUseTaskbar = com.sahur.app.engine.WindowStyle.IsWindows
+				com.sahur.app.ui.shell.ShellState.IsTaskbarWheelOn = appPlatform.prefs().getBoolean("taskbar_wheel", true)
+				com.sahur.app.engine.WindowStyle.ListenToTaskbar { Turn ->
+					scope.launch { controller.SetVolume(((controller.Volume?.value ?: 1f) + Turn / 120f * .05f).coerceIn(0f, 1f)) }
+				}
+
+			}
+			LaunchedEffect(com.sahur.app.ui.shell.ShellState.IsTaskbarWheelOn) { com.sahur.app.engine.WindowStyle.SetTaskbarWheel(com.sahur.app.ui.shell.ShellState.IsTaskbarWheelOn) }
 			LaunchedEffect(handle) {
 
 				if (!com.sahur.app.engine.WindowStyle.Install(handle) && System.getProperty("sahur.topbar") == null) return@LaunchedEffect

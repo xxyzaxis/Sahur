@@ -1265,4 +1265,6 @@
     <string name="drop_here">曲をドロップで再生、フォルダーで追加</string>
     <string name="drop_added">フォルダーを追加しました</string>
     <string name="drop_nothing">曲が見つかりませんでした</string>
+    <string name="taskbar_wheel">タスクバーでスクロール</string>
+    <string name="taskbar_wheel_desc">タスクバーのСахурにポインターを合わせてホイールを回すと音量が変わります。</string>
 </resources>
