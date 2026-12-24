@@ -1,3 +1,4 @@
+- A new installer and updater: smaller, cleaner, in English and Russian, in light and dark. A sun crosses the sky as the download goes, with its speed and the time left.
 - Space always plays and pauses. Before, it could minimize the window again after you had used the minimize button.
 - Click the song's name to open its album, or the playlist it is playing from. Click the cover for the full player.
 - Every artist is a link of their own, and links underline when you point at them.

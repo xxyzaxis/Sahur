@@ -8,422 +8,457 @@
 		@font-face { font-family: "Sofia Sans"; font-weight: 400; src: url("/400.ttf"); }
 		@font-face { font-family: "Sofia Sans"; font-weight: 500; src: url("/500.ttf"); }
 		@font-face { font-family: "Sofia Sans"; font-weight: 700; src: url("/700.ttf"); }
-		@font-face { font-family: "Sofia Sans"; font-weight: 800; src: url("/800.ttf"); }
+
+		:root {
+			color-scheme: dark;
+			--sky: #141416; --panel: #1C1C1E; --divider: #2E2E31; --land: #1E1D20; --dot: #66626A;
+			--text: #F2F2F5; --secondary: #BCBDC4; --muted: #A0A2AA;
+			--border: #333336; --border-strong: #48484C; --hover: rgba(255, 255, 255, .06);
+			--button: #F2F2F5; --button-hover: #D9D9DC; --button-text: #141416;
+			--accent: #FF4D57; --warning: #FFB340; --danger: #FF8290; --danger-text: #141416; --knob: #141416;
+		}
+
+		@media (prefers-color-scheme: light) {
+			:root {
+				color-scheme: light;
+				--sky: #F3F3F6; --panel: #FFFFFF; --divider: #E5E7EB; --land: #FFFFFF; --dot: #A9A6B2;
+				--text: #17171B; --secondary: #54545E; --muted: #666671;
+				--border: #D9DCE2; --border-strong: #B4BAC5; --hover: rgba(23, 23, 27, .05);
+				--button: #17171B; --button-hover: #33333A; --button-text: #FFFFFF;
+				--accent: #D92F3A; --warning: #8A5300; --danger: #B0243A; --danger-text: #FFFFFF; --knob: #FFFFFF;
+			}
+		}
 
 		* { box-sizing: border-box; margin: 0; }
 
 		html, body {
 			height: 100%;
 			overflow: hidden;
-			background: #0F1115;
-			color: #EEF0F3;
-			font: 400 16px/1.45 "Sofia Sans", "Segoe UI", sans-serif;
+			background: var(--panel);
+			color: var(--text);
+			font: 400 14px/20px "Sofia Sans", "Segoe UI", sans-serif;
 			user-select: none;
 			cursor: default;
 		}
 
-		button {
-			border: 0;
-			background: none;
-			color: inherit;
-			font: inherit;
-			cursor: default;
-		}
-
+		button { border: 0; background: none; color: inherit; font: inherit; cursor: default; }
 		:focus { outline: none; }
-		:focus-visible { outline: 2px solid #EEF0F3; outline-offset: 3px; }
+		:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 		[hidden] { display: none !important; }
 
-		.sky {
-			position: absolute;
-			inset: 0 0 auto;
-			height: 316px;
-			overflow: hidden;
-		}
+		canvas { position: absolute; left: 0; top: 0; width: 560px; height: 196px; background: var(--sky); }
+		.edge { position: absolute; left: 0; right: 0; top: 196px; height: 1px; background: var(--divider); }
 
-		.ring {
-			position: absolute;
-			left: 620px;
-			top: 316px;
-			border-radius: 50%;
-			transform: translate(-50%, -50%) scale(calc(.72 + var(--rise) * .28));
-			transition: transform .5s cubic-bezier(.2, .7, .2, 1);
-		}
+		header { position: absolute; inset: 0 0 auto; height: 36px; display: flex; align-items: center; padding-left: 14px; z-index: 2; }
+		header span { flex: 1; color: var(--muted); font-size: 12px; font-weight: 500; }
+		header button { width: 44px; height: 32px; align-self: start; display: grid; place-items: center; color: var(--secondary); }
+		header button:hover { background: var(--hover); }
+		header button[data-do="close"]:hover { background: #C42B1C; color: #FFFFFF; }
+		header button:focus-visible { outline-offset: -3px; }
+		svg { fill: none; stroke: currentColor; stroke-width: 1.25; }
 
-		.ring:nth-child(1) { width: 760px; height: 760px; background: #12141A; }
-		.ring:nth-child(2) { width: 580px; height: 580px; background: #161920; }
-		.ring:nth-child(3) { width: 420px; height: 420px; background: #1C1F27; }
+		main { position: absolute; inset: 197px 0 0; padding: 25px 32px 26px; }
+		.icon { position: absolute; left: 32px; top: 25px; width: 44px; height: 44px; border-radius: 10px; box-shadow: 0 0 0 1px var(--border); }
 
-		.sun {
-			position: absolute;
-			left: 490px;
-			top: 186px;
-			width: 260px;
-			height: 260px;
-			border-radius: 50%;
-			background: #FF4D57;
-			transform: translateY(calc((1 - var(--rise)) * 130px));
-			transition: transform .5s cubic-bezier(.2, .7, .2, 1), background-color .4s;
-		}
+		.screen { height: 100%; padding-left: 60px; display: flex; flex-direction: column; animation: enter .32s cubic-bezier(.2, .8, .2, 1) both; }
+		@keyframes enter { from { opacity: 0; transform: translateY(6px); } }
 
-		.horizon {
-			position: absolute;
-			left: 0;
-			right: 0;
-			top: 315px;
-			height: 3px;
-			background: #20242C;
-		}
+		h1 { font-size: 21px; line-height: 24px; font-weight: 700; letter-spacing: -.005em; }
+		.detail { color: var(--secondary); margin-top: 4px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+		.note { color: var(--muted); font-size: 13px; line-height: 19px; margin-top: 4px; }
 
-		.horizon i {
-			display: block;
-			height: 100%;
-			background: #FF4D57;
-			transform: scaleX(var(--done));
-			transform-origin: left;
-			transition: transform .3s linear, background-color .4s;
-		}
+		.actions { display: flex; justify-content: flex-end; gap: 10px; margin: auto 0 0 -60px; }
+		.actions .link { margin-right: auto; margin-left: -10px; }
 
-		.bars { position: absolute; left: 430px; top: 340px; width: 380px; }
+		.action { height: 38px; min-width: 92px; padding: 0 18px; border-radius: 6px; font-weight: 500; transition: background-color .12s, transform .12s; }
+		.action:active { transform: scale(.98); }
+		.primary { min-width: 120px; padding: 0 20px; background: var(--button); color: var(--button-text); }
+		.primary:hover { background: var(--button-hover); }
+		.primary.danger { background: var(--danger); color: var(--danger-text); }
+		.plain { box-shadow: inset 0 0 0 1px var(--border-strong); }
+		.plain:hover, .link:hover { background: var(--hover); }
+		.link { min-width: 0; padding: 0 10px; color: var(--secondary); }
 
-		.bars i {
-			display: block;
-			height: 24px;
-			margin: 0 auto 18px;
-			background: #D4121C;
-			clip-path: inset(0 calc((1 - var(--rise)) * 30%) round 12px);
-			transition: clip-path .5s cubic-bezier(.2, .7, .2, 1), background-color .4s;
-		}
+		.rail { height: 6px; border-radius: 3px; background: var(--divider); margin-top: 26px; overflow: hidden; }
+		.rail i { display: block; height: 100%; border-radius: 3px; background: var(--accent); width: max(6px, calc(var(--done) * 100%)); transition: width .25s linear; }
 
-		.bars i:nth-child(1) { width: 380px; }
-		.bars i:nth-child(2) { width: 252px; }
-		.bars i:nth-child(3) { width: 124px; }
+		label { display: flex; align-items: center; gap: 12px; height: 32px; font-weight: 500; }
+		.lone { margin-top: 18px; width: fit-content; }
 
-		body[data-screen="progress"] .bars i { animation: play 1.1s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
-		body[data-screen="progress"] .bars i:nth-child(2) { animation-duration: .78s; animation-delay: -.3s; }
-		body[data-screen="progress"] .bars i:nth-child(3) { animation-duration: .6s; animation-delay: -.5s; }
+		input { appearance: none; flex: none; position: relative; width: 34px; height: 20px; border-radius: 10px; background: var(--border-strong); transition: background-color .15s; }
+		input::after { content: ""; position: absolute; left: 2.5px; top: 2.5px; width: 15px; height: 15px; border-radius: 50%; background: #FFFFFF; transition: transform .22s cubic-bezier(.3, 1.4, .5, 1), background-color .15s; }
+		input:checked { background: var(--accent); }
+		input:checked::after { transform: translateX(14px); background: var(--knob); }
+		#data:checked { background: var(--danger); }
 
-		@keyframes play {
-			0% { clip-path: inset(0 31% round 12px); }
-			35% { clip-path: inset(0 9% round 12px); }
-			60% { clip-path: inset(0 22% round 12px); }
-			100% { clip-path: inset(0 0% round 12px); }
-		}
+		#options { padding-left: 60px; }
+		.folder { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+		.folder output { flex: 1; min-width: 0; color: var(--secondary); font-size: 13px; line-height: 17px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+		.folder button { height: 30px; min-width: 0; padding: 0 12px; font-size: 13px; }
+		.problem { color: var(--danger); font-size: 13px; line-height: 17px; margin-top: 2px; }
+		.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; margin-top: 8px; font-size: 13px; }
 
-		body[data-screen="failed"] .sun, body[data-screen="failed"] .bars i { background: #2B303A; }
-		body[data-gone] .bars i { background: #20242C; }
-		body[data-screen="failed"] .horizon i { background: #9BA2AE; }
-
-		header {
-			position: absolute;
-			inset: 0 0 auto;
-			height: 56px;
-			padding: 0 12px 0 28px;
-			display: flex;
-			align-items: center;
-			z-index: 3;
-		}
-
-		header img { width: 22px; height: 22px; margin-right: 10px; }
-		header span { flex: 1; color: #9BA2AE; font-size: 14px; }
-
-		header button {
-			width: 36px;
-			height: 32px;
-			border-radius: 10px;
-			display: grid;
-			place-items: center;
-			color: #9BA2AE;
-		}
-
-		header button:hover { background: #2B303A; color: #EEF0F3; }
-		header button:focus-visible { outline-offset: -2px; }
-
-		svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-
-		.screen > * { animation: enter .45s cubic-bezier(.2, .7, .2, 1) both; }
-
-		@keyframes enter {
-			from { opacity: 0; transform: translateY(10px); }
-		}
-
-		.above {
-			position: absolute;
-			left: 48px;
-			bottom: calc(100% - 288px);
-			width: 420px;
-		}
-
-		.below {
-			position: absolute;
-			left: 48px;
-			top: 350px;
-			width: 420px;
-			animation-delay: .05s !important;
-		}
-
-		h1 { font-size: 92px; font-weight: 800; line-height: .95; letter-spacing: -.035em; margin-left: -5px; }
-		h1.phrase { font-size: 52px; line-height: 1; letter-spacing: -.025em; margin-left: -2px; }
-		h1.number { font-size: 124px; font-variant-numeric: tabular-nums; line-height: .8; }
-		h1.number small { font-size: 56px; font-weight: 700; letter-spacing: 0; margin-left: 4px; color: #9BA2AE; }
-		.above p { color: #9BA2AE; font-size: 18px; line-height: 1.4; margin-top: 14px; max-width: 380px; }
-
-		.primary {
-			height: 60px;
-			min-width: 212px;
-			padding: 0 36px;
-			border-radius: 18px;
-			background: #FF4D57;
-			color: #0F1115;
-			font-size: 20px;
-			font-weight: 700;
-			transition: background-color .15s, transform .15s;
-		}
-
-		.primary:hover { background: #FF6B73; }
-		.primary:active { transform: scale(.975); }
-
-		.quiet {
-			height: 60px;
-			padding: 0 20px;
-			margin-left: 8px;
-			border-radius: 18px;
-			color: #C9CDD5;
-			font-size: 17px;
-			font-weight: 500;
-			transition: background-color .15s;
-		}
-
-		.quiet:hover { background: #171A20; color: #EEF0F3; }
-		body[data-gone] #leave { margin: 0; padding: 0 40px; background: #20242C; color: #EEF0F3; }
-		body[data-gone] #leave:hover { background: #2B303A; }
-		.quiet.alone { height: 44px; margin: 12px 0 0 -20px; }
-
-		.below p { color: #9BA2AE; font-size: 15px; margin-top: 18px; overflow-wrap: anywhere; }
-		.below p.stage { margin: 0; color: #EEF0F3; font-size: 20px; font-weight: 500; }
-
-		.sheet {
-			position: absolute;
-			inset: 0 0 0 auto;
-			width: 400px;
-			padding: 76px 28px 28px;
-			background: #171A20;
-			z-index: 2;
-			transform: translateX(100%);
-			visibility: hidden;
-			transition: transform .32s cubic-bezier(.2, .7, .2, 1), visibility 0s .32s;
-		}
-
-		.sheet.open { transform: none; visibility: visible; transition-delay: 0s; }
-		.sheet h2 { font-size: 15px; font-weight: 500; color: #9BA2AE; margin-bottom: 8px; }
-
-		.folder {
-			display: flex;
-			align-items: center;
-			gap: 12px;
-			padding: 12px 12px 12px 16px;
-			border-radius: 16px;
-			background: #20242C;
-		}
-
-		.folder output { flex: 1; min-width: 0; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-		.folder button { height: 38px; padding: 0 16px; border-radius: 12px; background: #2F3540; font-size: 15px; font-weight: 500; }
-		.folder button:hover { background: #3A414E; }
-		.problem { color: #FF8A91; font-size: 14px; margin: 8px 0 0 2px; }
-
-		.choices { margin-top: 18px; }
-
-		label { display: flex; align-items: center; min-height: 56px; font-size: 17px; }
-		label span { flex: 1; }
-		label small { display: block; color: #9BA2AE; font-size: 14px; line-height: 1.35; }
-
-		input {
-			appearance: none;
-			flex: none;
-			position: relative;
-			width: 46px;
-			height: 28px;
-			border-radius: 14px;
-			background: #2F3540;
-			transition: background-color .18s;
-		}
-
-		input::after {
-			content: "";
-			position: absolute;
-			left: 4px;
-			top: 4px;
-			width: 20px;
-			height: 20px;
-			border-radius: 50%;
-			background: #9BA2AE;
-			transition: transform .18s cubic-bezier(.2, .7, .2, 1), background-color .18s;
-		}
-
-		input:checked { background: #FF4D57; }
-		input:checked::after { transform: translateX(18px); background: #0F1115; }
-
-		.erase { width: 330px; margin-bottom: 14px; min-height: 48px; }
-
-		@media (prefers-reduced-motion: reduce) {
-			*, *::after { animation: none !important; transition: none !important; }
-		}
-
-		@media (forced-colors: active) {
-			input::after, .sun, .bars i, .horizon i { forced-color-adjust: none; }
-			button, input { border: 1px solid ButtonText; }
-		}
+		@media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+		@media (forced-colors: active) { button, input { border: 1px solid ButtonText; } input::after, .rail i { forced-color-adjust: none; } }
 	</style>
 </head>
-<body style="--rise: .12; --done: 0">
-	<div aria-hidden="true">
-		<div class="sky">
-			<div class="ring"></div>
-			<div class="ring"></div>
-			<div class="ring"></div>
-			<div class="sun"></div>
-		</div>
-		<div class="horizon"><i></i></div>
-		<div class="bars"><i></i><i></i><i></i></div>
-	</div>
+<body style="--done: 0">
+	<canvas id="scene" aria-hidden="true"></canvas>
+	<div class="edge"></div>
 
 	<header>
-		<img src="/icon.png" alt="">
-		<span id="edition"></span>
-		<button data-do="minimize" aria-label="Minimize"><svg width="16" height="16"><path d="M3.5 8h9"/></svg></button>
-		<button data-do="close" aria-label="Close"><svg width="16" height="16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+		<span id="edition">Сахур</span>
+		<button data-do="minimize" id="minimize"><svg width="12" height="12"><path d="M1 6.5h10"/></svg></button>
+		<button data-do="close" id="shut"><svg width="12" height="12"><path d="m1.5 1.5 9 9M10.5 1.5l-9 9"/></svg></button>
 	</header>
 
 	<main>
+		<img class="icon" src="/icon.png" alt="">
+
+		<section class="screen" id="checking" hidden>
+			<h1 data-text="checking"></h1>
+			<p class="detail" data-text="moment"></p>
+		</section>
+
 		<section class="screen" id="install" hidden>
-			<div class="above">
-				<h1>Сахур</h1>
-				<p id="summary"></p>
+			<h1 id="heading"></h1>
+			<p class="detail" id="summary"></p>
+			<p class="note" data-text="noAdmin"></p>
+			<label class="lone"><input type="checkbox" role="switch" id="desktop"><span data-text="desktop"></span></label>
+			<div class="actions"><button class="action link" id="more" data-text="options"></button><button class="action primary" id="start"></button></div>
+		</section>
+
+		<section class="screen" id="options" hidden>
+			<h1 data-text="options"></h1>
+			<div class="folder"><output id="folder"></output><button class="action plain" data-do="browse" data-text="change"></button></div>
+			<p class="problem" id="problem" role="alert" hidden></p>
+			<div class="choices">
+				<label><input type="checkbox" role="switch" id="startMenu"><span data-text="startMenu"></span></label>
+				<label><input type="checkbox" role="switch" id="startup"><span data-text="startup"></span></label>
+				<label><input type="checkbox" role="switch" id="launch" checked><span data-text="launch"></span></label>
 			</div>
-			<div class="below">
-				<button class="primary" id="start"></button><button class="quiet" id="customize" aria-expanded="false" aria-controls="sheet">Customize</button>
-				<p id="place"></p>
-			</div>
+			<div class="actions"><button class="action primary" id="back" data-text="done"></button></div>
 		</section>
 
 		<section class="screen" id="uninstall" hidden>
-			<div class="above">
-				<h1 class="phrase">Uninstall Сахур?</h1>
-				<p>Your settings, sign-ins and listening history stay on this computer, ready for next time.</p>
-			</div>
-			<div class="below">
-				<label class="erase"><span>Also delete my data<small>This cannot be undone</small></span><input type="checkbox" role="switch" id="data"></label>
-				<button class="primary" id="remove">Uninstall</button><button class="quiet" data-do="close">Keep it</button>
-			</div>
+			<h1 data-text="askRemove"></h1>
+			<p class="detail" id="fate"></p>
+			<label class="lone"><input type="checkbox" role="switch" id="data"><span data-text="deleteData"></span></label>
+			<div class="actions"><button class="action plain" data-do="close" data-text="keep"></button><button class="action primary" id="remove"></button></div>
 		</section>
 
 		<section class="screen" id="progress" hidden>
-			<div class="above">
-				<h1 class="number" id="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span id="percent">0</span><small>%</small></h1>
-			</div>
-			<div class="below">
-				<p class="stage" id="stage" aria-live="polite">Getting ready</p>
-				<button class="quiet alone" data-do="close" id="cancel">Cancel</button>
-			</div>
+			<h1 id="stage" aria-live="polite"></h1>
+			<p class="detail" id="numbers"></p>
+			<div class="rail" id="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+			<div class="actions"><button class="action plain" data-do="close" id="cancel" data-text="cancel"></button></div>
 		</section>
 
-		<section class="screen" id="done" hidden>
-			<div class="above">
-				<h1 class="phrase" id="result"></h1>
-				<p id="note"></p>
-			</div>
-			<div class="below">
-				<button class="primary" id="open" data-do="launch">Open Сахур</button><button class="quiet" data-do="close" id="leave">Close</button>
-			</div>
+		<section class="screen" id="finished" hidden>
+			<h1 id="result"></h1>
+			<p class="detail" id="note"></p>
+			<div class="actions"><button class="action plain" data-do="close" id="leave" data-text="close"></button><button class="action primary" id="open" data-do="launch" data-text="open"></button></div>
 		</section>
 
-		<section class="screen" id="failed" hidden>
-			<div class="above" role="alert">
-				<h1 class="phrase" id="trouble"></h1>
-				<p id="reason"></p>
-			</div>
-			<div class="below">
-				<button class="primary" id="retry">Try again</button><button class="quiet" data-do="log">Open the log</button>
-			</div>
+		<section class="screen" id="failed" role="alert" hidden>
+			<h1 id="trouble"></h1>
+			<p class="detail" id="reason"></p>
+			<div class="actions"><button class="action link" data-do="log" data-text="log"></button><button class="action plain" data-do="close" data-text="close"></button><button class="action primary" id="retry" data-text="retry"></button></div>
 		</section>
 	</main>
 
-	<aside class="sheet" id="sheet" aria-label="Customize">
-		<h2>Install to</h2>
-		<div class="folder">
-			<output id="folder"></output>
-			<button data-do="browse" id="browse">Change</button>
-		</div>
-		<p class="problem" id="problem" role="alert" hidden></p>
-		<div class="choices">
-			<label><span>Desktop shortcut</span><input type="checkbox" role="switch" id="desktop"></label>
-			<label><span>Start menu shortcut</span><input type="checkbox" role="switch" id="startMenu"></label>
-			<label><span>Start with Windows</span><input type="checkbox" role="switch" id="startup"></label>
-			<label><span>Open Сахур when done</span><input type="checkbox" role="switch" id="launch" checked></label>
-		</div>
-	</aside>
-
 	<script>
+		const Words = {
+			en: {
+				title: "Сахур Setup", minimize: "Minimize", close: "Close", checking: "Looking for the newest version", moment: "This takes a moment.",
+				install: "Install Сахур", ready: "Сахур $1 is ready", same: "Сахур $1 is already here", start: "Install", update: "Update", again: "Reinstall",
+				download: "Version $1  ·  $2 MB download", takes: "Version $1  ·  takes $2 MB", have: "You have $1. Your music and settings stay.", keepAll: "Reinstalling keeps your music and settings.",
+				noAdmin: "Only for you, no administrator needed.", desktop: "Desktop shortcut", options: "Options", change: "Change folder", startMenu: "Start menu", startup: "Start with Windows", launch: "Open when done", done: "Done",
+				askRemove: "Uninstall Сахур?", fateKeep: "The app is removed. Your settings and history stay here for next time.", fateGone: "The app, your settings, sign-ins and history will be deleted. This can't be undone.",
+				deleteData: "Also delete my settings and history", keep: "Keep it", remove: "Uninstall", removeAll: "Delete everything", cancel: "Cancel",
+				downloading: "Downloading Сахур $1", installing: "Installing Сахур $1", removing: "Uninstalling Сахур", unpacking: "Checking and unpacking", connecting: "Connecting",
+				of: "$1 of $2 MB", speed: "$1 MB/s", seconds: "$1 s left", minutes: "$1 min left",
+				installed: "Сахур is installed", updated: "Сахур is updated", isReady: "Version $1 is ready. It's in the Start menu.", opening: "Opening Сахур", closes: "This window closes by itself.", open: "Open Сахур",
+				gone: "Сахур is uninstalled", goneKeep: "Your settings and history are still here for next time.", goneAll: "Your settings and history were deleted too.",
+				noInstall: "Сахур wasn't installed", noUpdate: "Сахур wasn't updated", noRemove: "Сахур wasn't uninstalled", offline: "No connection", offlineDetail: "Check your connection, VPN or firewall. Nothing was changed.", log: "Open the log", retry: "Try again",
+			},
+			ru: {
+				title: "Установка Сахура", minimize: "Свернуть", close: "Закрыть", checking: "Ищем новую версию", moment: "Это займёт секунду.",
+				install: "Установить Сахур", ready: "Сахур $1 готов", same: "Сахур $1 уже установлен", start: "Установить", update: "Обновить", again: "Переустановить",
+				download: "Версия $1  ·  загрузка $2 МБ", takes: "Версия $1  ·  займёт $2 МБ", have: "У вас $1. Музыка и настройки останутся.", keepAll: "Музыка и настройки останутся.",
+				noAdmin: "Только для вас, права администратора не нужны.", desktop: "Ярлык на рабочем столе", options: "Параметры", change: "Изменить папку", startMenu: "Меню «Пуск»", startup: "Запуск с Windows", launch: "Открыть после", done: "Готово",
+				askRemove: "Удалить Сахур?", fateKeep: "Приложение удалится. Настройки и история останутся на будущее.", fateGone: "Удалятся приложение, настройки, входы в аккаунты и история. Вернуть их нельзя.",
+				deleteData: "Удалить и мои настройки с историей", keep: "Оставить", remove: "Удалить", removeAll: "Удалить всё", cancel: "Отмена",
+				downloading: "Загружаем Сахур $1", installing: "Устанавливаем Сахур $1", removing: "Удаляем Сахур", unpacking: "Проверяем и распаковываем", connecting: "Подключаемся",
+				of: "$1 из $2 МБ", speed: "$1 МБ/с", seconds: "ещё $1 с", minutes: "ещё $1 мин",
+				installed: "Сахур установлен", updated: "Сахур обновлён", isReady: "Версия $1 готова. Она есть в меню «Пуск».", opening: "Открываем Сахур", closes: "Это окно закроется само.", open: "Открыть Сахур",
+				gone: "Сахур удалён", goneKeep: "Настройки и история остались на будущее.", goneAll: "Настройки и история тоже удалены.",
+				noInstall: "Сахур не установлен", noUpdate: "Сахур не обновлён", noRemove: "Сахур не удалён", offline: "Нет соединения", offlineDetail: "Проверьте интернет, VPN или брандмауэр. Ничего не изменилось.", log: "Открыть журнал", retry: "Повторить",
+			},
+		};
+
 		const get = id => document.getElementById(id);
-		const send = message => window.ipc.postMessage(JSON.stringify(message));
+		const send = message => window.ipc?.postMessage(JSON.stringify(message));
+		const lang = navigator.language.toLowerCase().startsWith("ru") ? "ru" : "en";
+		const say = (key, ...values) => Words[lang][key].replace(/\$(\d)/g, (_, index) => values[index - 1]);
+		const number = value => value.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+		const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 		let mode = "install";
 		let request = null;
+		let info = {};
+		let screen = "checking";
+		let part = 0;
+		let shown = 0;
+		let glow = 0;
+		let samples = [];
+		let isFrameAsked = false;
 
-		function show(screen, rise, done) {
-			for (const section of document.querySelectorAll(".screen")) {
-				section.hidden = section.id !== screen;
+		document.documentElement.lang = lang;
+
+		for (const item of document.querySelectorAll("[data-text]")) {
+			item.textContent = say(item.dataset.text);
+		}
+
+		get("edition").textContent = say("title");
+		get("minimize").ariaLabel = say("minimize");
+		get("shut").ariaLabel = say("close");
+
+		const pen = get("scene").getContext("2d");
+		const tone = name => getComputedStyle(document.documentElement).getPropertyValue("--" + name).trim();
+		const arc = at => [104 + 352 * at, 150 - Math.sin(Math.PI * at) * 98];
+
+		function paint(now) {
+			isFrameAsked = false;
+			const scale = devicePixelRatio || 1;
+			const board = get("scene");
+
+			if (board.width !== Math.round(560 * scale)) {
+				board.width = Math.round(560 * scale);
+				board.height = Math.round(196 * scale);
 			}
 
-			document.body.dataset.screen = screen;
-			document.body.style.setProperty("--rise", rise);
-			document.body.style.setProperty("--done", done);
-			get("sheet").classList.remove("open");
-			get("customize").setAttribute("aria-expanded", "false");
+			const time = isStill ? 0 : now / 1000;
+			const isBusy = screen === "checking" || screen === "progress";
+			const isQuiet = screen === "uninstall" || screen === "failed" || mode === "uninstall";
+			const isDone = screen === "finished" && mode !== "uninstall";
+			const accent = screen === "failed" ? tone("warning") : isQuiet ? tone("muted") : tone("accent");
+			const goal = isBusy || isDone ? 1 : .35;
 
-			const first = get(screen).querySelector(".primary:not([hidden])");
+			shown += (part - shown) * (isStill ? 1 : .09);
+			glow += (goal - glow) * (isStill ? 1 : .06);
 
-			if (first) {
-				first.focus({ focusVisible: false });
+			pen.setTransform(scale, 0, 0, scale, 0, 0);
+			pen.clearRect(0, 0, 560, 196);
+
+			const [middle, high, wide] = [280, 640, 512];
+			const rim = pen.createRadialGradient(middle, high, wide - 6, middle, high, wide + 46);
+			rim.addColorStop(0, accent + "38");
+			rim.addColorStop(1, accent + "00");
+			pen.globalAlpha = isQuiet ? .35 : .55 + glow * .45;
+			pen.fillStyle = rim;
+			pen.fillRect(0, 0, 560, 196);
+			pen.globalAlpha = 1;
+
+			pen.beginPath();
+			pen.arc(middle, high, wide, 0, Math.PI * 2);
+			pen.fillStyle = tone("land");
+			pen.fill();
+
+			const sunAt = isDone ? .5 : screen === "checking" ? .06 : Math.max(.04, Math.min(1, shown));
+			const [sunX, sunY] = arc(sunAt);
+			const plain = tone("dot");
+
+			for (let row = 0; row < 7; row++) {
+				for (let column = -34; column <= 34; column++) {
+					const angle = -Math.PI / 2 + column * .0168;
+					const beat = Math.sin(column * .42 + time * 2.6) * .5 + Math.sin(column * .17 - time * 1.7) * .32 + Math.sin(column * .9 + time * 4.1) * .18;
+					const tall = (.34 + .5 * Math.abs(beat)) * 7 * (.45 + glow * .55);
+					const away = wide - 9 - row * 8.4;
+					const x = middle + Math.cos(angle) * away;
+					const y = high + Math.sin(angle) * away;
+					const near = Math.max(0, 1 - Math.abs(x - sunX) / 92);
+					const isLit = 7 - row <= 0 ? false : row < tall;
+
+					if (y > 200) {
+						continue;
+					}
+
+					pen.beginPath();
+					pen.arc(x, y, isLit ? 1.75 : 1.1, 0, Math.PI * 2);
+					pen.fillStyle = isLit && !isQuiet && (isDone || x <= sunX + 4 || near > .5) ? accent : plain;
+					pen.globalAlpha = isLit ? (isQuiet ? .55 : .5 + near * .5) : .34;
+					pen.fill();
+				}
+			}
+
+			pen.globalAlpha = 1;
+
+			for (let step = 0; step <= 76; step++) {
+				const [x, y] = arc(step / 76);
+				pen.beginPath();
+				pen.arc(x, y, .8, 0, Math.PI * 2);
+				pen.fillStyle = tone("muted");
+				pen.globalAlpha = .6;
+				pen.fill();
+			}
+
+			const trace = (from, to, alpha) => {
+				pen.beginPath();
+
+				for (let step = 0; step <= 60; step++) {
+					pen.lineTo(...arc(from + (to - from) * step / 60));
+				}
+
+				pen.lineWidth = 2.25;
+				pen.lineCap = "round";
+				pen.strokeStyle = accent;
+				pen.globalAlpha = alpha;
+				pen.stroke();
+			};
+
+			if (isDone) {
+				trace(0, 1, 1);
+			} else if (screen === "checking" || (screen === "progress" && mode === "uninstall")) {
+				const head = time * .5 % 1.3;
+
+				for (let step = 0; step < 14; step++) {
+					const from = head - .3 + step * .021;
+
+					if (from >= 0 && from + .021 <= 1) {
+						trace(from, from + .021, (step + 1) / 14);
+					}
+				}
+			} else if (shown > .005 && screen === "progress") {
+				trace(0, shown, 1);
+			}
+
+			for (const at of [0, 1]) {
+				const [x, y] = arc(at);
+				const isReached = isDone || at === 0 && !isQuiet || shown > .99;
+
+				for (const [size, alpha, shade] of [[7, .2, isReached ? accent : tone("muted")], [3.5, 1, isReached ? accent : tone("muted")], [1.5, 1, tone("land")]]) {
+					pen.beginPath();
+					pen.arc(x, y, size, 0, Math.PI * 2);
+					pen.globalAlpha = alpha;
+					pen.fillStyle = shade;
+					pen.fill();
+				}
+			}
+
+			const isTravelling = screen === "progress" && mode !== "uninstall";
+			const isSunHere = isTravelling || isDone || screen === "install" || screen === "options" || screen === "uninstall" || screen === "failed";
+
+			if (isSunHere) {
+				const size = (isDone ? 15 : 9) * (1 + (isBusy || isDone ? Math.sin(time * 3.2) * .05 : 0));
+
+				for (const [grow, alpha] of [[3.1, .1], [2.05, .18]]) {
+					pen.beginPath();
+					pen.arc(sunX, sunY, size * grow, 0, Math.PI * 2);
+					pen.globalAlpha = alpha;
+					pen.fillStyle = accent;
+					pen.fill();
+				}
+
+				pen.globalAlpha = 1;
+				pen.beginPath();
+				pen.arc(sunX, sunY, size + 3, 0, Math.PI * 2);
+				pen.fillStyle = tone("sky");
+				pen.fill();
+				pen.beginPath();
+				pen.arc(sunX, sunY, size, 0, Math.PI * 2);
+				pen.fillStyle = accent;
+				pen.fill();
+			}
+
+			pen.globalAlpha = 1;
+
+			if (!isStill && (isBusy || isDone || Math.abs(part - shown) > .002 || Math.abs(goal - glow) > .01)) {
+				ask();
 			}
 		}
 
-		function place(folder) {
-			for (const id of ["folder", "place"]) {
-				get(id).replaceChildren(...folder.split(/(?<=\\)/).flatMap(part => [part, document.createElement("wbr")]));
+		function ask() {
+			if (!isFrameAsked) {
+				isFrameAsked = true;
+				requestAnimationFrame(paint);
 			}
+		}
+
+		function show(name) {
+			for (const section of document.querySelectorAll(".screen")) {
+				section.hidden = section.id !== name;
+			}
+
+			screen = name;
+			ask();
+			get(name).querySelector(".primary:not([hidden])")?.focus({ focusVisible: false });
 		}
 
 		function run() {
-			show("progress", mode === "uninstall" ? 1 : .12, 0);
-			get("percent").textContent = "0";
-			get("stage").textContent = "Getting ready";
+			part = 0;
+			shown = 0;
+			samples = [];
+			document.body.style.setProperty("--done", 0);
 			get("cancel").hidden = mode === "uninstall";
+			get("stage").textContent = mode === "uninstall" ? say("removing") : say(info.online ? "downloading" : "installing", info.version);
+			get("numbers").textContent = say(mode === "uninstall" ? "moment" : info.online ? "connecting" : "unpacking");
+			show("progress");
 			send(request);
+		}
+
+		function count(percent) {
+			const received = percent / 60 * info.size;
+			samples.push([performance.now(), received]);
+			samples = samples.filter(([when]) => performance.now() - when < 4000);
+
+			const [first, last] = [samples[0], samples.at(-1)];
+			const pace = last[0] - first[0] > 600 ? (last[1] - first[1]) / (last[0] - first[0]) * 1000 : 0;
+			const parts = [say("of", number(received / 1e6), number(info.size / 1e6))];
+
+			if (pace > 0) {
+				const left = Math.max(1, Math.ceil((info.size - received) / pace));
+				parts.push(say("speed", number(pace / 1e6)), left < 60 ? say("seconds", left) : say("minutes", Math.ceil(left / 60)));
+			}
+
+			return parts.join("  ·  ");
 		}
 
 		function receive(message) {
 			if (message.type === "start") {
-				mode = message.mode;
+				info = message;
+				mode = message.mode === "checking" ? "install" : message.mode;
 				request = { do: mode === "uninstall" ? "uninstall" : "install" };
-				get("edition").textContent = mode === "uninstall" ? "Uninstall" : `Setup ${message.version}`;
-				place(message.folder);
+				get("folder").textContent = message.folder;
 
 				for (const name of ["desktop", "startMenu", "startup"]) {
 					get(name).checked = message[name];
 				}
 
+				if (message.mode === "checking") {
+					show("checking");
+					send({ do: "check" });
+					return;
+				}
+
 				if (mode === "update") {
-					get("edition").textContent = `Updating to ${message.version}`;
 					run();
 					return;
 				}
 
+				if (mode === "uninstall") {
+					get("fate").textContent = say("fateKeep");
+					get("remove").textContent = say("remove");
+					show("uninstall");
+					return;
+				}
+
 				const isSame = message.installed === message.version;
-				get("start").textContent = !message.installed ? "Install" : isSame ? "Reinstall" : "Update";
-				get("summary").textContent = !message.installed
-					? message.online ? `A music player for Windows. The download is ${Math.round(message.size / 1048576)} MB.` : `A music player for Windows. It takes ${Math.round(message.size / 1048576)} MB.`
-					: isSame ? `Version ${message.version} is already here. Reinstalling keeps your data.` : `Version ${message.installed} is installed and ${message.version} is ready.`;
-				show(mode, mode === "uninstall" ? 1 : .34, 0);
+				const size = Math.round(message.size / (message.online ? 1e6 : 1048576));
+				get("heading").textContent = !message.installed ? say("install") : say(isSame ? "same" : "ready", message.version);
+				get("summary").textContent = !message.installed ? say(message.online ? "download" : "takes", message.version, size) : isSame ? say("keepAll") : say("have", message.installed);
+				get("start").textContent = say(!message.installed ? "start" : isSame ? "again" : "update");
+				show("install");
 				return;
 			}
 
@@ -432,45 +467,47 @@
 				get("problem").textContent = message.error || "";
 
 				if (message.folder) {
-					place(message.folder);
+					get("folder").textContent = message.folder;
 				}
 
 				return;
 			}
 
 			if (message.type === "progress") {
-				if (document.body.dataset.screen !== "progress") {
+				if (screen !== "progress") {
 					return;
 				}
 
-				const done = message.percent / 100;
-				document.body.style.setProperty("--rise", mode === "uninstall" ? 1 - done : .12 + done * .88);
-				document.body.style.setProperty("--done", done);
-				get("percent").textContent = Math.floor(message.percent);
+				part = message.percent / 100;
+				document.body.style.setProperty("--done", part);
 				get("meter").setAttribute("aria-valuenow", Math.floor(message.percent));
+				get("cancel").hidden = mode === "uninstall" || message.percent >= 95;
 
-				if (get("stage").textContent !== message.stage) {
-					get("stage").textContent = message.stage;
+				if (mode !== "uninstall") {
+					const isLoading = message.stage === "Downloading";
+					const title = say(isLoading ? "downloading" : "installing", info.version);
+
+					if (get("stage").textContent !== title) {
+						get("stage").textContent = title;
+					}
+
+					get("numbers").textContent = isLoading ? count(message.percent) : say("unpacking");
 				}
 
-				get("cancel").hidden = mode === "uninstall" || message.percent >= 95;
+				ask();
 				return;
 			}
 
 			if (message.type === "done") {
 				const isGone = mode === "uninstall";
+				part = 1;
 				get("open").hidden = isGone || message.launched;
 				get("leave").hidden = message.launched;
-				get("result").textContent = isGone ? "Сахур is gone" : message.launched ? "Opening Сахур" : "Ready to play";
-				get("note").textContent = isGone
-					? request.data ? "The app and your data were deleted." : "Your data is still here if you come back."
-					: message.launched ? "This window closes by itself." : "Сахур is installed.";
-				show("done", isGone ? 0 : 1, isGone ? 0 : 1);
-
-				if (isGone) {
-					document.body.dataset.gone = "";
-					get("leave").focus({ focusVisible: false });
-				}
+				get("leave").classList.toggle("primary", isGone);
+				get("leave").classList.toggle("plain", !isGone);
+				get("result").textContent = isGone ? say("gone") : message.launched ? say("opening") : say(mode === "update" || info.installed ? "updated" : "installed");
+				get("note").textContent = isGone ? say(request.data ? "goneAll" : "goneKeep") : message.launched ? say("closes") : say("isReady", info.version);
+				show("finished");
 
 				if (message.launched) {
 					setTimeout(() => send({ do: "close" }), 2200);
@@ -479,9 +516,12 @@
 				return;
 			}
 
-			get("trouble").textContent = mode === "uninstall" ? "Not uninstalled" : mode === "update" ? "Not updated" : "Not installed";
-			get("reason").textContent = message.message.replace(/ \(os error -?\d+\)/g, "");
-			show("failed", .5, 0);
+			const isOffline = message.type === "offline";
+			part = .06;
+			get("trouble").textContent = say(isOffline ? "offline" : mode === "uninstall" ? "noRemove" : mode === "update" ? "noUpdate" : "noInstall");
+			get("reason").textContent = isOffline ? say("offlineDetail") : message.message.replace(/ \(os error -?\d+\)/g, "");
+			get("retry").dataset.check = isOffline ? "yes" : "";
+			show("failed");
 		}
 
 		get("start").onclick = () => {
@@ -497,23 +537,32 @@
 			run();
 		};
 
-		get("retry").onclick = run;
-
-		get("customize").onclick = () => {
-			const isOpen = get("sheet").classList.toggle("open");
-			get("customize").setAttribute("aria-expanded", isOpen);
+		get("data").onchange = () => {
+			const isAll = get("data").checked;
+			get("fate").textContent = say(isAll ? "fateGone" : "fateKeep");
+			get("remove").textContent = say(isAll ? "removeAll" : "remove");
+			get("remove").classList.toggle("danger", isAll);
 		};
 
-		document.addEventListener("click", event => {
-			const button = event.target.closest("[data-do]");
-
-			if (button) {
-				send({ do: button.dataset.do });
+		get("retry").onclick = () => {
+			if (get("retry").dataset.check) {
+				show("checking");
+				send({ do: "check" });
+				return;
 			}
-		});
+
+			run();
+		};
+
+		get("more").onclick = () => show("options");
+		get("back").onclick = () => show("install");
+
+		for (const button of document.querySelectorAll("[data-do]")) {
+			button.addEventListener("click", () => send({ do: button.dataset.do }));
+		}
 
 		document.addEventListener("mousedown", event => {
-			if (event.button === 0 && !event.target.closest("button, label, output, .folder")) {
+			if (event.button === 0 && event.clientY < 196 && !event.target.closest("button")) {
 				send({ do: "drag" });
 			}
 		});
@@ -523,19 +572,18 @@
 				event.target.click();
 			}
 
-			if (event.key !== "Escape") {
-				return;
-			}
-
-			if (get("sheet").classList.contains("open")) {
-				get("customize").click();
-				get("customize").focus();
-			} else if (document.body.dataset.screen !== "progress") {
-				send({ do: "close" });
+			if (event.key === "Escape" && screen !== "progress") {
+				screen === "options" ? show("install") : send({ do: "close" });
 			}
 		});
 
-		document.fonts.load("800 20px 'Sofia Sans'", "Сахур").finally(() => send({ do: "ready" }));
+		document.addEventListener("contextmenu", event => event.preventDefault());
+		matchMedia("(prefers-color-scheme: light)").addEventListener("change", ask);
+
+		Promise.race([document.fonts.ready, new Promise(done => setTimeout(done, 700))]).then(() => {
+			ask();
+			send({ do: "ready" });
+		});
 	</script>
 </body>
 </html>

@@ -179,6 +179,17 @@ jobs:
           Copy-Item desktopApp/installer/target/release/sahur-setup.exe release-out/Sahur.exe
           $launcher = "$PWD/release-out/Sahur.exe"
 
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $first = Start-Process $launcher -PassThru
+          Start-Sleep 12
+          $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $i = [Drawing.Bitmap]::new($b.Width, $b.Height)
+          [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size)
+          $i.Save("$PWD/check/launcher-first.png")
+          if ($first.HasExited) { throw "the launcher window closed by itself" }
+          $first.CloseMainWindow() | Out-Null
+          if (-not $first.WaitForExit(15000)) { throw "the launcher window did not close" }
+
           foreach ($options in @("--silent"), @("--silent", "--launch")) {
             $p = Start-Process $launcher -ArgumentList $options -PassThru
             $null = $p.Handle

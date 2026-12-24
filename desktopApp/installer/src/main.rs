@@ -61,7 +61,7 @@ fn main() {
 	let (existing, options) = system::read_existing();
 	let mut release = None;
 
-	if payload.is_none() && !is_uninstall {
+	if payload.is_none() && !is_uninstall && (existing.is_some() || is_silent) {
 		let installed = existing.as_deref().and_then(folder::manifest).map(|manifest| manifest.version);
 
 		match online::latest() {
@@ -95,6 +95,11 @@ fn main() {
 		}
 
 		system::log("there is no WebView2, so plain messages are shown");
+
+		if setup.payload.is_none() && setup.release.is_none() && !is_uninstall {
+			setup.release = Some(online::latest().unwrap_or_else(|message| stop(&message, 1)));
+		}
+
 		let question = if is_uninstall { "Uninstall Сахур? Your settings and history are kept." } else { "Install Сахур?" };
 
 		if !setup.args.update && system::message_box(question, MB_OKCANCEL | MB_ICONQUESTION) != IDOK {

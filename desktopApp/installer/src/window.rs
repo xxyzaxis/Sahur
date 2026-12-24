@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use sahur_installer::{folder, Failure};
+use sahur_installer::{folder, online, Failure};
 use serde_json::{json, Value};
 use tao::dpi::{LogicalSize, PhysicalPosition};
 use tao::event::{Event, StartCause, WindowEvent};
@@ -26,20 +26,37 @@ enum Message {
 	Ended(Value, i32),
 }
 
+fn greeting(setup: &Setup, chosen: &Path, is_uninstall: bool) -> Value {
+	let is_known = setup.payload.is_some() || setup.release.is_some();
+
+	json!({
+		"type": "start",
+		"mode": if is_uninstall { "uninstall" } else if !is_known { "checking" } else if setup.args.update { "update" } else { "install" },
+		"version": setup.payload.as_ref().map(|payload| payload.version.clone()).or_else(|| setup.release.as_ref().map(|release| release.version.clone())),
+		"online": setup.payload.is_none(),
+		"installed": setup.existing.as_deref().and_then(folder::manifest).map(|manifest| manifest.version),
+		"folder": folder::choose(chosen).unwrap_or_else(|_| chosen.to_path_buf()),
+		"size": setup.payload.as_ref().map(|payload| payload.unpacked).or_else(|| setup.release.as_ref().map(|release| release.size)),
+		"desktop": setup.options.desktop,
+		"startMenu": setup.options.start_menu,
+		"startup": setup.options.startup,
+	})
+}
+
 pub fn open(setup: Setup, chosen: PathBuf, is_uninstall: bool) -> Setup {
 	let event_loop = EventLoopBuilder::<Message>::with_user_event().build();
 	let proxy = event_loop.create_proxy();
-	let size = LogicalSize::new(840.0, 520.0);
+	let size = LogicalSize::new(560.0, 432.0);
 
 	let window = WindowBuilder::new()
-		.with_title(if is_uninstall { "Uninstall Сахур" } else { "Install Сахур" })
+		.with_title(if is_uninstall { "Uninstall Сахур" } else { "Сахур Setup" })
 		.with_inner_size(size)
 		.with_resizable(false)
 		.with_maximizable(false)
 		.with_decorations(false)
 		.with_undecorated_shadow(true)
 		.with_visible(false)
-		.with_background_color((15, 17, 21, 255))
+		.with_background_color((28, 28, 30, 255))
 		.with_window_icon(Icon::from_resource(1, None).ok())
 		.build(&event_loop);
 
@@ -62,7 +79,7 @@ pub fn open(setup: Setup, chosen: PathBuf, is_uninstall: bool) -> Setup {
 		let is_rounded = DwmSetWindowAttribute(handle, DWMWA_WINDOW_CORNER_PREFERENCE, &corners as *const _ as _, size_of_val(&corners) as u32).is_ok();
 
 		if !is_rounded {
-			let round = (20.0 * window.scale_factor()) as i32;
+			let round = (16.0 * window.scale_factor()) as i32;
 			let region = CreateRoundRectRgn(0, 0, actual.width as i32 + 1, actual.height as i32 + 1, round, round);
 			SetWindowRgn(handle, Some(region), true);
 		}
@@ -87,7 +104,7 @@ pub fn open(setup: Setup, chosen: PathBuf, is_uninstall: bool) -> Setup {
 			Response::builder().header("Content-Type", kind).body(Cow::Borrowed(body)).unwrap()
 		})
 		.with_url("sahur-setup://localhost/")
-		.with_background_color((15, 17, 21, 255))
+		.with_background_color((28, 28, 30, 255))
 		.with_incognito(true)
 		.with_focused(true)
 		.with_hotkeys_zoom(false)
@@ -108,18 +125,7 @@ pub fn open(setup: Setup, chosen: PathBuf, is_uninstall: bool) -> Setup {
 		}
 	};
 
-	let start = json!({
-		"type": "start",
-		"mode": if is_uninstall { "uninstall" } else if setup.args.update { "update" } else { "install" },
-		"version": setup.payload.as_ref().map(|payload| payload.version.clone()).or_else(|| setup.release.as_ref().map(|release| release.version.clone())),
-		"online": setup.payload.is_none(),
-		"installed": setup.existing.as_deref().and_then(folder::manifest).map(|manifest| manifest.version),
-		"folder": folder::choose(&chosen).unwrap_or_else(|_| chosen.clone()),
-		"size": setup.payload.as_ref().map(|payload| payload.unpacked).or_else(|| setup.release.as_ref().map(|release| release.size)),
-		"desktop": setup.options.desktop,
-		"startMenu": setup.options.start_menu,
-		"startup": setup.options.startup,
-	});
+	let start = greeting(&setup, &chosen, is_uninstall);
 
 	let (options, is_update) = (setup.options, setup.args.update);
 	let setup = Arc::new(Mutex::new(setup));
@@ -210,6 +216,25 @@ pub fn open(setup: Setup, chosen: PathBuf, is_uninstall: bool) -> Setup {
 			"close" => *control_flow = ControlFlow::ExitWithCode(exit_code),
 			"log" => {
 				let _ = std::process::Command::new("notepad.exe").arg(std::env::temp_dir().join("sahur-setup.log")).spawn();
+			}
+			"check" => {
+				let (proxy, setup, chosen) = (proxy.clone(), setup.clone(), chosen.clone());
+
+				std::thread::spawn(move || {
+					let answer = match online::latest() {
+						Ok(release) => {
+							let mut setup = setup.lock().unwrap();
+							setup.release = Some(release);
+							greeting(&setup, &chosen, false)
+						}
+						Err(message) => {
+							system::log(&message);
+							json!({ "type": "offline" })
+						}
+					};
+
+					let _ = proxy.send_event(Message::ToPage(answer));
+				});
 			}
 			"browse" => {
 				let (proxy, owner, start) = (proxy.clone(), window.hwnd(), chosen.clone());
