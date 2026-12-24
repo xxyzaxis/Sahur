@@ -90,6 +90,7 @@ import com.sahur.app.util.LinkTarget
 import com.sahur.app.util.canonicalUrl
 import com.sahur.app.util.deepLinkToken
 import com.sahur.app.util.bouncingMarquee
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.sahur.app.Screen
 import com.sahur.app.bridge.toFullTrack
@@ -264,6 +265,27 @@ fun SahurApp(
             isRunning = false
         }
     }
+
+	LaunchedEffect(isLoggedIn) {
+
+		if (!isLoggedIn) return@LaunchedEffect
+		var LoadedAt = com.sahur.app.platform.currentTimeMillis()
+		while (true) {
+
+			delay(300_000)
+			if (com.sahur.app.platform.currentTimeMillis() - LoadedAt < 1_800_000) continue
+
+			runCatching { spotifyRepo.getBrowseSections(10) }.onSuccess {
+
+				browseSections = it
+				errorMessage = null
+				LoadedAt = com.sahur.app.platform.currentTimeMillis()
+
+			}.onFailure { com.sahur.app.platform.Log.w("[SahurApp]", "Home was not refreshed: ${it.message}") }
+
+		}
+
+	}
 
     if (showWebView) {
         shell.SignIn(

@@ -1,6 +1,6 @@
 [package]
 name = "core_engine"
-version = "6.4.1"
+version = "6.4.2"
 edition = "2021"
 license = "GPL-3.0-only"
 publish = false
@@ -39,6 +39,7 @@ secure-store = ["dep:keyring"]
 window-style = ["dep:windows-sys", "dep:windows", "dep:rfd"]
 
 [dependencies]
+iana-time-zone = "0.1"
 # JNI bridge with Android
 jni = { version = "0.22.4", default-features = false }
 

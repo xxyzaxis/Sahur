@@ -1,4 +1,2 @@
-- Songs coming up are now fetched ahead, 10 of them by default, so skipping starts them right away. Turn it off, or choose 25 or 50, in Settings → Playback. On mobile data it is only 3.
-- The app gets your last queue ready when it opens, so the first press of play is quick too.
-- The DJ's list has everything Liked Songs has: filter, sorting, grid or list, shuffle, hearts and song menus.
-- The automatic DJ lines up as many as 10 songs per mood and gets the next mood ready while the last song plays.
+- Daily mixes and other playlists that change now update by themselves: a playlist is loaded again when you open or play it more than 10 minutes after the last time, and Home every 30 minutes. Before, that needed a restart of the app.
+- Home is asked for in your own time zone, so its mixes fit your time of day.

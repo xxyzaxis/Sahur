@@ -13,7 +13,7 @@ impl<E: Env> SpotifyClient<E> {
     /// Fetch the home/browse sections via GraphQL home query.
     pub async fn get_browse_sections(&self, limit: u32) -> SpotifyResult<Vec<BrowseSection>> {
         let variables = json!({
-            "timeZone": "Europe/Madrid",
+            "timeZone": iana_time_zone::get_timezone().unwrap_or_else(|_| "UTC".to_string()),
             "sp_t": "",
             "facet": "",
             "sectionItemsLimit": limit.min(50)

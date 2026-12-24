@@ -188,6 +188,7 @@ val localAlbumTracks = mutableMapOf<String, List<FullTrack>>()
     private val spotifyPlaylistJobs = mutableMapOf<String, kotlinx.coroutines.Job>()
     // Observable (Compose) so the spinner turns off by itself once loading finishes.
     private val spotifyPlaylistLoading = mutableStateMapOf<String, Boolean>()
+	private val _playlist_loaded_at = HashMap<String, Long>()
 
     /** Live (observable) list of a Spotify playlist's tracks; filled in the background. */
     fun playlistTracksLive(id: String): androidx.compose.runtime.snapshots.SnapshotStateList<FullTrack> =
@@ -198,14 +199,14 @@ val localAlbumTracks = mutableMapOf<String, List<FullTrack>>()
 
     /**
      * Loads ALL pages of a Spotify playlist in the background (100 per page) into
-     * [playlistTracksLive]. Idempotent: does not relaunch if tracks already exist or a job is active,
-     * unless [force] is set.
+     * [playlistTracksLive]. Does not relaunch while a job is active, or if the tracks were loaded in
+     * the last ten minutes, unless [force] is set: a mix Spotify makes changes under the same id.
      */
     fun loadFullPlaylist(id: String, force: Boolean = false) {
         if (PlaylistRef.isLocal(id)) return
         if (spotifyPlaylistJobs[id]?.isActive == true) return
         val list = playlistTracksLive(id)
-        if (list.isNotEmpty() && !force) return
+        if (list.isNotEmpty() && !force && com.sahur.app.platform.currentTimeMillis() - (_playlist_loaded_at[id] ?: 0L) < 600_000) return
         spotifyPlaylistLoading[id] = true
         spotifyPlaylistJobs[id] = repositoryScope.launch {
             try {
@@ -240,8 +241,10 @@ val localAlbumTracks = mutableMapOf<String, List<FullTrack>>()
                         list.addAll(fresh)
                     }
                 }
+				_playlist_loaded_at[id] = com.sahur.app.platform.currentTimeMillis()
                 pages.write("playlist_tracks", id, serializer, fresh.toList(), startedAt)
-            } catch (_: Exception) {
+            } catch (Problem: Exception) {
+				com.sahur.app.platform.Log.w("[SpotifyRepository]", "playlist $id was not refreshed: ${Problem.message}")
                 // Keep whatever was loaded; the spinner turns off anyway in finally.
             } finally {
                 spotifyPlaylistLoading[id] = false

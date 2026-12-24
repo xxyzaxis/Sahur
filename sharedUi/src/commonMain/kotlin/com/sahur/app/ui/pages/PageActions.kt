@@ -77,7 +77,7 @@ class PageActions(
 
 		val Songs = Repo.playlistTracksLive(Id)
 		Repo.loadFullPlaylist(Id)
-		withTimeoutOrNull(12_000) { snapshotFlow { !Repo.isPlaylistLoading(Id) }.first { it } }
+		withTimeoutOrNull(if (Songs.isEmpty()) 12_000 else 3_000) { snapshotFlow { !Repo.isPlaylistLoading(Id) }.first { it } }
 		Songs.toList()
 
 	}
