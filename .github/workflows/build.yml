@@ -91,6 +91,10 @@ jobs:
       DRIVE_APPAUTH_CLIENT_ID: ${{ secrets.DRIVE_APPAUTH_CLIENT_ID }}
       DRIVE_APPAUTH_CLIENT_SECRET: ${{ secrets.DRIVE_APPAUTH_CLIENT_SECRET }}
     steps:
+      - if: inputs.publish && inputs.only == 'android' && env.SIGNING_KEY == ''
+        run: |
+          echo "::error::The repository secret ANDROID_SIGNING_KEY is missing, so there is nothing to publish"
+          exit 1
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
