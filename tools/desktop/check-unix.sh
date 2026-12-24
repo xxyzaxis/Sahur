@@ -8,6 +8,8 @@ Version=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | h
 Log="${TMPDIR:-/tmp}/sahur-setup.log"
 
 if [ "$(uname -s)" = Linux ]; then
+	eval "$(dbus-launch --sh-syntax)"
+	export DBUS_SESSION_BUS_ADDRESS
 	Launcher=$PWD/release-out/Sahur-linux-$(uname -m | sed 's/aarch64/arm64/')
 	Target=$HOME/.local/opt/Sahur
 	Program=$Target/bin/Sahur
