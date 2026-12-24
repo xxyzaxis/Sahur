@@ -4,36 +4,22 @@ on:
     branches: [probe]
 permissions:
   actions: read
+  contents: read
 jobs:
   probe:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
     steps:
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v8
         with:
-          name: release-ubuntu-22.04
-          run-id: 51623093178
+          name: check-android
+          run-id: 51624935485
           github-token: ${{ github.token }}
-          path: out
-      - run: |
-          sudo apt-get update > /dev/null
-          sudo apt-get install -y libwebkit2gtk-4.1-0 xvfb openbox imagemagick x11-utils x11-xserver-utils ffmpeg xdotool gdb x11-apps libgl1-mesa-dri > /dev/null
-          Xvfb :9 -screen 0 1600x1000x24 -s 0 > /dev/null 2>&1 &
-          sleep 2
-          DISPLAY=:9 openbox > /dev/null 2>&1 &
-          echo "DISPLAY=:9" >> "$GITHUB_ENV"
-          echo "LIBGL_ALWAYS_SOFTWARE=1" >> "$GITHUB_ENV"
-      - run: |
-          sudo apt-get install -y dbus-x11 > /dev/null
-          eval "$(dbus-launch --sh-syntax)"; export DBUS_SESSION_BUS_ADDRESS
-          chmod +x out/Sahur-linux-x86_64
-          P=$PWD/$(ls out/*.pack)
-          out/Sahur-linux-x86_64 --file=$P > run.log 2>&1 &
-          sleep 8; import -window root 1launcher.png; identify -format '%f %k\n' 1launcher.png
-          pkill -x window; sleep 1
-          out/Sahur-linux-x86_64 --file=$P --silent --launch; sleep 15; import -window root 2app.png; identify -format '%f %k\n' 2app.png
+          path: check
+      - run: tools/android/check.sh
       - if: always()
         uses: actions/upload-artifact@v7
         with:
           name: probe
-          path: "*.png"
+          path: check/*.png
