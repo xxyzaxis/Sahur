@@ -303,7 +303,7 @@ private class MapSources {
                 style.addLayer(
                     CircleLayer("user-loc-layer", "user-loc-source")
                         .withProperties(
-                            PropertyFactory.circleColor("#FF4D57"),
+                            PropertyFactory.circleColor("#22E06B"),
                             PropertyFactory.circleRadius(8f),
                             PropertyFactory.circleStrokeColor("#FFFFFF"),
                             PropertyFactory.circleStrokeWidth(2f),
@@ -347,7 +347,7 @@ private class MapSources {
                 style.addLayerBelow(
                     LineLayer("route-layer", "route-source")
                         .withProperties(
-                            PropertyFactory.lineColor("#FF4D57"),
+                            PropertyFactory.lineColor("#22E06B"),
                             PropertyFactory.lineWidth(5f),
                             PropertyFactory.lineOpacity(0.85f),
                             PropertyFactory.lineCap("round")

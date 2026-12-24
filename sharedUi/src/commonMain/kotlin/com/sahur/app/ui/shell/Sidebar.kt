@@ -8,7 +8,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,13 +32,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.sahur.app.Screen
 import com.sahur.app.ui.LocalAppServices
@@ -66,27 +63,6 @@ import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.windowHeightDp
 import com.sahur.app.ui.windowWidthDp
 import org.jetbrains.compose.resources.stringResource
-
-@Composable
-fun SunMark(Side: Dp, Tint: Color = Accent, modifier: Modifier = Modifier) {
-
-	Canvas(modifier.size(Side)) {
-
-		val Unit = size.minDimension
-		val Horizon = Unit * .5f
-		val Radius = Unit * .32f
-
-		drawArc(Tint, 180f, 180f, true, Offset(Unit / 2 - Radius, Horizon - Radius), Size(Radius * 2, Radius * 2))
-		listOf(.92f, .6f, .28f).forEachIndexed { Index, Width ->
-
-			val Tall = Unit * .09f
-			drawRoundRect(Tint, Offset(Unit * (1 - Width) / 2, Horizon + Unit * (.07f + Index * .155f)), Size(Unit * Width, Tall), CornerRadius(Tall / 2))
-
-		}
-
-	}
-
-}
 
 @Composable
 fun Sidebar(

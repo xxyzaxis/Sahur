@@ -72,7 +72,7 @@ object Appearance {
 		Light,
 	)
 	val Accents: List<Color> = listOf(
-		Color(0xFFFF4D57), Color(0xFFFF8A3D), Color(0xFFFFC24B), Color(0xFF9BE15D), Color(0xFF3DDBB4),
+		Color(0xFF22E06B), Color(0xFFFF4D57), Color(0xFFFF8A3D), Color(0xFFFFC24B), Color(0xFF3DDBB4),
 		Color(0xFF4CC2FF), Color(0xFF7C9CFF), Color(0xFFB58CFF), Color(0xFFFF7AC6), Color(0xFFEEF0F3),
 	)
 	val HomeSections: List<String> = listOf("hero", "recent", "playlists", "artists", "albums", "rediscover", "releases", "discover", "liked")
@@ -85,7 +85,7 @@ object Appearance {
 		"custom" -> _custom_palette
 		else -> Palettes.firstOrNull { it.Id == PaletteId } ?: Dark
 	}
-	var Custom by mutableStateOf(Look("", Dark.Background, Dark.Surface, Dark.Text, Color(0xFFFF4D57)))
+	var Custom by mutableStateOf(Look("", Dark.Background, Dark.Surface, Dark.Text, Color(0xFF22E06B)))
 		private set
 	private val _custom_palette: Palette by derivedStateOf { Custom.ToPalette() }
 	var SavedLooks by mutableStateOf(emptyList<Look>())

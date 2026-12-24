@@ -167,7 +167,7 @@ compose.desktop {
             // app's versionName without the beta letter, read from the app's build so the desktop's
             // version (and so its update check) moves with every release instead of being pinned.
             packageVersion = appPackageVersion
-            description = "Music player over your Spotify library, with the audio from a backend you choose"
+            description = "Sahur"
             vendor = "xxyzaxis"
             copyright = "Copyright (C) 2026 xxyzaxis. Portions Copyright (C) 2026 Pablo Soage Rodas. GPL-3.0."
             licenseFile.set(rootProject.file("LICENSE"))

@@ -1,2 +1,4 @@
-- A new logo.
-- Press the mouse wheel on the app's taskbar button to play or pause. Turning it still changes the volume.
+- Green, to match the new logo. If you picked a color of your own, it stays.
+- The installer and updater are redesigned from scratch: the sun travels along a sound wave with the real progress, with the downloaded size, speed and time left below.
+- Options and the folder are one click away, errors are in plain words, and everything is in English and Russian, light and dark.
+- Windows now calls the app by its name in the taskbar.

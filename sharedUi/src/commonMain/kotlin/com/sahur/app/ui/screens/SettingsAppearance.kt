@@ -83,7 +83,7 @@ private fun Preview(Look: com.sahur.app.ui.theme.Palette, modifier: Modifier = M
 
 		Column(Modifier.width(if (Appearance.IsSidebarCompact) 26.dp else 64.dp).padding(10.dp), Arrangement.spacedBy(7.dp)) {
 
-			com.sahur.app.ui.shell.SunMark(12.dp, Main)
+			androidx.compose.foundation.Image(org.jetbrains.compose.resources.painterResource(Res.drawable.logo), null, Modifier.size(12.dp))
 			repeat(4) { Box(Modifier.fillMaxWidth(if (it == 0) .9f else .7f).height(5.dp).background(if (it == 0) Main else Look.TextFaint.copy(alpha = .5f), Corner.Round)) }
 
 		}

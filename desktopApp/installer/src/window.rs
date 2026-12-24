@@ -56,7 +56,7 @@ pub fn open(setup: Setup, chosen: PathBuf, is_uninstall: bool) -> Setup {
 		.with_decorations(false)
 		.with_undecorated_shadow(true)
 		.with_visible(false)
-		.with_background_color((28, 28, 30, 255))
+		.with_background_color((26, 27, 29, 255))
 		.with_window_icon(Icon::from_resource(1, None).ok())
 		.build(&event_loop);
 
@@ -104,7 +104,7 @@ pub fn open(setup: Setup, chosen: PathBuf, is_uninstall: bool) -> Setup {
 			Response::builder().header("Content-Type", kind).body(Cow::Borrowed(body)).unwrap()
 		})
 		.with_url("sahur-setup://localhost/")
-		.with_background_color((28, 28, 30, 255))
+		.with_background_color((26, 27, 29, 255))
 		.with_incognito(true)
 		.with_focused(true)
 		.with_hotkeys_zoom(false)
