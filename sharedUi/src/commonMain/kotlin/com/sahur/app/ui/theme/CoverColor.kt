@@ -51,6 +51,8 @@ fun AccentOf(Pixels: List<Color>): Color? {
 
 }
 
+expect fun ImageRequest.Builder.Readable(): ImageRequest.Builder
+
 @Composable
 fun FollowCoverColor(Url: String?) {
 
@@ -65,7 +67,7 @@ fun FollowCoverColor(Url: String?) {
 
 		try {
 
-			val Image = SingletonImageLoader.get(Context).execute(ImageRequest.Builder(Context).data(Url).size(48).build()).image ?: return@LaunchedEffect
+			val Image = SingletonImageLoader.get(Context).execute(ImageRequest.Builder(Context).data(Url).size(48).Readable().build()).image ?: return@LaunchedEffect
 			val Bitmap = ImageBitmap(24, 24)
 			CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(Bitmap), Size(24f, 24f)) {
 				with(Image.asPainter(Context)) { draw(Size(24f, 24f)) }

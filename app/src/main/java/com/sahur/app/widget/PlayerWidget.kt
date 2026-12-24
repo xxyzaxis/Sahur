@@ -150,7 +150,7 @@ class PlayerWidget : GlanceAppWidget() {
 
 						Row(GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
 
-							Picture(Cover, 86.dp)
+							Picture(Cover, if (Size.height >= 180.dp && Recents.isEmpty()) 128.dp else 86.dp)
 							Column(GlanceModifier.defaultWeight().padding(start = 12.dp)) {
 
 								Names(Title, Artist, GlanceModifier.fillMaxWidth())

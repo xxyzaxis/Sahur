@@ -164,7 +164,7 @@ fun LocalMusicSection() {
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-				com.sahur.app.ui.design.ActionButton(stringResource(if (SpotifyRepository.instance?.isScanningLocalTracks == true) Res.string.common_searching else Res.string.local_find), IsEnabled = SpotifyRepository.instance?.isScanningLocalTracks != true, Symbol = Glyphs.Search) { SpotifyRepository.instance?.findLocalMusic() }
+				if (platform.kind == com.sahur.app.ui.AppPlatform.Kind.DESKTOP) com.sahur.app.ui.design.ActionButton(stringResource(if (SpotifyRepository.instance?.isScanningLocalTracks == true) Res.string.common_searching else Res.string.local_find), IsEnabled = SpotifyRepository.instance?.isScanningLocalTracks != true, Symbol = Glyphs.Search) { SpotifyRepository.instance?.findLocalMusic() }
 				LaunchedEffect(SpotifyRepository.instance?.isScanningLocalTracks) { localMusicDirs = platform.MusicFolders() }
 				Spacer(Modifier.height(16.dp))
                 Text(stringResource(Res.string.settings_min_duration), color = LightText, style = com.sahur.app.ui.design.Type.Body)

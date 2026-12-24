@@ -24,7 +24,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -419,7 +419,7 @@ fun Track(Value: Float, modifier: Modifier = Modifier, Tint: Color = Accent, OnP
 			.pointerHoverIcon(PointerIcon.Hand)
 			.pointerInput(Unit) { detectTapGestures { Commit((it.x / size.width).coerceIn(0f, 1f)) } }
 			.pointerInput(Unit) {
-				detectDragGestures(
+				detectHorizontalDragGestures(
 					onDragStart = { Dragged = (it.x / size.width).coerceIn(0f, 1f) },
 					onDragEnd = {
 						Dragged?.let { Commit(it) }

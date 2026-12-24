@@ -19,7 +19,7 @@ App=$("$Build/aapt2" dump packagename check/app.apk)
 sudo apt-get install -y ffmpeg > /dev/null
 for Item in "Static Bloom:The Low Tides:steelblue:220" "Second Sunrise:Juno Reyes:seagreen:330" "Copper Wire:Mira Voss:darkgoldenrod:440"; do
 	IFS=: read -r Name Artist Color Pitch <<< "$Item"
-	ffmpeg -v error -y -f lavfi -i "sine=frequency=$Pitch:duration=90" -f lavfi -i "color=$Color:s=600x600:d=1" -map 0 -map 1 -frames:v 1 -c:a libmp3lame -c:v mjpeg -disposition:v attached_pic -metadata title="$Name" -metadata artist="$Artist" -metadata album="$Name" "/tmp/$Name.mp3"
+	ffmpeg -v error -y -f lavfi -i "sine=frequency=$Pitch:duration=90" -f lavfi -i "color=$Color:s=600x600:d=1" -map 0 -map 1 -c:a libmp3lame -c:v mjpeg -disposition:v attached_pic -metadata title="$Name" -metadata artist="$Artist" -metadata album="$Name" "/tmp/$Name.mp3"
 	adb push "/tmp/$Name.mp3" /sdcard/Music/ > /dev/null
 done
 adb shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null || true
@@ -59,9 +59,8 @@ Alive launching
 Tap Library 4 || true
 Shot 2-library
 Alive "the library"
-if Tap "Second Sunrise" 6; then
+if Tap "Static Bloom" 6; then
 	Shot 3-playing
-	Tap "Second Sunrise" 1 || true
 	Size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)
 	Wide=${Size%x*}
 	Tall=${Size#*x}
@@ -71,7 +70,7 @@ if Tap "Second Sunrise" 6; then
 	adb shell input swipe $((Wide * 8 / 10)) $((Tall * 4 / 10)) $((Wide * 1 / 10)) $((Tall * 4 / 10)) 250
 	sleep 3
 	Shot 5-next
-	adb shell input swipe $((Wide / 2)) $((Tall * 8 / 10)) $((Wide / 2)) $((Tall * 3 / 10)) 300
+	adb shell input swipe $((Wide / 2)) $((Tall * 55 / 100)) $((Wide / 2)) $((Tall * 12 / 100)) 300
 	sleep 2
 	Shot 6-lyrics
 	adb shell input swipe $((Wide / 2)) $((Tall * 3 / 10)) $((Wide / 2)) $((Tall * 9 / 10)) 300
@@ -87,10 +86,11 @@ Shot 8-settings
 Tap General 4 || true
 if Tap "Add to home screen" 4; then
 	Shot 9-widget-asked
-	Tap "Add automatically" 4 || Tap "Add to home" 4 || Tap "Add" 4 || true
+	Tap "Add to home screen" 4 || true
 	adb shell input keyevent HOME
 	sleep 6
 	Shot 10-widget
+	if Place=$(Find "Next"); then adb shell input tap $Place; sleep 5; Shot 12-widget-next; fi
 	adb shell cmd statusbar expand-notifications
 	sleep 2
 	Shot 11-notification

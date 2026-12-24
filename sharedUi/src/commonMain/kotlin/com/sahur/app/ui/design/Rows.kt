@@ -196,7 +196,7 @@ fun TrackRow(
 		Column(Modifier.weight(1.5f)) {
 
 			Text(Song.name, color = if (IsCurrent) Accent else LightText, style = Type.Strong, maxLines = 1, overflow = TextOverflow.Ellipsis)
-			if (HasArtist && !IsCompact) Artists(Song, OnArtist)
+			if (HasArtist && !IsCompact) Artists(Song, OnArtist.takeIf { Width >= 700 })
 
 		}
 		if (HasArtist && IsCompact && Width >= 700) Box(Modifier.weight(1f)) { Artists(Song, OnArtist) }
