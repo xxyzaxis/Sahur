@@ -1,5 +1,6 @@
 package com.sahur.app.ui.design
 
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
@@ -79,6 +80,8 @@ object Motion {
 	fun <T> Fast(): FiniteAnimationSpec<T> = Of(120)
 	fun <T> Normal(): FiniteAnimationSpec<T> = Of(220)
 	fun <T> Slow(): FiniteAnimationSpec<T> = Of(380)
+
+	fun <T> Pop(): FiniteAnimationSpec<T> = if (Appearance.IsMoving) spring(.58f, 520f) else snap()
 
 	private fun <T> Of(Millis: Int): FiniteAnimationSpec<T> = if (Appearance.IsMoving) tween(Millis, easing = CubicBezierEasing(.2f, .8f, .2f, 1f)) else snap()
 

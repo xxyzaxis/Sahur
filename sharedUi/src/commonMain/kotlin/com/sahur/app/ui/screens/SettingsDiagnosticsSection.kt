@@ -36,21 +36,14 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 fun DiagnosticsSection(onViewLogs: () -> Unit) {
-    Spacer(Modifier.height(16.dp))
-    Text(
-        stringResource(Res.string.settings_diagnostics),
-        color = LightText,
-        fontSize = 17.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(bottom = 8.dp)
-    )
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.settings_diagnostics))
     FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(16.dp)) {
-            Text(stringResource(Res.string.desktop_logs_desc), color = SecondaryText, fontSize = 12.sp)
+            Text(stringResource(Res.string.desktop_logs_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             Spacer(Modifier.height(12.dp))
             Button(
                 onClick = onViewLogs,

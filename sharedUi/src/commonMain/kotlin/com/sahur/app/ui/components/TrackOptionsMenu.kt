@@ -1,6 +1,8 @@
 
 package com.sahur.app.ui.components
 
+import com.sahur.app.ui.resources.ignore_artist
+import com.sahur.app.ui.resources.ignore_song
 import com.sahur.app.ui.design.Glyphs
 import com.sahur.app.ui.theme.LightText
 import com.sahur.app.ui.theme.SecondaryText
@@ -29,14 +31,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.collectAsState
-import androidx.compose.material3.AlertDialog
+import com.sahur.app.ui.design.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import com.sahur.app.ui.design.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.sahur.app.ui.design.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import com.sahur.app.ui.design.TextButton
@@ -126,7 +128,7 @@ fun TrackOptionsMenuBottomSheet(
             title = { Text(stringResource(Res.string.lyrics_offset_title), color = LightText) },
             text = {
                 Column {
-                    Text(stringResource(Res.string.lyrics_offset_hint), color = SecondaryText, fontSize = 13.sp)
+                    Text(stringResource(Res.string.lyrics_offset_hint), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                     Spacer(Modifier.height(18.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -137,9 +139,9 @@ fun TrackOptionsMenuBottomSheet(
                         TextButton(onClick = { apply(offsetMs - 100) }) { Text("-0.1s", color = LightText) }
                         Text(
                             "${formatFixedUs((offsetMs / 1000f).toDouble(), 1, signed = true)} s",
-                            color = Accent, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                            color = Accent, style = com.sahur.app.ui.design.Type.Heading,
                             modifier = Modifier.padding(horizontal = 8.dp)
-                        )
+)
                         TextButton(onClick = { apply(offsetMs + 100) }) { Text("+0.1s", color = LightText) }
                         TextButton(onClick = { apply(offsetMs + 500) }) { Text("+0.5s", color = LightText) }
                     }
@@ -147,7 +149,7 @@ fun TrackOptionsMenuBottomSheet(
             },
             confirmButton = {
                 TextButton(onClick = { showLyricsOffsetDialog = false }) {
-                    Text(stringResource(Res.string.lyrics_offset_done), color = Accent)
+                    Text(stringResource(Res.string.lyrics_offset_done))
                 }
             },
             dismissButton = {
@@ -236,7 +238,7 @@ fun TrackOptionsMenuBottomSheet(
                             ) {
                                 Text(pl.name, color = LightText, fontWeight = FontWeight.SemiBold)
                                 Spacer(Modifier.width(8.dp))
-                                Text(pl.size?.toString() ?: stringResource(Res.string.ytm_account), color = SecondaryText, fontSize = 12.sp)
+                                Text(pl.size?.toString() ?: stringResource(Res.string.ytm_account), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                             }
                         }
                     }
@@ -441,8 +443,7 @@ fun TrackOptionsMenuBottomSheet(
                     }
                 }
 
-                HorizontalDivider(color = DarkSurfaceVariant)
-                Spacer(modifier = Modifier.height(8.dp))
+                com.sahur.app.ui.design.MenuGap()
 
                 // Menu items
                 val queueAddedMsg = stringResource(Res.string.added_to_queue)
@@ -471,61 +472,7 @@ fun TrackOptionsMenuBottomSheet(
                             isFav = !isFav
                         }
                     )
-
-                    // Tempo (5.x): measured on demand, then remembered (BpmAnalyzer).
-                    var bpm by remember(tid) { mutableStateOf(services.bpmCached(tid)) }
-                    var analysing by remember(tid) { mutableStateOf(false) }
-                    var showBpmFix by remember(tid) { mutableStateOf(false) }
-                    // "120.5" whatever the language. Both places check bpm for null first, but a
-                    // delegated var is not smart cast.
-                    fun bpmText(): String = bpm?.let { formatFixedUs(it.toDouble(), 1) }.orEmpty()
-                    if (showBpmFix && bpm != null) {
-                        androidx.compose.material3.AlertDialog(
-                            onDismissRequest = { showBpmFix = false },
-                            title = { Text(stringResource(Res.string.track_menu_bpm, bpmText())) },
-                            text = { Text(stringResource(Res.string.track_menu_bpm_fix)) },
-                            confirmButton = {
-                                com.sahur.app.ui.design.TextButton(onClick = {
-                                    bpm = services.bpmScale(tid, 2f); showBpmFix = false
-                                }) { Text("×2") }
-                            },
-                            dismissButton = {
-                                com.sahur.app.ui.design.TextButton(onClick = {
-                                    bpm = services.bpmScale(tid, 0.5f); showBpmFix = false
-                                }) { Text("÷2") }
-                            }
-                        )
-                    }
-                    val noBeat = stringResource(Res.string.track_menu_bpm_none)
-                    // Measured by the platform (AppServices.bpmAnalyze); where it cannot, the item
-                    // says so instead of answering "no beat" for every song.
-                    val canBpm = services.can(com.sahur.app.ui.AppServices.Feature.BPM)
-                    MenuOptionItem(
-                        icon = Glyphs.GraphicEq,
-                        label = when {
-                            analysing -> stringResource(Res.string.track_menu_bpm_analysing)
-                            bpm != null -> stringResource(Res.string.track_menu_bpm, bpmText())
-                            else -> stringResource(Res.string.track_menu_bpm_analyse)
-                        },
-                        enabled = canBpm,
-                        onClick = {
-                            if (bpm != null) { showBpmFix = true; return@MenuOptionItem }
-                            if (analysing) return@MenuOptionItem
-                            analysing = true
-                            coroutineScope.launch {
-                                bpm = services.bpmAnalyze(tid, track.durationMs.toLong())
-                                analysing = false
-                                if (bpm == null) platform.toast(noBeat)
-                            }
-                        }
-                    )
                 }
-
-                MenuOptionItem(
-                    icon = Glyphs.Add,
-                    label = stringResource(Res.string.mixed_title),
-                    onClick = { IsMixedOpen = true }
-                )
 
                 MenuOptionItem(
                     icon = Glyphs.Add,
@@ -562,28 +509,34 @@ fun TrackOptionsMenuBottomSheet(
                     }
                 )
 
+                MenuOptionItem(
+                    icon = Glyphs.QueueMusic,
+                    label = stringResource(Res.string.mixed_title),
+                    onClick = { IsMixedOpen = true }
+                )
+
                 if (onRemoveFromPlaylist != null) {
                     MenuOptionItem(
                         icon = Glyphs.RemoveCircleOutline,
                         label = stringResource(Res.string.track_menu_remove_playlist),
-                        iconColor = Color(0xFFCC2200),
-                        labelColor = Color(0xFFCC2200),
+                        iconColor = com.sahur.app.ui.theme.Danger,
+                        labelColor = com.sahur.app.ui.theme.Danger,
                         onClick = onRemoveFromPlaylist
                     )
                 }
 
-                MenuOptionItem(
-                    icon = Glyphs.PlaylistPlay,
-                    label = stringResource(Res.string.track_menu_go_queue),
-                    onClick = onGoToQueue
-                )
+                com.sahur.app.ui.design.MenuGap()
 
-                // Manual lyrics sync adjustment (for slightly out-of-sync songs).
-                MenuOptionItem(
-                    icon = Glyphs.Schedule,
-                    label = stringResource(Res.string.track_menu_lyrics_offset),
-                    onClick = { showLyricsOffsetDialog = true }
-                )
+                if (onGoToRadio != null && !isLocalTrack && !isYtmTrack) {
+                    MenuOptionItem(
+                        icon = Glyphs.Radio,
+                        label = stringResource(Res.string.track_menu_go_radio),
+                        onClick = {
+                            onGoToRadio()
+                            onDismiss()
+                        }
+                    )
+                }
 
                 val album = track.album
                 if (album != null && !isYtmTrack) {
@@ -606,22 +559,39 @@ fun TrackOptionsMenuBottomSheet(
                     )
                 }
 
-                // Credits (4.6): Spotify's own, public — no account needed.
-                val creditsTrackId = TrackRef.parse(track.id)?.spotifyId
-                if (creditsTrackId != null) {
-                    MenuOptionItem(
-                        icon = Glyphs.Info,
-                        label = stringResource(Res.string.track_menu_credits),
-                        onClick = { showCredits = true }
-                    )
-                }
+                if (!com.sahur.app.ui.IsWideWindow()) MenuOptionItem(
+                    icon = Glyphs.PlaylistPlay,
+                    label = stringResource(Res.string.track_menu_go_queue),
+                    onClick = onGoToQueue
+                )
 
-                if (onGoToRadio != null && !isLocalTrack && !isYtmTrack) {
+                if (!isLocalTrack) com.sahur.app.ui.design.MenuGap()
+
+                // YouTube Music tracks are downloadable too: their "ytm:" id already carries the video
+                // id, so the yt-dlp chain resolves them without going through the Spotify resolver.
+                if (!isLocalTrack && downloadUriStr != null) {
+                    val downloadingStr = stringResource(Res.string.track_menu_getting_url)
+                    
                     MenuOptionItem(
-                        icon = Glyphs.Radio,
-                        label = stringResource(Res.string.track_menu_go_radio),
+                        icon = Glyphs.Download,
+                        label = stringResource(Res.string.track_menu_download),
+                        enabled = services.can(com.sahur.app.ui.AppServices.Feature.DOWNLOADS),
                         onClick = {
-                            onGoToRadio()
+                            requestNotificationPermission()
+                            
+                            val trackId = track.id ?: return@MenuOptionItem
+                            val trackName = track.name
+                            val trackArtist = track.artists.joinToString(", ") { it.name }
+                            
+                            services.enqueueDownload(
+                                trackId = trackId,
+                                trackName = trackName,
+                                trackArtist = trackArtist,
+                                downloadUriStr = downloadUriStr,
+                                track = track
+                            )
+                            
+                            platform.toast(downloadingStr)
                             onDismiss()
                         }
                     )
@@ -701,62 +671,89 @@ fun TrackOptionsMenuBottomSheet(
                     }
                 }
 
-                // YouTube Music tracks are downloadable too: their "ytm:" id already carries the video
-                // id, so the yt-dlp chain resolves them without going through the Spotify resolver.
-                if (!isLocalTrack && downloadUriStr != null) {
-                    val downloadingStr = stringResource(Res.string.track_menu_getting_url)
-                    
+                com.sahur.app.ui.design.MenuGap()
+
+                // Credits (4.6): Spotify's own, public — no account needed.
+                val creditsTrackId = TrackRef.parse(track.id)?.spotifyId
+                if (creditsTrackId != null) {
                     MenuOptionItem(
-                        icon = Glyphs.Download,
-                        label = stringResource(Res.string.track_menu_download),
-                        enabled = services.can(com.sahur.app.ui.AppServices.Feature.DOWNLOADS),
+                        icon = Glyphs.Info,
+                        label = stringResource(Res.string.track_menu_credits),
+                        onClick = { showCredits = true }
+                    )
+                }
+
+                // Manual lyrics sync adjustment (for slightly out-of-sync songs).
+                MenuOptionItem(
+                    icon = Glyphs.Schedule,
+                    label = stringResource(Res.string.track_menu_lyrics_offset),
+                    onClick = { showLyricsOffsetDialog = true }
+                )
+
+                if (isLocalTrack) {
+                    val tid = track.id ?: ""
+                    // Tempo (5.x): measured on demand, then remembered (BpmAnalyzer).
+                    var bpm by remember(tid) { mutableStateOf(services.bpmCached(tid)) }
+                    var analysing by remember(tid) { mutableStateOf(false) }
+                    var showBpmFix by remember(tid) { mutableStateOf(false) }
+                    // "120.5" whatever the language. Both places check bpm for null first, but a
+                    // delegated var is not smart cast.
+                    fun bpmText(): String = bpm?.let { formatFixedUs(it.toDouble(), 1) }.orEmpty()
+                    if (showBpmFix && bpm != null) {
+                        com.sahur.app.ui.design.AlertDialog(
+                            onDismissRequest = { showBpmFix = false },
+                            title = { Text(stringResource(Res.string.track_menu_bpm, bpmText())) },
+                            text = { Text(stringResource(Res.string.track_menu_bpm_fix)) },
+                            confirmButton = {
+                                com.sahur.app.ui.design.TextButton(onClick = {
+                                    bpm = services.bpmScale(tid, 2f); showBpmFix = false
+                                }) { Text("×2") }
+                            },
+                            dismissButton = {
+                                com.sahur.app.ui.design.TextButton(onClick = {
+                                    bpm = services.bpmScale(tid, 0.5f); showBpmFix = false
+                                }) { Text("÷2") }
+                            }
+                        )
+                    }
+                    val noBeat = stringResource(Res.string.track_menu_bpm_none)
+                    // Measured by the platform (AppServices.bpmAnalyze); where it cannot, the item
+                    // says so instead of answering "no beat" for every song.
+                    val canBpm = services.can(com.sahur.app.ui.AppServices.Feature.BPM)
+                    MenuOptionItem(
+                        icon = Glyphs.GraphicEq,
+                        label = when {
+                            analysing -> stringResource(Res.string.track_menu_bpm_analysing)
+                            bpm != null -> stringResource(Res.string.track_menu_bpm, bpmText())
+                            else -> stringResource(Res.string.track_menu_bpm_analyse)
+                        },
+                        enabled = canBpm,
                         onClick = {
-                            requestNotificationPermission()
-                            
-                            val trackId = track.id ?: return@MenuOptionItem
-                            val trackName = track.name
-                            val trackArtist = track.artists.joinToString(", ") { it.name }
-                            
-                            services.enqueueDownload(
-                                trackId = trackId,
-                                trackName = trackName,
-                                trackArtist = trackArtist,
-                                downloadUriStr = downloadUriStr,
-                                track = track
-                            )
-                            
-                            platform.toast(downloadingStr)
-                            onDismiss()
+                            if (bpm != null) { showBpmFix = true; return@MenuOptionItem }
+                            if (analysing) return@MenuOptionItem
+                            analysing = true
+                            coroutineScope.launch {
+                                bpm = services.bpmAnalyze(tid, track.durationMs.toLong())
+                                analysing = false
+                                if (bpm == null) platform.toast(noBeat)
+                            }
                         }
                     )
                 }
+
+                com.sahur.app.ui.design.MenuGap()
 
                 // Blocklist (`23` §2): never from the radio, stepped over in the queue.
                 if (!track.id.isNullOrBlank()) {
                     val blocked by com.sahur.app.player.Blocklist.lists.collectAsState()
                     androidx.compose.runtime.LaunchedEffect(Unit) { com.sahur.app.player.Blocklist.current(platform.prefs()) }
-                    val songBlocked = blocked.blocksTrack(track.id)
-                    MenuOptionItem(
-                        icon = Glyphs.Block,
-                        label = stringResource(if (songBlocked) Res.string.track_menu_unblock_song else Res.string.track_menu_block_song),
-                        iconColor = if (songBlocked) LightText else Color(0xFFCC2200),
-                        onClick = { com.sahur.app.player.Blocklist.toggleTrack(platform.prefs(), track) }
-                    )
-                    track.artists.filter { it.id.isNotBlank() }.forEach { artist ->
-                        val artistBlocked = blocked.blocksArtist(artist.id)
-                        MenuOptionItem(
-                            icon = Glyphs.Block,
-                            label = stringResource(
-                                if (artistBlocked) Res.string.track_menu_unblock_artist else Res.string.track_menu_block_artist,
-                                artist.name
-                            ),
-                            iconColor = if (artistBlocked) LightText else Color(0xFFCC2200),
-                            onClick = { com.sahur.app.player.Blocklist.toggleArtist(platform.prefs(), artist.id, artist.name) }
-                        )
-                    }
-                }
+					IgnoreRow(stringResource(Res.string.ignore_song), blocked.tracks.find { it.id == track.id }, { com.sahur.app.player.Blocklist.toggleTrack(platform.prefs(), track) }) { com.sahur.app.player.Blocklist.Ignore(platform.prefs(), track, it) }
+					track.artists.filter { it.id.isNotBlank() }.forEach { Artist ->
+						IgnoreRow(stringResource(Res.string.ignore_artist, Artist.name), blocked.artists.find { it.id == Artist.id }, { com.sahur.app.player.Blocklist.toggleArtist(platform.prefs(), Artist.id, Artist.name) }) { com.sahur.app.player.Blocklist.IgnoreArtist(platform.prefs(), Artist.id, Artist.name, it) }
+					}
+				}
 
-                Spacer(modifier = Modifier.height(24.dp))
+                if (!com.sahur.app.ui.IsWideWindow()) Spacer(modifier = Modifier.height(24.dp))
             }
         }
     }

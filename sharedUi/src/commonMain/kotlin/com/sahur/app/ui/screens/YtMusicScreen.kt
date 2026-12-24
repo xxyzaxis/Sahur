@@ -27,14 +27,14 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import com.sahur.app.ui.design.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import com.sahur.app.ui.design.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sahur.app.ui.design.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import com.sahur.app.ui.design.TextButton
@@ -318,7 +318,7 @@ private fun PlaylistsSection(
                         platform.ytmToast(Res.string.ytm_playlist_created)
                     }
                     name = ""; showDialog = false
-                }) { Text(stringResource(Res.string.ytm_create_playlist), color = Green) }
+                }) { Text(stringResource(Res.string.ytm_create_playlist)) }
             },
             dismissButton = {
                 TextButton(onClick = { showDialog = false; name = "" }) {

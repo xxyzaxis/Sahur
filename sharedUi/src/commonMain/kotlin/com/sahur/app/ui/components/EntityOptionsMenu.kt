@@ -28,11 +28,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import com.sahur.app.ui.design.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.sahur.app.ui.design.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import com.sahur.app.ui.design.TextButton
@@ -364,7 +364,7 @@ private fun NewPlaylistDialog(
     onCreate: (String) -> Unit
 ) {
     var name by remember { mutableStateOf("") }
-    androidx.compose.material3.AlertDialog(
+    com.sahur.app.ui.design.AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = DarkSurface,
         titleContentColor = LightText,

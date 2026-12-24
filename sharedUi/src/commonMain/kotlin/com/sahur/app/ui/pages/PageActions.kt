@@ -1,5 +1,16 @@
 package com.sahur.app.ui.pages
 
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import com.sahur.app.ui.toast
+import com.sahur.app.ui.shell.ShellState
+import com.sahur.app.ui.resources.play_cover_failed
+import com.sahur.app.ui.resources.Res
+import com.sahur.app.platform.Log
+import com.sahur.app.bridge.SpotifyRepository
+import com.sahur.app.bridge.PlaylistRef
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
@@ -34,6 +45,48 @@ class PageActions(
 	fun OpenArtist(Id: String) {
 
 		if (Id.isNotBlank()) Host.navigate(Screen.ArtistDetail(Id))
+
+	}
+
+	private fun PlayLoaded(Id: String, Context: PlaybackContext, Load: suspend () -> List<FullTrack>) {
+
+		if (ShellState.LoadingTile == Id) return
+		ShellState.LoadingTile = Id
+		ShellState.Scope.launch {
+
+			val Songs = runCatching { Load() }.onFailure { Log.w("[PageActions]", "$Id could not be loaded: ${it.message}") }.getOrDefault(emptyList())
+			if (ShellState.LoadingTile != Id) return@launch
+			ShellState.LoadingTile = null
+			if (Songs.isEmpty()) Host.spotifyRepo.platform.toast(Res.string.play_cover_failed) else Host.player.loadPlaylist(Songs, 0, context = Context)
+
+		}
+
+	}
+
+	fun PlayAlbum(Id: String, Name: String, Cover: String? = null) = PlayLoaded(Id, PlaybackContext("album:$Id", Name, imageUrl = Cover.orEmpty())) {
+
+		val Repo = Host.spotifyRepo
+		SpotifyRepository.albumTracksCache[Id]?.takeIf { it.isNotEmpty() } ?: Repo.localTracks.filter { it.album?.id == Id }.ifEmpty { Repo.getAllAlbumTracks(Id) }
+
+	}
+
+	fun PlayPlaylist(Id: String, Name: String, Cover: String? = null) = PlayLoaded(Id, PlaybackContext("playlist:$Id", Name, imageUrl = Cover.orEmpty())) {
+
+		val Repo = Host.spotifyRepo
+		if (PlaylistRef.isLocal(Id)) return@PlayLoaded Repo.localPlaylistTracks(Id)
+
+		val Songs = Repo.playlistTracksLive(Id)
+		Repo.loadFullPlaylist(Id)
+		withTimeoutOrNull(12_000) { snapshotFlow { !Repo.isPlaylistLoading(Id) }.first { it } }
+		Songs.toList()
+
+	}
+
+	fun PlayArtist(Id: String, Name: String, Cover: String? = null) = PlayLoaded(Id, PlaybackContext("artist:$Id", Name, imageUrl = Cover.orEmpty())) {
+
+		val Repo = Host.spotifyRepo
+		if (Id.startsWith("local_artist:")) Repo.localTracks.filter { Song -> Song.artists.any { it.name == Id.removePrefix("local_artist:") } }
+		else SpotifyRepository.artistTopTracksCache[Id]?.takeIf { it.isNotEmpty() } ?: Repo.getArtistTopTracks(Id, 10).items
 
 	}
 

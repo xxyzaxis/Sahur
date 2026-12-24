@@ -343,6 +343,8 @@ class QueuePlayer(
     /** Whether "previous" always goes back a song, instead of restarting one well under way. */
     var previousAlways: () -> Boolean = { false }
 
+	var ResumesLongTracks: () -> Boolean = { true }
+
     /**
      * What the queue steps over when it moves on by itself or with next/previous (the blocklist). A
      * song chosen by hand still plays: the user asked for that one.
@@ -725,7 +727,7 @@ class QueuePlayer(
         scope.launch {
             // A long track started from the top picks up where it was left.
             var startAt = startMs
-            if (startAt == 0L && !isAutoRetry && trackId != null) {
+            if (ResumesLongTracks() && startAt == 0L && !isAutoRetry && trackId != null) {
                 val place = placeOf(track)
                 if (token != currentToken) return@launch // Skipped while asking.
                 if (place > 0L) {

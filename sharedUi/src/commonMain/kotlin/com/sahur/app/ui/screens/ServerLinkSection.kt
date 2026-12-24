@@ -18,7 +18,7 @@ import androidx.compose.material3.ButtonDefaults
 import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.OutlinedTextField
+import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -57,21 +57,17 @@ fun ServerLinkSection(spotifyRepository: SpotifyRepository?) {
     var outcome by remember { mutableStateOf<ServerLink.Outcome?>(null) }
     val cookie = spotifyRepository?.linkableCookie()
 
-    Text(
-        stringResource(Res.string.server_link_title),
-        color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(bottom = 8.dp)
-    )
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.server_link_title))
     FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(16.dp)) {
-            Text(stringResource(Res.string.server_link_desc), color = SecondaryText, fontSize = 12.sp)
+            Text(stringResource(Res.string.server_link_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             if (cookie == null) {
                 Spacer(Modifier.height(8.dp))
-                Text(stringResource(Res.string.server_link_no_session), color = SecondaryText, fontSize = 12.sp)
+                Text(stringResource(Res.string.server_link_no_session), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                 return@Column
             }
             Spacer(Modifier.height(8.dp))
@@ -108,7 +104,7 @@ fun ServerLinkSection(spotifyRepository: SpotifyRepository?) {
                 colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh),
             ) {
                 if (busy) CircularProgressIndicator(Modifier.size(18.dp), color = Accent, strokeWidth = 2.dp)
-                else Text(stringResource(Res.string.server_link_button), color = LightText, fontSize = 12.sp)
+                else Text(stringResource(Res.string.server_link_button), color = LightText, style = com.sahur.app.ui.design.Type.Micro)
             }
             outcome?.let { result ->
                 Spacer(Modifier.height(6.dp))
@@ -120,7 +116,7 @@ fun ServerLinkSection(spotifyRepository: SpotifyRepository?) {
                     is ServerLink.Outcome.Refused -> stringResource(Res.string.server_link_refused, result.reason)
                     is ServerLink.Outcome.Failed -> stringResource(Res.string.server_link_failed, result.reason)
                 }
-                Text(text, color = if (result == ServerLink.Outcome.Linked) Accent else Color(0xFFE57373), fontSize = 12.sp)
+                Text(text, color = if (result == ServerLink.Outcome.Linked) Accent else com.sahur.app.ui.theme.Danger, style = com.sahur.app.ui.design.Type.Micro)
             }
         }
     }

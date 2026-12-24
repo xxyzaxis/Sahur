@@ -78,14 +78,7 @@ fun CastingSection() {
     val noneFound = stringResource(Res.string.settings_casting_none)
     val player = LocalPlayer.current
 
-    Spacer(modifier = Modifier.height(24.dp))
-    Text(
-        stringResource(Res.string.settings_casting),
-        color = LightText,
-        fontSize = 17.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(bottom = 8.dp)
-    )
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.settings_casting))
     FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
@@ -96,9 +89,9 @@ fun CastingSection() {
                 Text(
                     stringResource(Res.string.settings_casting_enabled),
                     color = LightText,
-                    fontSize = 15.sp,
+                    style = com.sahur.app.ui.design.Type.Body,
                     modifier = Modifier.weight(1f)
-                )
+)
                 Switch(
                     checked = enabled,
                     onCheckedChange = { on ->
@@ -129,22 +122,19 @@ fun CastingSection() {
             Text(
                 stringResource(Res.string.settings_casting_desc),
                 color = SecondaryText,
-                fontSize = 12.sp
-            )
+                style = com.sahur.app.ui.design.Type.Meta)
 
             if (localNetworkDenied) {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     stringResource(Res.string.settings_local_network_permission_denied),
-                    color = Color(0xFFE57373),
-                    fontSize = 12.sp
-                )
+                    color = com.sahur.app.ui.theme.Danger,
+                    style = com.sahur.app.ui.design.Type.Micro)
                 TextButton(onClick = { platform.openAppSettings() }) {
                     Text(
                         stringResource(Res.string.settings_open_app_settings),
                         color = Accent,
-                        fontSize = 12.sp
-                    )
+                        style = com.sahur.app.ui.design.Type.Micro)
                 }
             }
 
@@ -158,9 +148,9 @@ fun CastingSection() {
                         active?.let { stringResource(Res.string.settings_casting_to, it.friendlyName) }
                             ?: stringResource(Res.string.settings_casting_idle),
                         color = LightText,
-                        fontSize = 13.sp,
+                        style = com.sahur.app.ui.design.Type.Meta,
                         modifier = Modifier.weight(1f)
-                    )
+)
                     if (active != null) {
                         TextButton(onClick = {
                             player.stopCasting()
@@ -201,11 +191,11 @@ fun CastingSection() {
                 }
 
                 if (active == null && !searching && devices.isEmpty()) {
-                    Text(noneFound, color = SecondaryText, fontSize = 12.sp)
+                    Text(noneFound, color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                 }
                 failure?.let {
                     Spacer(Modifier.height(6.dp))
-                    Text(it, color = Color(0xFFE57373), fontSize = 12.sp)
+                    Text(it, color = com.sahur.app.ui.theme.Danger, style = com.sahur.app.ui.design.Type.Micro)
                 }
                 for (found in devices) {
                     Row(
@@ -225,8 +215,8 @@ fun CastingSection() {
                             .padding(vertical = 8.dp)
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(found.friendlyName, color = LightText, fontSize = 14.sp)
-                            Text(found.address, color = SecondaryText, fontSize = 11.sp)
+                            Text(found.friendlyName, color = LightText, style = com.sahur.app.ui.design.Type.Body)
+                            Text(found.address, color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
                         }
                     }
                 }

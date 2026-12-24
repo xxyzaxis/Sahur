@@ -38,16 +38,16 @@ import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import com.sahur.app.ui.design.DropdownMenu
+import com.sahur.app.ui.design.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
+import com.sahur.app.ui.design.IconButton
+import com.sahur.app.ui.design.OutlinedTextField
+import com.sahur.app.ui.design.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
 import com.sahur.app.ui.design.Switch
@@ -216,15 +216,7 @@ fun SettingsScreen(shell: AppShell, host: ShellHost) {
 }
 
 @Composable
-private fun SectionTitle(text: String) {
-    Text(
-        text = text,
-        color = LightText,
-        fontSize = 17.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(bottom = 8.dp)
-    )
-}
+private fun SectionTitle(text: String) = com.sahur.app.ui.design.SectionHeading(text)
 
 @Composable
 private fun SectionCard(content: @Composable ColumnScope.() -> Unit) {
@@ -240,7 +232,6 @@ private fun SectionCard(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun LanguageSection(shell: AppShell, host: ShellHost) {
     val prefs = LocalAppPlatform.current.prefs()
-    Spacer(modifier = Modifier.height(24.dp))
     SectionTitle(stringResource(Res.string.settings_language))
     SectionCard {
         var selectedLang by remember { mutableStateOf(prefs.getString("app_language") ?: "system") }
@@ -251,28 +242,14 @@ private fun LanguageSection(shell: AppShell, host: ShellHost) {
             "ja" to stringResource(Res.string.settings_lang_ja),
             "ru" to stringResource(Res.string.settings_lang_ru)
         )
-        languages.forEach { (code, name) ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        selectedLang = code
-                        prefs.putString("app_language", code)
-                        shell.applyLanguage(code)
-                        host.onLanguageChanged(code)
-                    }
-                    .padding(vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                RadioButton(
-                    selected = selectedLang == code,
-                    onClick = null,
-                    colors = RadioButtonDefaults.colors(selectedColor = Accent)
-                )
-                Spacer(modifier = Modifier.padding(start = 12.dp))
-                Text(name, color = LightText, fontSize = 16.sp)
-            }
-        }
+		com.sahur.app.ui.design.Segments(languages, selectedLang) { Code ->
+
+			selectedLang = Code
+			prefs.putString("app_language", Code)
+			shell.applyLanguage(Code)
+			host.onLanguageChanged(Code)
+
+		}
     }
 }
 
@@ -296,7 +273,6 @@ private fun SahurLinkSection() {
     }
     var shareAsSahur by remember { mutableStateOf(prefs.getBoolean("share_as_sahur_link", false)) }
 
-    Spacer(modifier = Modifier.height(24.dp))
     SectionTitle(stringResource(Res.string.settings_sahur_link))
     SectionCard {
         // Persist helper: blank → empty pref (fallback sahur://); else store trimmed host.
@@ -379,7 +355,7 @@ private fun SahurLinkSection() {
             )
         }
         Spacer(modifier = Modifier.height(4.dp))
-        Text(stringResource(Res.string.settings_wrapper_host_desc), color = SecondaryText, fontSize = 12.sp)
+        Text(stringResource(Res.string.settings_wrapper_host_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
 
         Spacer(modifier = Modifier.height(16.dp))
         Row(
@@ -388,8 +364,8 @@ private fun SahurLinkSection() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                Text(stringResource(Res.string.settings_share_as_sahur), color = LightText, fontSize = 14.sp)
-                Text(stringResource(Res.string.settings_share_as_sahur_desc), color = SecondaryText, fontSize = 12.sp)
+                Text(stringResource(Res.string.settings_share_as_sahur), color = LightText, style = com.sahur.app.ui.design.Type.Body)
+                Text(stringResource(Res.string.settings_share_as_sahur_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             }
             Switch(
                 checked = shareAsSahur,
@@ -397,10 +373,7 @@ private fun SahurLinkSection() {
                     shareAsSahur = checked
                     prefs.putBoolean("share_as_sahur_link", checked)
                 },
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.White,
-                    checkedTrackColor = Accent
-                )
+                colors = null
             )
         }
     }
@@ -409,7 +382,6 @@ private fun SahurLinkSection() {
 @Composable
 private fun SessionSection(host: ShellHost) {
     val coroutineScope = rememberCoroutineScope()
-    Spacer(modifier = Modifier.height(24.dp))
     SectionTitle(stringResource(Res.string.settings_session))
     if (host.isSignedIn) {
         Button(
@@ -421,7 +393,7 @@ private fun SessionSection(host: ShellHost) {
                     host.back()
                 }
             },
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE53935)),
+            colors = ButtonDefaults.buttonColors(containerColor = com.sahur.app.ui.theme.Danger),
             modifier = Modifier.fillMaxWidth(),
             shape = AppShape(12.dp)
         ) {
@@ -461,7 +433,7 @@ private fun ColumnScope.VersionLine(shell: AppShell) {
 
     Spacer(modifier = Modifier.height(24.dp))
     Text(
-        "Сахур ${platform.appVersion} 🦀",
+        "Сахур ${platform.appVersion}",
         color = SecondaryText, fontSize = 12.sp,
         modifier = Modifier
             .align(Alignment.CenterHorizontally)

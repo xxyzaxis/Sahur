@@ -33,4 +33,18 @@ class BlocklistTest {
         assertNull(Blocklist.firstAllowed(4, 2, +1) { it >= 2 })
         assertNull(Blocklist.firstAllowed(4, 1, -1) { it <= 1 })
     }
+
+	@Test
+	fun ignoringForAWhileEndsByItselfAndSurvivesARestart() {
+
+		val Now = System.currentTimeMillis()
+		val Items = listOf(Blocklist.Entry("over", "Over", Until = Now - 1), Blocklist.Entry("still", "Still", Until = Now + 60_000), Blocklist.Entry("always", "Always"))
+		assertEquals(Items, Blocklist.decode(Blocklist.encode(Items)))
+
+		val Ignored = Blocklist.Lists(tracks = Items)
+		assertFalse(Ignored.blocksTrack("over"))
+		assertTrue(Ignored.blocksTrack("still"))
+		assertTrue(Ignored.blocksTrack("always"))
+
+	}
 }

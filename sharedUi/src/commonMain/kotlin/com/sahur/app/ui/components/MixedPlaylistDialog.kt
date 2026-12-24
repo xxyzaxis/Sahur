@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
+import com.sahur.app.ui.design.AlertDialog
+import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.Text
 import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
@@ -54,7 +54,7 @@ fun MixedPlaylistDialog(Track: FullTrack, Repo: SpotifyRepository, OnDone: () ->
 		text = {
 			Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
 
-				Text(stringResource(Res.string.mixed_desc), color = SecondaryText, fontSize = 13.sp)
+				Text(stringResource(Res.string.mixed_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
 				LazyColumn(Modifier.heightIn(max = 260.dp)) {
 					items(Repo.localPlaylists, key = { it.id }) { Playlist ->
 						Row(
@@ -64,7 +64,7 @@ fun MixedPlaylistDialog(Track: FullTrack, Repo: SpotifyRepository, OnDone: () ->
 						) {
 
 							Text(Playlist.name, color = LightText, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-							Text(Playlist.trackIds.size.toString(), color = SecondaryText, fontSize = 13.sp)
+							Text(Playlist.trackIds.size.toString(), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
 
 						}
 					}

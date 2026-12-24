@@ -29,9 +29,9 @@ import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
+import com.sahur.app.ui.design.IconButton
+import com.sahur.app.ui.design.OutlinedTextField
+import com.sahur.app.ui.design.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import com.sahur.app.ui.design.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -206,15 +206,14 @@ fun AudioSourcesOrderSection() {
     var streamOrder by remember(backendsRevision) { mutableStateOf(AudioBackendSettings.loadOrder(store, AudioBackendSettings.KEY_STREAM, knownIds)) }
     var downloadOrder by remember(backendsRevision) { mutableStateOf(AudioBackendSettings.loadOrder(store, AudioBackendSettings.KEY_DOWNLOAD, knownIds)) }
 
-    Spacer(modifier = Modifier.height(24.dp))
-    Text(stringResource(Res.string.settings_audio_backends), color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.settings_audio_backends))
     FlatCard(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(Res.string.settings_backends_stream_order), color = LightText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(Res.string.settings_backends_stream_order), color = LightText, style = com.sahur.app.ui.design.Type.Strong)
             Spacer(Modifier.height(8.dp))
             ReorderableBackendList(streamOrder, catalog) { newOrder -> streamOrder = newOrder; AudioBackendSettings.saveOrder(store, AudioBackendSettings.KEY_STREAM, newOrder) }
             Spacer(Modifier.height(20.dp))
-            Text(stringResource(Res.string.settings_backends_download_order), color = LightText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(Res.string.settings_backends_download_order), color = LightText, style = com.sahur.app.ui.design.Type.Strong)
             Spacer(Modifier.height(8.dp))
             // Only what can download. InnerTube streams only, and listing it here switched on read as
             // "downloads go through it" when the chain skips it; it stays stored, after the rest.
@@ -225,7 +224,7 @@ fun AudioSourcesOrderSection() {
                 AudioBackendSettings.saveOrder(store, AudioBackendSettings.KEY_DOWNLOAD, full)
             }
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(Res.string.settings_backends_drag_hint), color = SecondaryText, fontSize = 12.sp)
+            Text(stringResource(Res.string.settings_backends_drag_hint), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
         }
     }
 
@@ -255,14 +254,7 @@ private fun AddonsSection(onAddonsChanged: () -> Unit) {
 
     LaunchedEffect(Unit) { reload() }
 
-    Spacer(modifier = Modifier.height(24.dp))
-    Text(
-        stringResource(Res.string.settings_addons),
-        color = LightText,
-        fontSize = 17.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(bottom = 8.dp)
-    )
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.settings_addons))
     FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
@@ -272,8 +264,7 @@ private fun AddonsSection(onAddonsChanged: () -> Unit) {
             Text(
                 stringResource(Res.string.settings_addons_desc),
                 color = SecondaryText,
-                fontSize = 12.sp
-            )
+                style = com.sahur.app.ui.design.Type.Meta)
             Spacer(Modifier.height(12.dp))
 
             addons.forEach { addon ->
@@ -282,12 +273,11 @@ private fun AddonsSection(onAddonsChanged: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(addon.name, color = LightText, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                        Text(addon.name, color = LightText, style = com.sahur.app.ui.design.Type.Body, fontWeight = FontWeight.Medium)
                         Text(
                             "${addon.id} · ${addon.version}",
                             color = FaintText,
-                            fontSize = 11.sp
-                        )
+                            style = com.sahur.app.ui.design.Type.Micro)
                     }
                     Switch(
                         checked = addon.enabled,
@@ -305,7 +295,7 @@ private fun AddonsSection(onAddonsChanged: () -> Unit) {
                             reload()
                         }
                     }) {
-                        Icon(Glyphs.Delete, contentDescription = null, tint = Color(0xFFAA4444))
+                        Icon(Glyphs.Delete, contentDescription = null, tint = com.sahur.app.ui.theme.Danger)
                     }
                 }
             }
@@ -314,9 +304,9 @@ private fun AddonsSection(onAddonsChanged: () -> Unit) {
                 Text(
                     stringResource(Res.string.settings_addons_empty),
                     color = Color(0xFF666666),
-                    fontSize = 12.sp,
+                    style = com.sahur.app.ui.design.Type.Micro,
                     modifier = Modifier.padding(vertical = 4.dp)
-                )
+)
             }
 
             Spacer(Modifier.height(12.dp))
@@ -330,7 +320,7 @@ private fun AddonsSection(onAddonsChanged: () -> Unit) {
             )
             error?.let {
                 Spacer(Modifier.height(6.dp))
-                Text(it, color = Color(0xFFCC5555), fontSize = 12.sp)
+                Text(it, color = com.sahur.app.ui.theme.Danger, style = com.sahur.app.ui.design.Type.Micro)
             }
             Spacer(Modifier.height(8.dp))
             Button(
@@ -357,8 +347,7 @@ private fun AddonsSection(onAddonsChanged: () -> Unit) {
             Text(
                 stringResource(Res.string.settings_addons_privacy),
                 color = FaintText,
-                fontSize = 11.sp
-            )
+                style = com.sahur.app.ui.design.Type.Micro)
         }
     }
 }
@@ -413,12 +402,12 @@ private fun ReorderableBackendList(
                     Icon(Glyphs.DragHandle, contentDescription = null, tint = SecondaryText, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(stringResource(sourceName(entry.id)), color = LightText, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                        Text(stringResource(sourceName(entry.id)), color = LightText, style = com.sahur.app.ui.design.Type.Body, fontWeight = FontWeight.Medium)
                         val badges = buildList {
                             if (caps?.canStream == true) add(stringResource(Res.string.backend_stream))
                             if (caps?.canDownload == true) add(stringResource(Res.string.backend_download))
                         }
-                        if (badges.isNotEmpty()) Text(badges.joinToString(" · "), color = SecondaryText, fontSize = 12.sp)
+                        if (badges.isNotEmpty()) Text(badges.joinToString(" · "), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                     }
                     Switch(checked = entry.enabled, onCheckedChange = { checked ->
                         if (checked && entry.id == SubsonicAudioSource.ID) {
@@ -431,7 +420,7 @@ private fun ReorderableBackendList(
                         } else {
                             val mutable = order.toMutableList(); mutable[currentIndex] = entry.copy(enabled = checked); order = mutable; onOrderChanged(order)
                         }
-                    }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Accent))
+                    }, colors = null)
                 }
             }
         }
@@ -469,43 +458,39 @@ fun InvidiousBackendSection() {
     }
     LaunchedEffect(Unit) { refresh(false) }
 
-    Spacer(Modifier.height(24.dp))
-    Text(stringResource(Res.string.inv_title), color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.inv_title))
     FlatCard(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            Text(stringResource(Res.string.inv_hint_enable), color = SecondaryText, fontSize = 12.sp)
+            Text(stringResource(Res.string.inv_hint_enable), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth()) {
-                listOf("auto" to stringResource(Res.string.inv_mode_auto), "fixed" to stringResource(Res.string.inv_mode_fixed)).forEach { (code, label) ->
-                    Row(Modifier.weight(1f).clickable { mode = code; inv.setMode(store, code) }, verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = mode == code, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = green))
-                        Text(label, color = LightText, fontSize = 12.sp)
-                    }
-                }
-            }
+			com.sahur.app.ui.design.Segments(listOf("auto" to stringResource(Res.string.inv_mode_auto), "fixed" to stringResource(Res.string.inv_mode_fixed)), mode) {
+
+				mode = it
+				inv.setMode(store, it)
+
+			}
             if (mode == "fixed") {
                 OutlinedTextField(value = fixed, onValueChange = { fixed = it; inv.setFixedInstance(store, it) },
                     label = { Text(stringResource(Res.string.inv_fixed_url_label)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), colors = backendFieldColors())
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(Res.string.inv_instances), color = LightText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text(stringResource(Res.string.inv_instances), color = LightText, style = com.sahur.app.ui.design.Type.Strong, modifier = Modifier.weight(1f))
                     if (loading) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = green)
-                    TextButton(onClick = { refresh(true) }) { Text(stringResource(Res.string.inv_refresh), color = LightText, fontSize = 12.sp) }
+                    TextButton(onClick = { refresh(true) }) { Text(stringResource(Res.string.inv_refresh), color = LightText, style = com.sahur.app.ui.design.Type.Micro) }
                 }
                 instances.forEach { inst ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                        val badge = when (inst.type) { "onion" -> "🧅"; "i2p" -> "📨"; "ygg" -> "🕸️"; else -> "🌐" }
-                        Text(badge, fontSize = 13.sp, modifier = Modifier.padding(end = 6.dp))
                         val h = inst.health
                         val healthText = if (h != null) stringResource(Res.string.inv_health_fmt, h.toInt()) else stringResource(Res.string.inv_health_unknown)
                         val anonText = if (inst.isAnon) stringResource(Res.string.inv_anon_suffix) else ""
                         Column(Modifier.weight(1f)) {
-                            Text(inst.baseUrl.removePrefix("https://"), color = LightText, fontSize = 12.sp, maxLines = 1)
-                            Text(healthText + anonText, color = SecondaryText, fontSize = 10.sp)
+                            Text(inst.baseUrl.removePrefix("https://"), color = LightText, style = com.sahur.app.ui.design.Type.Body, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            Text(healthText + anonText, color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
                         }
-                        Text(when { pings.containsKey(inst.baseUrl) && pings[inst.baseUrl] == null -> "⏳"; pings[inst.baseUrl] == true -> "✅"; pings[inst.baseUrl] == false -> "❌"; else -> "" }, fontSize = 12.sp)
+						val Answer = pings[inst.baseUrl]
+						if (inst.baseUrl in pings) Icon(if (Answer == null) Glyphs.Schedule else if (Answer) Glyphs.Check else Glyphs.Close, null, tint = if (Answer == false) com.sahur.app.ui.theme.Danger else SecondaryText, modifier = Modifier.size(16.dp))
                         TextButton(onClick = { scope.launch { pings = pings + (inst.baseUrl to null); val ok = InvidiousInstances.probe(env, inst); pings = pings + (inst.baseUrl to ok) } }) {
-                            Text(stringResource(Res.string.inv_test), color = green, fontSize = 11.sp)
+                            Text(stringResource(Res.string.inv_test))
                         }
                     }
                 }
@@ -517,20 +502,20 @@ fun InvidiousBackendSection() {
             }
             customList.forEach { c ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(c, color = LightText, fontSize = 11.sp, modifier = Modifier.weight(1f), maxLines = 1)
-                    TextButton(onClick = { inv.removeCustomInstance(store, c); customList = inv.customInstances(store) }) { Text(stringResource(Res.string.inv_remove), color = Color(0xFFCC3333), fontSize = 11.sp) }
+                    Text(c, color = LightText, style = com.sahur.app.ui.design.Type.Micro, modifier = Modifier.weight(1f), maxLines = 1)
+                    TextButton(onClick = { inv.removeCustomInstance(store, c); customList = inv.customInstances(store) }) { Text(stringResource(Res.string.inv_remove), color = com.sahur.app.ui.theme.Danger, style = com.sahur.app.ui.design.Type.Micro) }
                 }
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(Res.string.inv_allow_anon), color = LightText, fontSize = 13.sp)
-                    Text(stringResource(Res.string.inv_allow_anon_desc), color = SecondaryText, fontSize = 11.sp)
+                    Text(stringResource(Res.string.inv_allow_anon), color = LightText, style = com.sahur.app.ui.design.Type.Meta)
+                    Text(stringResource(Res.string.inv_allow_anon_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
                 }
                 Switch(checked = anonOn, onCheckedChange = { anonOn = it; inv.setAllowAnonNetworks(store, it) }, colors = com.sahur.app.ui.theme.SahurSwitch.colors())
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(Res.string.inv_tor_route), color = LightText, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Text(stringResource(Res.string.inv_tor_route), color = LightText, style = com.sahur.app.ui.design.Type.Meta, modifier = Modifier.weight(1f))
                 Switch(checked = torOn, onCheckedChange = { torOn = it; inv.setTorEnabled(store, it) }, colors = com.sahur.app.ui.theme.SahurSwitch.colors())
             }
 
@@ -548,9 +533,9 @@ fun InvidiousBackendSection() {
                     )
                     invTpBusy = false
                 }
-            }, enabled = !invTpBusy) { Text(stringResource(Res.string.dz_test_playback), color = green) }
+            }, enabled = !invTpBusy) { Text(stringResource(Res.string.dz_test_playback)) }
             if (invTpBusy) { Spacer(Modifier.height(6.dp)); CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = green) }
-            if (invTpStatus.isNotBlank()) { Spacer(Modifier.height(6.dp)); Text(invTpStatus, color = LightText, fontSize = 12.sp) }
+            if (invTpStatus.isNotBlank()) { Spacer(Modifier.height(6.dp)); Text(invTpStatus, color = LightText, style = com.sahur.app.ui.design.Type.Micro) }
         }
     }
 }
@@ -596,17 +581,16 @@ fun DeezerBackendSection() {
         }
     }
 
-    Spacer(Modifier.height(24.dp))
-    Text(stringResource(Res.string.backend_deezer), color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.backend_deezer))
     FlatCard(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            Text(stringResource(Res.string.dz_hint), color = SecondaryText, fontSize = 12.sp)
+            Text(stringResource(Res.string.dz_hint), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth()) {
                 listOf("single" to stringResource(Res.string.dz_mode_single), "source" to stringResource(Res.string.dz_mode_source)).forEach { (code, label) ->
                     Row(Modifier.weight(1f).clickable { arlMode = code; dz.setArlMode(store, code) }, verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = arlMode == code, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = green))
-                        Text(label, color = LightText, fontSize = 12.sp)
+                        Text(label, color = LightText, style = com.sahur.app.ui.design.Type.Micro)
                     }
                 }
             }
@@ -619,7 +603,7 @@ fun DeezerBackendSection() {
                         if (ok) { dz.setWorkingArl(store, arl.trim()) }
                         status = if (ok) validMsg else invalidMsg; busy = false; workingArl = dz.workingArl(store)
                     }
-                }, enabled = !busy) { Text(stringResource(Res.string.dz_test_arl), color = green) }
+                }, enabled = !busy) { Text(stringResource(Res.string.dz_test_arl)) }
             } else {
                 OutlinedTextField(value = source, onValueChange = { source = it; dz.setSourceUrl(store, it) }, label = { Text(stringResource(Res.string.dz_source_label)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), colors = backendFieldColors())
                 Spacer(Modifier.height(8.dp))
@@ -639,29 +623,29 @@ fun DeezerBackendSection() {
                     colors = ButtonDefaults.buttonColors(containerColor = green, contentColor = OnAccent),
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(stringResource(Res.string.dz_fetch_arls), fontWeight = FontWeight.SemiBold) }
-                Text(stringResource(Res.string.dz_source_hint), color = SecondaryText, fontSize = 11.sp)
+                Text(stringResource(Res.string.dz_source_hint), color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
 
                 if (entries.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
-                    Text(stringResource(Res.string.dz_found_fmt, entries.size), color = LightText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(Res.string.dz_found_fmt, entries.size), color = LightText, style = com.sahur.app.ui.design.Type.Micro)
                     if (fetchedAt > 0L) {
-                        Text(stringResource(Res.string.dz_fetched_fmt, relativeTimeSpan(fetchedAt)), color = SecondaryText, fontSize = 10.sp)
+                        Text(stringResource(Res.string.dz_fetched_fmt, relativeTimeSpan(fetchedAt)), color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
                     }
                     // Legend: ✅ plays (premium) · ⚠️ authenticates but does not play (free account) · ❌ invalid.
-                    Text(stringResource(Res.string.deezer_arl_legend), color = FaintText, fontSize = 10.sp)
+                    Text(stringResource(Res.string.deezer_arl_legend), color = FaintText, style = com.sahur.app.ui.design.Type.Micro)
                     entries.take(30).forEach { e ->
                         val tested = entryStatus.containsKey(e.arl)
                         val chk = entryStatus[e.arl]
                         Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text((e.country.ifBlank { "—" }) + "  " + mask(e.arl), color = LightText, fontSize = 11.sp, maxLines = 1)
-                                if (e.updated.isNotBlank()) Text(stringResource(Res.string.dz_updated_fmt, e.updated), color = SecondaryText, fontSize = 9.sp)
-                                if (chk != null) Text(chk.detail, color = if (chk.canStream) green else Color(0xFFFFB74D), fontSize = 9.sp, maxLines = 1)
+                                Text((e.country.ifBlank { "—" }) + "  " + mask(e.arl), color = LightText, style = com.sahur.app.ui.design.Type.Micro, maxLines = 1)
+                                if (e.updated.isNotBlank()) Text(stringResource(Res.string.dz_updated_fmt, e.updated), color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
+                                if (chk != null) Text(chk.detail, color = if (chk.canStream) green else Color(0xFFFFB74D), style = com.sahur.app.ui.design.Type.Micro, maxLines = 1)
                             }
                             Text(
                                 when { tested && chk == null -> "⏳"; chk == null -> ""; chk.canStream -> "✅"; chk.auth -> "⚠️"; else -> "❌" },
-                                fontSize = 12.sp, modifier = Modifier.padding(horizontal = 4.dp)
-                            )
+                                style = com.sahur.app.ui.design.Type.Micro, modifier = Modifier.padding(horizontal = 4.dp)
+)
                             TextButton(onClick = {
                                 entryStatus = entryStatus + (e.arl to null)
                                 scope.launch {
@@ -670,28 +654,28 @@ fun DeezerBackendSection() {
                                     entryStatus = entryStatus + (e.arl to res)
                                     if (res.canStream) { dz.setWorkingArl(store, e.arl); workingArl = e.arl }
                                 }
-                            }) { Text(stringResource(Res.string.dz_test), color = green, fontSize = 11.sp) }
+                            }) { Text(stringResource(Res.string.dz_test), color = green, style = com.sahur.app.ui.design.Type.Micro) }
                             if (workingArl == e.arl) {
-                                Text(stringResource(Res.string.dz_in_use), color = green, fontSize = 11.sp, modifier = Modifier.padding(start = 4.dp))
+                                Text(stringResource(Res.string.dz_in_use), color = green, style = com.sahur.app.ui.design.Type.Micro, modifier = Modifier.padding(start = 4.dp))
                             } else {
-                                TextButton(onClick = { dz.setWorkingArl(store, e.arl); workingArl = e.arl }) { Text(stringResource(Res.string.dz_use), color = LightText, fontSize = 11.sp) }
+                                TextButton(onClick = { dz.setWorkingArl(store, e.arl); workingArl = e.arl }) { Text(stringResource(Res.string.dz_use), color = LightText, style = com.sahur.app.ui.design.Type.Micro) }
                             }
                         }
                     }
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Text(stringResource(Res.string.dz_quality), color = LightText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(Res.string.dz_quality), color = LightText, style = com.sahur.app.ui.design.Type.Strong)
             Row(Modifier.fillMaxWidth()) {
                 listOf("flac" to "FLAC", "mp3_320" to "MP3 320", "mp3_128" to "MP3 128").forEach { (code, label) ->
                     Row(Modifier.weight(1f).clickable { quality = code; dz.setQuality(store, code) }, verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = quality == code, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = green))
-                        Text(label, color = LightText, fontSize = 11.sp)
+                        Text(label, color = LightText, style = com.sahur.app.ui.design.Type.Micro)
                     }
                 }
             }
             if (busy) { Spacer(Modifier.height(6.dp)); CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = green) }
-            if (status.isNotBlank()) { Spacer(Modifier.height(6.dp)); Text(status, color = LightText, fontSize = 12.sp) }
+            if (status.isNotBlank()) { Spacer(Modifier.height(6.dp)); Text(status, color = LightText, style = com.sahur.app.ui.design.Type.Micro) }
 
             // End-to-end playback tester: resolves the current track via Deezer (auth + ISRC match +
             // get_url) without requiring Deezer to be the only backend. Reports the served format
@@ -721,13 +705,13 @@ fun DeezerBackendSection() {
                     )
                     tpBusy = false
                 }
-            }, enabled = !tpBusy) { Text(stringResource(Res.string.dz_test_playback), color = green) }
-            Text(stringResource(Res.string.dz_test_playback_hint), color = SecondaryText, fontSize = 11.sp)
+            }, enabled = !tpBusy) { Text(stringResource(Res.string.dz_test_playback)) }
+            Text(stringResource(Res.string.dz_test_playback_hint), color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
             if (tpBusy) { Spacer(Modifier.height(6.dp)); CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = green) }
-            if (tpStatus.isNotBlank()) { Spacer(Modifier.height(6.dp)); Text(tpStatus, color = LightText, fontSize = 12.sp) }
+            if (tpStatus.isNotBlank()) { Spacer(Modifier.height(6.dp)); Text(tpStatus, color = LightText, style = com.sahur.app.ui.design.Type.Micro) }
 
             Spacer(Modifier.height(6.dp))
-            Text(stringResource(Res.string.dz_footer), color = FaintText, fontSize = 11.sp)
+            Text(stringResource(Res.string.dz_footer), color = FaintText, style = com.sahur.app.ui.design.Type.Micro)
         }
     }
 }
@@ -745,11 +729,10 @@ fun SubsonicBackendSection() {
     var status by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    Spacer(Modifier.height(24.dp))
-    Text(stringResource(Res.string.settings_subsonic), color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.settings_subsonic))
     FlatCard(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            Text(stringResource(Res.string.settings_subsonic_desc), color = SecondaryText, fontSize = 12.sp)
+            Text(stringResource(Res.string.settings_subsonic_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 value = server, onValueChange = { server = it }, singleLine = true,
@@ -786,14 +769,14 @@ fun SubsonicBackendSection() {
                         )
                     }
                 }
-            ) { Text(stringResource(Res.string.settings_subsonic_test), color = Accent) }
+            ) { Text(stringResource(Res.string.settings_subsonic_test)) }
             if (status.isNotEmpty()) {
                 val deniedMsg = stringResource(Res.string.settings_local_network_permission_denied)
                 val isDenied = status == deniedMsg
-                Text(status, color = if (isDenied) Color(0xFFE57373) else SecondaryText, fontSize = 12.sp)
+                Text(status, color = if (isDenied) com.sahur.app.ui.theme.Danger else SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                 if (isDenied) {
                     TextButton(onClick = { platform.openAppSettings() }) {
-                        Text(stringResource(Res.string.settings_open_app_settings), color = Accent, fontSize = 12.sp)
+                        Text(stringResource(Res.string.settings_open_app_settings), color = Accent, style = com.sahur.app.ui.design.Type.Micro)
                     }
                 }
             }

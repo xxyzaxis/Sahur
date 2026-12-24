@@ -112,14 +112,22 @@ fun TopBar(Window: WindowActions) {
 
 		}
 
-		if (IsWide) Row(
-			Modifier.align(Alignment.Center).width(if (windowWidthDp() >= 1100) 400.dp else 260.dp).height(32.dp).background(DarkSurfaceHigh, Corner.Control).Press { ShellState.IsPaletteOpen = true }.padding(horizontal = 12.dp),
-			Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
-		) {
+		if (IsWide) Row(Modifier.align(Alignment.Center), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
 
-			Icon(Glyphs.Search, null, tint = SecondaryText, modifier = Modifier.size(15.dp))
-			Text(stringResource(Res.string.shell_palette_hint), color = SecondaryText, style = Type.Meta, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-			Text("Ctrl K", color = FaintText, style = Type.Micro, maxLines = 1)
+			val Home = ShellState.GoHome
+			if (Home != null) Box(Modifier.size(32.dp).Press(Corner.Round, IsSelected = ShellState.IsHome, Rest = DarkSurfaceHigh, OnClick = Home), Alignment.Center) {
+				Icon(Glyphs.Home, stringResource(Res.string.nav_home), tint = if (ShellState.IsHome) LightText else SecondaryText, modifier = Modifier.size(17.dp))
+			}
+			Row(
+				Modifier.width(if (windowWidthDp() >= 1100) 400.dp else 260.dp).height(32.dp).background(DarkSurfaceHigh, Corner.Control).Press { ShellState.IsPaletteOpen = true }.padding(horizontal = 12.dp),
+				Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
+			) {
+
+				Icon(Glyphs.Search, null, tint = SecondaryText, modifier = Modifier.size(15.dp))
+				Text(stringResource(Res.string.shell_palette_hint), color = SecondaryText, style = Type.Meta, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+				Text("Ctrl K", color = FaintText, style = Type.Micro, maxLines = 1)
+
+			}
 
 		}
 

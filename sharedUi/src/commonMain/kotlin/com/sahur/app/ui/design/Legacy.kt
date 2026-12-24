@@ -1,5 +1,7 @@
 package com.sahur.app.ui.design
 
+import com.sahur.app.ui.theme.DarkSurfaceVariant
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -80,7 +82,7 @@ fun Button(
 ) {
 
 	Row(
-		modifier.heightIn(min = 38.dp).graphicsLayer { alpha = if (enabled) 1f else .4f }.clip(Corner.Control).background(DarkSurfaceHigh).Press(IsEnabled = enabled, Rest = DarkSurfaceHigh, OnClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+		modifier.then(if (IsWideWindow()) Modifier.wrapContentWidth(Alignment.Start) else Modifier).heightIn(min = 36.dp).graphicsLayer { alpha = if (enabled) 1f else .4f }.clip(Corner.Control).background(DarkSurfaceHigh).Press(IsEnabled = enabled, Rest = DarkSurfaceHigh, OnClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
 		Arrangement.Center, Alignment.CenterVertically,
 	) {
 		CompositionLocalProvider(LocalContentColor provides LightText) { ProvideTextStyle(Type.Strong) { content() } }
@@ -277,7 +279,8 @@ fun FlatCard(modifier: Modifier = Modifier, shape: Shape? = null, colors: CardCo
 @Composable
 fun TextButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, shape: Shape? = null, colors: ButtonColors? = null, contentPadding: PaddingValues? = null, content: @Composable RowScope.() -> Unit) {
 
-	Row(modifier.heightIn(min = 34.dp).graphicsLayer { alpha = if (enabled) 1f else .4f }.Press(IsEnabled = enabled, OnClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp), Arrangement.Center, Alignment.CenterVertically) {
+	val Rest = if (LocalIsConfirm.current) DarkSurfaceVariant else Color.Transparent
+	Row(modifier.heightIn(min = 36.dp).graphicsLayer { alpha = if (enabled) 1f else .4f }.Press(IsEnabled = enabled, Rest = Rest, OnClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp), Arrangement.Center, Alignment.CenterVertically) {
 		CompositionLocalProvider(LocalContentColor provides LightText) { ProvideTextStyle(Type.Strong) { content() } }
 	}
 

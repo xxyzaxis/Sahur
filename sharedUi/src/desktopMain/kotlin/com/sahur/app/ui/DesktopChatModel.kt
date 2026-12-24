@@ -140,11 +140,11 @@ class DesktopChatModel(
         val scope = rememberCoroutineScope()
         Column {
             if (isLooking) {
-                Text(stringResource(Res.string.settings_dj_local_detecting), color = SecondaryText, fontSize = 13.sp)
+                Text(stringResource(Res.string.settings_dj_local_detecting), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             } else {
-                Text(stringResource(Res.string.chat_no_model), color = SecondaryText, fontSize = 13.sp)
+                Text(stringResource(Res.string.chat_no_model), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                 TextButton(onClick = { scope.launch { prepare() } }) {
-                    Text(stringResource(Res.string.settings_dj_local_rescan), color = Accent)
+                    Text(stringResource(Res.string.settings_dj_local_rescan))
                 }
             }
             Spacer(Modifier.height(8.dp))

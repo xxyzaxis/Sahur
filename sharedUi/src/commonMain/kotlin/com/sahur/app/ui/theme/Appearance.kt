@@ -75,7 +75,7 @@ object Appearance {
 		Color(0xFFFF4D57), Color(0xFFFF8A3D), Color(0xFFFFC24B), Color(0xFF9BE15D), Color(0xFF3DDBB4),
 		Color(0xFF4CC2FF), Color(0xFF7C9CFF), Color(0xFFB58CFF), Color(0xFFFF7AC6), Color(0xFFEEF0F3),
 	)
-	val HomeSections: List<String> = listOf("hero", "recent", "playlists", "artists", "albums", "rediscover", "releases", "discover")
+	val HomeSections: List<String> = listOf("hero", "recent", "playlists", "artists", "albums", "rediscover", "releases", "discover", "liked")
 
 	var PaletteId by mutableStateOf("dark")
 		private set
@@ -125,7 +125,7 @@ object Appearance {
 		private set
 	var CardSize by mutableStateOf(176)
 		private set
-	var ShownSections by mutableStateOf(HomeSections)
+	var ShownSections by mutableStateOf(HomeSections - "liked")
 		private set
 	var IsWindowActive by mutableStateOf(true)
 
@@ -176,7 +176,7 @@ object Appearance {
 		CardSize = Store.getInt("appearance_card_size", 176).coerceIn(120, 240)
 
 		val Saved = Store.getString("home_sections")?.split(',')
-		ShownSections = Saved?.filter { it in HomeSections } ?: HomeSections
+		ShownSections = Saved?.filter { it in HomeSections || it.startsWith("list:") } ?: (HomeSections - "liked")
 
 	}
 

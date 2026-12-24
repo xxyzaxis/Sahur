@@ -1,5 +1,10 @@
 package com.sahur.app.ui.design
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -125,9 +130,12 @@ fun TrackRow(
 	val Folder = LocalAppPlatform.current.filesDir
 	val Scope = rememberCoroutineScope()
 	val Width = windowWidthDp()
+	val Ignored by com.sahur.app.player.Blocklist.lists.collectAsState()
+	val IsIgnored = Ignored.blocksTrack(Song.id)
+	var IsOpen by remember { mutableStateOf(false) }
 
 	Row(
-		modifier.fillMaxWidth().height(if (IsCompact) (com.sahur.app.ui.theme.Appearance.RowHeight * .68f).dp else com.sahur.app.ui.theme.Appearance.RowHeight.dp).hoverable(Source).OnSecondaryClick(OnMenu)
+		modifier.graphicsLayer { alpha = if (IsIgnored) .5f else 1f }.fillMaxWidth().height(if (IsCompact) (com.sahur.app.ui.theme.Appearance.RowHeight * .68f).dp else com.sahur.app.ui.theme.Appearance.RowHeight.dp).hoverable(Source).OnSecondaryClick(OnMenu)
 			.Press(IsSelected = false, OnSecondary = OnMenu, OnClick = OnClick).padding(horizontal = 10.dp),
 		Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
 	) {
@@ -139,7 +147,17 @@ fun TrackRow(
 				else -> Text("$Index", color = FaintText, style = Type.Meta, textAlign = TextAlign.Center)
 			}
 		}
-		if (HasCover && !IsCompact) Art(CoverUrl, Modifier.size((com.sahur.app.ui.theme.Appearance.RowHeight * .74f).dp))
+		if (HasCover && !IsCompact) {
+
+			val Zoom by animateFloatAsState(if (IsHovered) 1.07f else 1f, Motion.Pop())
+			Art(CoverUrl, Modifier.size((com.sahur.app.ui.theme.Appearance.RowHeight * .74f).dp).graphicsLayer {
+
+				scaleX = Zoom
+				scaleY = Zoom
+
+			})
+
+		}
 
 		Column(Modifier.weight(1.5f)) {
 
@@ -155,6 +173,15 @@ fun TrackRow(
 		if (Note != null && Width >= 1200) Text(Note, color = FaintText, style = Type.Meta, maxLines = 1, modifier = Modifier.width(96.dp))
 		if (IsHeard) Icon(Glyphs.Check, stringResource(Res.string.page_heard), tint = FaintText, modifier = Modifier.size(14.dp))
 		if (IsOnDevice) Icon(Glyphs.Computer, stringResource(Res.string.merged_filter_local), tint = FaintText, modifier = Modifier.size(14.dp))
+
+		if (Width >= 1000) Box(Modifier.size(28.dp)) {
+			if (IsHovered || IsOpen || IsIgnored) {
+
+				IconAction(Glyphs.Block, stringResource(Res.string.ignore_song), Side = 28.dp, Glyph = IconSize.Small, IsActive = IsIgnored) { IsOpen = true }
+				if (IsOpen) Menu(true, com.sahur.app.ui.components.IgnoreEntries(Song)) { IsOpen = false }
+
+			}
+		}
 
 		val IsSaved = TrackFavorites.isSaved(Folder, Song)
 		Box(Modifier.size(28.dp)) {
@@ -191,26 +218,50 @@ fun ArtTile(
 	Ratio: Float = 1f,
 	Fallback: androidx.compose.ui.graphics.vector.ImageVector = Glyphs.Album,
 	OnPlay: (() -> Unit)? = null,
+	PlayId: String? = null,
 	OnMenu: (() -> Unit)? = null,
+	Extras: (@Composable androidx.compose.foundation.layout.BoxScope.(Boolean) -> Unit)? = null,
 	OnClick: () -> Unit,
 ) {
 
+	val ArtShape = Corner.Art
 	val Source = remember { MutableInteractionSource() }
 	val IsHovered by Source.collectIsHoveredAsState()
+	val IsPressed by Source.collectIsPressedAsState()
 	val Shade by animateFloatAsState(if (IsHovered) 1f else 0f, Motion.Fast())
+	val Lift by animateFloatAsState(if (IsPressed) -.5f else if (IsHovered) 1f else 0f, Motion.Pop())
 
 	Column(
-		modifier.hoverable(Source).then(if (OnMenu != null) Modifier.OnSecondaryClick(OnMenu) else Modifier).clip(Corner.Art).combinedClickable(Source, null, onLongClick = OnMenu, onClick = OnClick),
+		modifier.hoverable(Source).then(if (OnMenu != null) Modifier.OnSecondaryClick(OnMenu) else Modifier).pointerHoverIcon(PointerIcon.Hand).combinedClickable(Source, null, onLongClick = OnMenu, onClick = OnClick),
 		Arrangement.spacedBy(2.dp), if (IsRound) Alignment.CenterHorizontally else Alignment.Start,
 	) {
 
-		Box(Modifier.fillMaxWidth().aspectRatio(Ratio)) {
+		Box(Modifier.fillMaxWidth().aspectRatio(Ratio).graphicsLayer {
+
+			val Scale = 1f + Lift * (7.dp.toPx() / size.width.coerceAtLeast(1f))
+			scaleX = Scale
+			scaleY = Scale
+			translationY = -Lift.coerceAtLeast(0f) * 3.dp.toPx()
+			shadowElevation = Lift.coerceAtLeast(0f) * 14.dp.toPx()
+			shape = if (IsRound) Corner.Round else ArtShape
+
+		}) {
 
 			Art(Url, Modifier.fillMaxSize(), IsRound, if (IsRound) Glyphs.Person else Fallback)
 			if (Shade > 0f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = Shade * .28f }.background(Color.Black, if (IsRound) Corner.Round else Corner.Art))
-			if (OnPlay != null && Shade > 0f) Box(Modifier.align(if (IsRound) Alignment.Center else Alignment.BottomEnd).padding(10.dp).graphicsLayer { alpha = Shade }) {
-				PlayButton(false, stringResource(Res.string.shell_play), 40.dp, OnClick = OnPlay)
+			val IsBusy = PlayId != null && com.sahur.app.ui.shell.ShellState.LoadingTile == PlayId
+			val Rise by animateFloatAsState(if (IsHovered || IsBusy) 1f else 0f, Motion.Pop())
+			if (OnPlay != null && Rise > .01f) Box(Modifier.align(if (IsRound) Alignment.Center else Alignment.BottomEnd).padding(10.dp).graphicsLayer {
+
+				alpha = Rise.coerceIn(0f, 1f)
+				translationY = (1f - Rise) * 14.dp.toPx()
+				scaleX = .7f + Rise * .3f
+				scaleY = .7f + Rise * .3f
+
+			}) {
+				PlayButton(false, stringResource(Res.string.shell_play), 44.dp, IsBusy, OnPlay)
 			}
+			Extras?.invoke(this, IsHovered)
 
 		}
 		Text(Title, color = LightText, style = Type.Strong, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
@@ -221,13 +272,67 @@ fun ArtTile(
 }
 
 @Composable
+private fun CoverAction(Symbol: androidx.compose.ui.graphics.vector.ImageVector, Label: String, IsOn: Boolean = false, OnClick: () -> Unit) {
+	val Pop = PopOnChange(IsOn)
+	Box(Modifier.size(34.dp).graphicsLayer {
+
+		scaleX = Pop()
+		scaleY = Pop()
+
+	}.background(Color.Black.copy(alpha = .62f), Corner.Round).Press(Corner.Round, OnClick = OnClick), Alignment.Center) {
+		Icon(Symbol, Label, tint = if (IsOn) Accent else Color.White, modifier = Modifier.size(17.dp))
+	}
+}
+
+@Composable
+fun SongTile(Song: FullTrack, Url: String?, modifier: Modifier = Modifier, OnClick: () -> Unit) {
+
+	val Folder = LocalAppPlatform.current.filesDir
+	val Scope = rememberCoroutineScope()
+	val IsSaved = TrackFavorites.isSaved(Folder, Song)
+	val Ignored by com.sahur.app.player.Blocklist.lists.collectAsState()
+	val IsIgnored = Ignored.blocksTrack(Song.id)
+	val Times = com.sahur.app.ui.components.IgnoreEntries(Song)
+	var IsOpen by remember { mutableStateOf(false) }
+
+	ArtTile(
+		Song.name, Song.artists.joinToString(", ") { it.name }, Url, modifier.graphicsLayer { alpha = if (IsIgnored) .45f else 1f },
+		OnMenu = { com.sahur.app.ui.shell.ShellState.OpenMenu(Song) },
+		Extras = { IsHovered ->
+			Row(Modifier.align(Alignment.BottomEnd).padding(8.dp), Arrangement.spacedBy(6.dp)) {
+
+				if (IsHovered || IsOpen || IsIgnored) Box {
+
+					CoverAction(Glyphs.Block, stringResource(Res.string.ignore_song), IsIgnored) { IsOpen = true }
+					Menu(IsOpen, Times) { IsOpen = false }
+
+				}
+				if (IsHovered || IsOpen || IsSaved) CoverAction(if (IsSaved) Glyphs.Favorite else Glyphs.FavoriteBorder, stringResource(Res.string.shell_like), IsSaved) { Scope.launch { TrackFavorites.toggle(Folder, Song) } }
+
+			}
+		},
+		OnClick = OnClick,
+	)
+
+}
+
+@Composable
 fun Shelf(Title: String, modifier: Modifier = Modifier, Gap: Dp = 20.dp, OnAll: (() -> Unit)? = null, Source: Any? = null, Items: LazyListScope.() -> Unit) {
 
 	val State = androidx.compose.runtime.key(Source) { rememberLazyListState() }
 	val Scope = rememberCoroutineScope()
 	val Edge = Space.Page
 
-	Column(modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
+	var HasEntered by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(!com.sahur.app.ui.theme.Appearance.IsMoving) }
+	val Enter by animateFloatAsState(if (HasEntered) 1f else 0f, Motion.Slow())
+	LaunchedEffect(Unit) { HasEntered = true }
+
+	Column(modifier.fillMaxWidth().graphicsLayer {
+
+		alpha = Enter
+		translationY = (1f - Enter) * 18.dp.toPx()
+
+	}, Arrangement.spacedBy(0.dp)) {
 
 		SectionHeader(Title, Modifier.padding(horizontal = Edge)) {
 
@@ -240,7 +345,7 @@ fun Shelf(Title: String, modifier: Modifier = Modifier, Gap: Dp = 20.dp, OnAll: 
 			}
 
 		}
-		LazyRow(state = State, contentPadding = PaddingValues(horizontal = Edge), horizontalArrangement = Arrangement.spacedBy(Gap), content = Items)
+		LazyRow(state = State, contentPadding = PaddingValues(start = Edge, end = Edge, top = 10.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(Gap), content = Items)
 
 	}
 

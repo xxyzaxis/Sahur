@@ -30,6 +30,10 @@ object ShellState {
 	var IsTyping: () -> Boolean = { false }
 	var IsTaskbarWheelOn by mutableStateOf(true)
 	var CanUseTaskbar by mutableStateOf(false)
+	val Scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main)
+	var LoadingTile by mutableStateOf<String?>(null)
+	var GoHome by mutableStateOf<(() -> Unit)?>(null)
+	var IsHome by mutableStateOf(false)
 	var CanFloat by mutableStateOf(false)
 	var IsFloating by mutableStateOf(false)
 	var IsPaletteOpen by mutableStateOf(false)

@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sahur.app.ui.design.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -262,47 +262,7 @@ fun AppearanceSection() {
 
 	SettingsGroup(stringResource(Res.string.look_home)) {
 
-		val Ordered = Appearance.ShownSections + Appearance.HomeSections.filter { it !in Appearance.ShownSections }
-		Ordered.forEach { Id ->
-
-			val Index = Appearance.ShownSections.indexOf(Id)
-			val IsShown = Index >= 0
-
-			fun Move(Step: Int) {
-
-				val Changed = Appearance.ShownSections.toMutableList()
-				if (Index + Step !in Changed.indices) return
-				Changed[Index] = Changed[Index + Step].also { Changed[Index + Step] = Changed[Index] }
-				Appearance.SetShownSections(Changed)
-
-			}
-
-			Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-
-				Box(Modifier.weight(1f)) {
-					SettingSwitchRow(
-						stringResource(
-							when (Id) {
-								"hero" -> Res.string.home_continue_listening
-								"albums" -> Res.string.home_on_device
-								"recent" -> Res.string.home_recent
-								"playlists" -> Res.string.shell_your_playlists
-								"artists" -> Res.string.home_your_artists
-								"rediscover" -> Res.string.home_listen_again
-								"releases" -> Res.string.home_new_releases
-								else -> Res.string.look_home_discover
-							}
-						),
-						"", IsShown,
-					) { Appearance.SetShownSections(if (it) Appearance.ShownSections + Id else Appearance.ShownSections - Id) }
-				}
-				com.sahur.app.ui.design.IconAction(Glyphs.KeyboardArrowUp, stringResource(Res.string.look_up), Side = 30.dp, IsEnabled = Index > 0) { Move(-1) }
-				com.sahur.app.ui.design.IconAction(Glyphs.KeyboardArrowDown, stringResource(Res.string.look_down), Side = 30.dp, IsEnabled = IsShown && Index < Appearance.ShownSections.lastIndex) { Move(1) }
-
-			}
-
-		}
-
+		com.sahur.app.ui.pages.HomeOrganizer()
 	}
 
 	Box(Modifier.padding(vertical = 28.dp)) { com.sahur.app.ui.design.ActionButton(stringResource(Res.string.look_reset)) { Appearance.Reset() } }
@@ -334,6 +294,16 @@ fun PlaybackSection() {
 
 			Tap = it
 			Store.putString("playback_tap", it)
+
+		}
+	}
+
+	var IsResuming by remember { mutableStateOf(Store.getBoolean("resume_long_tracks", false)) }
+	SettingsGroup(stringResource(Res.string.resume_title)) {
+		SettingSwitchRow(stringResource(Res.string.resume_long), stringResource(Res.string.resume_long_desc), IsResuming) {
+
+			IsResuming = it
+			Store.putBoolean("resume_long_tracks", it)
 
 		}
 	}

@@ -20,12 +20,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.sahur.app.ui.design.AlertDialog
 import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.OutlinedTextField
+import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.Text
 import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
@@ -81,10 +81,10 @@ fun YtmAccountSection(shell: AppShell, repo: YtMusicRepository) {
     val scope = rememberCoroutineScope()
     var connecting by remember { mutableStateOf(false) }
     val copied = stringResource(Res.string.ytm_account_copied)
-    Text(stringResource(Res.string.ytm_account), color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.ytm_account))
     FlatCard(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            Text(stringResource(Res.string.ytm_account_desc), color = SecondaryText, fontSize = 12.sp)
+            Text(stringResource(Res.string.ytm_account_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             ProblemText()
             val account = session.account
             if (account == null) {
@@ -100,11 +100,10 @@ fun YtmAccountSection(shell: AppShell, repo: YtMusicRepository) {
                 Text(
                     if (session.busy) stringResource(Res.string.ytm_account_checking)
                     else stringResource(Res.string.ytm_account_counts, lib.tracks.size, lib.albums.size, lib.artists.size, lib.playlists.size),
-                    color = SecondaryText, fontSize = 12.sp,
-                )
+                    color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                 @Composable
                 fun Action(label: String, run: suspend () -> Unit) =
-                    TextButton(onClick = { scope.launch { run() } }, enabled = !session.busy) { Text(label, color = Green, fontSize = 13.sp) }
+                    TextButton(onClick = { scope.launch { run() } }, enabled = !session.busy) { Text(label, color = Green, style = com.sahur.app.ui.design.Type.Meta) }
                 Action(stringResource(Res.string.ytm_account_refresh)) { session.refresh() }
                 Action(stringResource(Res.string.ytm_account_to_account)) { platform.toast(formatTemplate(copied, session.copyToAccount(repo))) }
                 Action(stringResource(Res.string.ytm_account_to_device)) { platform.toast(formatTemplate(copied, session.copyToDevice(repo))) }
@@ -124,7 +123,7 @@ private fun ProblemText() {
         YtmAccountSession.Problem.NETWORK -> Res.string.ytm_account_network
         YtmAccountSession.Problem.NOT_SAVED -> Res.string.ytm_account_not_saved
     }
-    Text(stringResource(text), color = Color(0xFFFFB74D), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+    Text(stringResource(text), color = Color(0xFFFFB74D), style = com.sahur.app.ui.design.Type.Micro, modifier = Modifier.padding(top = 6.dp))
 }
 
 /** What it means first; then Google's page, or the cookie by hand for who prefers it. */
@@ -150,17 +149,17 @@ private fun ConnectDialog(shell: AppShell, onDone: () -> Unit) {
         title = { Text(stringResource(Res.string.ytm_account)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(Res.string.ytm_account_risk), fontSize = 13.sp)
+                Text(stringResource(Res.string.ytm_account_risk), style = com.sahur.app.ui.design.Type.Meta)
                 ProblemText()
                 if (pasting) {
-                    Text(stringResource(Res.string.ytm_account_paste_help), color = SecondaryText, fontSize = 12.sp)
+                    Text(stringResource(Res.string.ytm_account_paste_help), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                     OutlinedTextField(
                         value = cookie, onValueChange = { cookie = it }, singleLine = true,
                         label = { Text(stringResource(Res.string.ytm_account_cookie)) },
                         visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(),
                     )
                 } else {
-                    TextButton(onClick = { pasting = true }) { Text(stringResource(Res.string.ytm_account_paste), color = SecondaryText, fontSize = 12.sp) }
+                    TextButton(onClick = { pasting = true }) { Text(stringResource(Res.string.ytm_account_paste), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta) }
                 }
             }
         },

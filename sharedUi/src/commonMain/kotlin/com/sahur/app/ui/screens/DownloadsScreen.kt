@@ -22,7 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sahur.app.ui.design.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -67,7 +67,7 @@ fun DownloadsScreen(
                 actions = {
                     if (downloads.any { it.status == DownloadStatus.COMPLETE || it.status == DownloadStatus.ERROR }) {
                         TextButton(onClick = { services.clearCompleted() }) {
-                            Text(stringResource(Res.string.downloads_clear), color = Accent)
+                            Text(stringResource(Res.string.downloads_clear))
                         }
                     }
                     // Custom download by URL: paste any link to choose video/audio qualities.

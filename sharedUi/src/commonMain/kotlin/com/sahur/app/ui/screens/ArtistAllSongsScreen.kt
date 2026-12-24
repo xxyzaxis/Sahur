@@ -16,7 +16,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sahur.app.ui.design.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import com.sahur.app.ui.design.TopAppBar
@@ -92,9 +92,9 @@ fun ArtistAllSongsScreen(
                     item {
                         Text(
                             if (tracks.size == 1) stringResource(Res.string.songs_count_one) else stringResource(Res.string.songs_count, tracks.size),
-                            color = SecondaryText, fontSize = 12.sp,
+                            color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                        )
+)
                     }
                     itemsIndexed(tracks, key = { index, t -> t.id?.takeIf { it.isNotBlank() } ?: "all_${index}_${t.name.hashCode()}" }) { index, track ->
                         TrackRowItem(

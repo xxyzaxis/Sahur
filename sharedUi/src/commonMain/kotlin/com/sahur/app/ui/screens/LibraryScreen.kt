@@ -39,17 +39,17 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import com.sahur.app.ui.design.AlertDialog
 import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
+import com.sahur.app.ui.design.DropdownMenu
+import com.sahur.app.ui.design.DropdownMenuItem
+import com.sahur.app.ui.design.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sahur.app.ui.design.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -361,8 +361,8 @@ fun LibraryLocalMusic(
                                 Spacer(Modifier.width(12.dp))
                                 Text(
                                     stringResource(Res.string.local_playlist_create),
-                                    color = LightText, fontSize = 16.sp, fontWeight = FontWeight.Medium
-                                )
+                                    color = LightText, style = com.sahur.app.ui.design.Type.Body, fontWeight = FontWeight.Medium
+)
                             }
                         }
                         item(key = "import_m3u") {
@@ -377,8 +377,8 @@ fun LibraryLocalMusic(
                                 Spacer(Modifier.width(12.dp))
                                 Text(
                                     stringResource(Res.string.m3u_import),
-                                    color = LightText, fontSize = 16.sp, fontWeight = FontWeight.Medium
-                                )
+                                    color = LightText, style = com.sahur.app.ui.design.Type.Body, fontWeight = FontWeight.Medium
+)
                             }
                         }
                         items(playlists.size, key = { playlists[it].id }) { i ->
@@ -447,7 +447,7 @@ fun LibraryLocalMusic(
                                 spotifyRepo.deleteLocalPlaylist(pl.id)
                                 platform.toast(deletedMsg)
                                 pendingDelete = null
-                            }) { Text(stringResource(Res.string.local_playlist_delete_confirm), color = Color(0xFFCC2200)) }
+                            }) { Text(stringResource(Res.string.local_playlist_delete_confirm), color = com.sahur.app.ui.theme.Danger) }
                         },
                         dismissButton = {
                             TextButton(onClick = { pendingDelete = null }) {
@@ -508,7 +508,7 @@ fun LibraryLocalMusic(
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(folder.name, color = LightText, fontSize = 16.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                                Text(pluralStringResource(Res.plurals.track_count, folder.trackCount, folder.trackCount), color = SecondaryText, fontSize = 13.sp)
+                                Text(pluralStringResource(Res.plurals.track_count, folder.trackCount, folder.trackCount), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                             }
                             IconButton(onClick = { pendingExclude = folder }) {
                                 Icon(Glyphs.VisibilityOff, contentDescription = stringResource(Res.string.local_folder_exclude), tint = SecondaryText)

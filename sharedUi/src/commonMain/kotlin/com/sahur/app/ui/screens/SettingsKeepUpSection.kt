@@ -72,8 +72,7 @@ fun SpotifyKeepUpSection(repo: SpotifyRepository) {
             }
             Text(
                 stringResource(Res.string.settings_keepup_desc, SpotifyKeepUp.PLAYLIST_NAME),
-                color = SecondaryText, fontSize = 12.sp
-            )
+                color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             if (enabled) {
                 Spacer(Modifier.height(8.dp))
                 KeepUpSwitch(stringResource(Res.string.settings_keepup_like, SpotifyKeepUp.LIKE_AFTER), like) {
@@ -94,7 +93,7 @@ fun SpotifyKeepUpSection(repo: SpotifyRepository) {
                 }) {
                     Text(
                         stringResource(Res.string.settings_keepup_undo, automatic.first, automatic.second),
-                        color = Color(0xFFCC2200)
+                        color = com.sahur.app.ui.theme.Danger
                     )
                 }
             }
@@ -113,7 +112,7 @@ private fun KeepUpSwitch(label: String, checked: Boolean, bold: Boolean = false,
         Spacer(Modifier.width(8.dp))
         Switch(
             checked = checked, onCheckedChange = onChange,
-            colors = SwitchDefaults.colors(checkedTrackColor = Accent)
+            colors = null
         )
     }
 }

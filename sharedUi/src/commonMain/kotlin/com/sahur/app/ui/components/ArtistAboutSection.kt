@@ -58,11 +58,10 @@ fun ArtistAboutSection(about: ArtistAbout) {
             about.monthlyListeners?.let {
                 Text(
                     stringResource(Res.string.artist_monthly_listeners, formatCount(it)),
-                    color = LightText, fontWeight = FontWeight.Bold, fontSize = 16.sp
-                )
+                    color = LightText, style = com.sahur.app.ui.design.Type.Heading)
             }
             about.worldRank?.let {
-                Text(stringResource(Res.string.artist_world_rank, it), color = green, fontSize = 13.sp)
+                Text(stringResource(Res.string.artist_world_rank, it), color = green, style = com.sahur.app.ui.design.Type.Meta)
             }
             if (about.biography.isNotBlank()) {
                 var expanded by remember { mutableStateOf(false) }
@@ -70,21 +69,20 @@ fun ArtistAboutSection(about: ArtistAbout) {
                 Text(
                     about.biography,
                     color = SecondaryText,
-                    fontSize = 14.sp,
+                    style = com.sahur.app.ui.design.Type.Body,
                     maxLines = if (expanded) Int.MAX_VALUE else 4,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.animateContentSize().clickable { expanded = !expanded }
-                )
+)
             }
             if (about.topCities.isNotEmpty()) {
                 Spacer(Modifier.height(14.dp))
                 about.topCities.take(5).forEach { c ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${c.city}, ${c.country}", color = LightText, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        Text("${c.city}, ${c.country}", color = LightText, style = com.sahur.app.ui.design.Type.Body, modifier = Modifier.weight(1f))
                         Text(
                             stringResource(Res.string.artist_city_listeners, formatCount(c.listeners)),
-                            color = SecondaryText, fontSize = 12.sp
-                        )
+                            color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                     }
                 }
             }
@@ -99,13 +97,13 @@ fun ArtistAboutSection(about: ArtistAbout) {
             about.concerts.take(10).forEach { c ->
                 val date = formatIsoDateMedium(c.startsAt) ?: c.startsAt
                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.Start) {
-                    Text(date, color = green, fontSize = 13.sp, modifier = Modifier.width(110.dp))
+                    Text(date, color = green, style = com.sahur.app.ui.design.Type.Meta, modifier = Modifier.width(110.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(c.title, color = LightText, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(c.title, color = LightText, style = com.sahur.app.ui.design.Type.Body, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
                             listOf(c.city, c.venue).filter { it.isNotBlank() }.joinToString(" · "),
-                            color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
-                        )
+                            color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta, maxLines = 1, overflow = TextOverflow.Ellipsis
+)
                     }
                 }
             }

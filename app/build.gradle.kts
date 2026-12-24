@@ -25,8 +25,8 @@ android {
         applicationId = "com.sahur.app"
         minSdk = 29
         targetSdk = 37
-        versionCode = 5
-        versionName = "6.2.1"
+        versionCode = 6
+        versionName = "6.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

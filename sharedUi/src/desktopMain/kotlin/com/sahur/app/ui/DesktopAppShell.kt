@@ -21,8 +21,8 @@ import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
+import com.sahur.app.ui.design.IconButton
+import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.Text
 import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
@@ -124,12 +124,12 @@ class DesktopAppShell(private val onLanguage: (String) -> Unit = {}) : AppShell 
         Page(stringResource(Res.string.spotify_sign_in), onBack = onCancel) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircularProgressIndicator(Modifier.size(22.dp), color = Accent, strokeWidth = 2.5.dp)
-                Text(stringResource(Res.string.desktop_sign_in_waiting), color = LightText, fontSize = 17.sp)
+                Text(stringResource(Res.string.desktop_sign_in_waiting), color = LightText, style = com.sahur.app.ui.design.Type.Title)
             }
             Text(stringResource(Res.string.desktop_sign_in_waiting_help), color = SecondaryText)
             Button(onClick = onCancel) { Text(stringResource(Res.string.cancel)) }
             TextButton(onClick = { onPasteInstead(null) }) {
-                Text(stringResource(Res.string.desktop_sign_in_paste_instead), color = Accent)
+                Text(stringResource(Res.string.desktop_sign_in_paste_instead))
             }
         }
     }
@@ -145,7 +145,7 @@ class DesktopAppShell(private val onLanguage: (String) -> Unit = {}) : AppShell 
         var cookie by remember { mutableStateOf("") }
         Page(stringResource(Res.string.spotify_sign_in), onBack = onCancel) {
             failure?.let {
-                Text(stringResource(Res.string.desktop_sign_in_window_failed, it), color = Color(0xFFE57373), fontSize = 13.sp)
+                Text(stringResource(Res.string.desktop_sign_in_window_failed, it), color = com.sahur.app.ui.theme.Danger, style = com.sahur.app.ui.design.Type.Meta)
             }
             Text(stringResource(Res.string.desktop_sign_in_help), color = SecondaryText)
             OutlinedTextField(
@@ -164,7 +164,7 @@ class DesktopAppShell(private val onLanguage: (String) -> Unit = {}) : AppShell 
             Button(onClick = onCancel) { Text(stringResource(Res.string.cancel)) }
             onOpenWindow?.let { open ->
                 TextButton(onClick = open) {
-                    Text(stringResource(Res.string.desktop_sign_in_open_window), color = Accent)
+                    Text(stringResource(Res.string.desktop_sign_in_open_window))
                 }
             }
         }
@@ -191,10 +191,10 @@ class DesktopAppShell(private val onLanguage: (String) -> Unit = {}) : AppShell 
         }
         Page(stringResource(Res.string.ytm_account), onBack = onCancel) {
             val why = failure
-            if (why != null) Text(why, color = Color(0xFFE57373), fontSize = 13.sp)
+            if (why != null) Text(why, color = com.sahur.app.ui.theme.Danger, style = com.sahur.app.ui.design.Type.Meta)
             else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircularProgressIndicator(Modifier.size(22.dp), color = Accent, strokeWidth = 2.5.dp)
-                Text(stringResource(Res.string.ytm_account_window), color = LightText, fontSize = 17.sp)
+                Text(stringResource(Res.string.ytm_account_window), color = LightText, style = com.sahur.app.ui.design.Type.Title)
             }
             Button(onClick = onCancel) { Text(stringResource(Res.string.cancel)) }
         }

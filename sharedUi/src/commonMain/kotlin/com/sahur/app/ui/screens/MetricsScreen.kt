@@ -166,7 +166,7 @@ fun MetricsScreen(onBack: () -> Unit) {
                         FilterChip(
                             selected = selectedRange == range,
                             onClick = { selectedRange = range },
-                            label = { Text(label, fontSize = 13.sp, maxLines = 1) },
+                            label = { Text(label, style = com.sahur.app.ui.design.Type.Meta, maxLines = 1) },
                             colors = FilterChipDefaults.filterChipColors(
                                 containerColor = DarkSurfaceHigh, selectedContainerColor = GREEN,
                                 labelColor = OnAccent, selectedLabelColor = OnAccent
@@ -221,8 +221,7 @@ fun MetricsScreen(onBack: () -> Unit) {
                     Text(
                         stringResource(Res.string.metrics_vs_previous, "$sign$delta%", stats.previousPlays),
                         color = if (delta >= 0) GREEN else SecondaryText,
-                        fontSize = 13.sp
-                    )
+                        style = com.sahur.app.ui.design.Type.Meta)
                     Spacer(Modifier.height(16.dp))
                 }
             }
@@ -252,8 +251,8 @@ fun MetricsScreen(onBack: () -> Unit) {
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(12.dp).clip(CircleShape).background(color))
                             Spacer(Modifier.width(10.dp))
-                            Text(m.name, color = LightText, fontSize = 14.sp, modifier = Modifier.weight(1f), maxLines = 1)
-                            Text("$label · ${m.plays}", color = color, fontSize = 12.sp)
+                            Text(m.name, color = LightText, style = com.sahur.app.ui.design.Type.Body, modifier = Modifier.weight(1f), maxLines = 1)
+                            Text("$label · ${m.plays}", color = color, style = com.sahur.app.ui.design.Type.Micro)
                         }
                     }
                     Spacer(Modifier.height(20.dp))
@@ -343,7 +342,6 @@ fun MetricsScreen(onBack: () -> Unit) {
             // Recent history
             if (stats.recent.isNotEmpty()) {
                 item {
-                    Spacer(Modifier.height(20.dp))
                     SectionTitle(stringResource(Res.string.metrics_history))
                 }
                 itemsRecent(stats.recent) { e -> RecentRow(e) }
@@ -423,13 +421,13 @@ private fun RadialHourClock(values: List<Float>, label: String, color: Color, mo
                         )
                     }
                 }
-                Text("0", color = SecondaryText, fontSize = 11.sp, modifier = Modifier.align(Alignment.TopCenter))
-                Text("6", color = SecondaryText, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterEnd))
-                Text("12", color = SecondaryText, fontSize = 11.sp, modifier = Modifier.align(Alignment.BottomCenter))
-                Text("18", color = SecondaryText, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterStart))
+                Text("0", color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro, modifier = Modifier.align(Alignment.TopCenter))
+                Text("6", color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro, modifier = Modifier.align(Alignment.CenterEnd))
+                Text("12", color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro, modifier = Modifier.align(Alignment.BottomCenter))
+                Text("18", color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro, modifier = Modifier.align(Alignment.CenterStart))
             }
             Spacer(Modifier.height(6.dp))
-            Text(label, color = SecondaryText, fontSize = 11.sp)
+            Text(label, color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
         }
     }
 }
@@ -448,7 +446,7 @@ private fun MiniBarChart(values: List<Pair<String, Float>>, color: Color) {
                 val frac = (v / maxV).coerceIn(0f, 1f)
                 Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                     // Number on top (fixed). Empty string when 0 to keep the baseline aligned.
-                    Text(if (v > 0f) v.toInt().toString() else "", color = SecondaryText, fontSize = 11.sp, maxLines = 1)
+                    Text(if (v > 0f) v.toInt().toString() else "", color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro, maxLines = 1)
                     // Flexible area: the bar scales to the available height, so it never overflows.
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
                         Box(
@@ -461,7 +459,7 @@ private fun MiniBarChart(values: List<Pair<String, Float>>, color: Color) {
                     }
                     Spacer(Modifier.height(3.dp))
                     // Label at the bottom (fixed) — always visible.
-                    Text(lbl, color = SecondaryText, fontSize = 11.sp, maxLines = 1)
+                    Text(lbl, color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro, maxLines = 1)
                 }
             }
         }
@@ -474,7 +472,7 @@ private fun LineChartView(points: List<Float>, color: Color, label: String) {
     val maxV = (points.maxOrNull() ?: 0f).coerceAtLeast(0.0001f)
     Column(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
-            Text(label, color = SecondaryText, fontSize = 11.sp)
+            Text(label, color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
             Spacer(Modifier.height(6.dp))
             Canvas(Modifier.fillMaxWidth().height(90.dp)) {
                 if (points.size < 2) return@Canvas
@@ -500,11 +498,11 @@ private fun LineChartView(points: List<Float>, color: Color, label: String) {
 private fun TopRowItem(index: Int, row: TopRow, maxPlays: Int) {
     val rankColor = when (index) { 0 -> GREEN; else -> SecondaryText }
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text((index + 1).toString().padStart(2, '0'), color = rankColor, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(26.dp))
+        Text((index + 1).toString().padStart(2, '0'), color = rankColor, style = com.sahur.app.ui.design.Type.Strong, modifier = Modifier.width(26.dp))
         Cover(row.imageUrl, row.name, circle = false)
         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-            Text(row.name.ifBlank { "—" }, color = LightText, fontSize = 14.sp, maxLines = 1, fontWeight = FontWeight.Medium)
-            if (row.subtitle.isNotBlank()) Text(row.subtitle, color = SecondaryText, fontSize = 11.sp, maxLines = 1)
+            Text(row.name.ifBlank { "—" }, color = LightText, style = com.sahur.app.ui.design.Type.Body, maxLines = 1, fontWeight = FontWeight.Medium)
+            if (row.subtitle.isNotBlank()) Text(row.subtitle, color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro, maxLines = 1)
             Spacer(Modifier.height(3.dp))
             LinearProgressIndicator(
                 progress = { row.plays.toFloat() / maxPlays },
@@ -513,8 +511,8 @@ private fun TopRowItem(index: Int, row: TopRow, maxPlays: Int) {
             )
         }
         Column(horizontalAlignment = Alignment.End) {
-            Text(row.plays.toString(), color = GREEN, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Text("${row.ms / 60000}m", color = SecondaryText, fontSize = 10.sp)
+            Text(row.plays.toString(), color = GREEN, style = com.sahur.app.ui.design.Type.Strong)
+            Text("${row.ms / 60000}m", color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
         }
     }
 }
@@ -541,10 +539,10 @@ private fun RecentRow(e: PlayEvent) {
     Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         Cover(img, name, circle = false)
         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-            Text(name.ifBlank { "—" }, color = LightText, fontSize = 13.sp, maxLines = 1)
-            Text(artist, color = SecondaryText, fontSize = 11.sp, maxLines = 1)
+            Text(name.ifBlank { "—" }, color = LightText, style = com.sahur.app.ui.design.Type.Meta, maxLines = 1)
+            Text(artist, color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro, maxLines = 1)
         }
-        Text(rel, color = SecondaryText, fontSize = 10.sp)
+        Text(rel, color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
     }
 }
 

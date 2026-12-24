@@ -34,14 +34,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import com.sahur.app.ui.design.DropdownMenu
+import com.sahur.app.ui.design.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sahur.app.ui.design.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import com.sahur.app.ui.design.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -467,9 +467,9 @@ fun TravelScreen(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             stringResource(Res.string.travel_origin_prefix, o.label),
-                            color = onMapTextColor, fontSize = 12.sp, maxLines = 1,
+                            color = onMapTextColor, style = com.sahur.app.ui.design.Type.Micro, maxLines = 1,
                             modifier = Modifier.weight(1f)
-                        )
+)
                         IconButton(onClick = { setOrigin(null) }, modifier = Modifier.size(24.dp)) {
                             Icon(Glyphs.Clear, contentDescription = null, tint = onMapIconColor, modifier = Modifier.size(16.dp))
                         }
@@ -513,7 +513,7 @@ fun TravelScreen(
                             Text(
                                 text = s.label,
                                 color = onMapTextColor,
-                                fontSize = 13.sp,
+                                style = com.sahur.app.ui.design.Type.Meta,
                                 maxLines = 2,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -534,7 +534,7 @@ fun TravelScreen(
                                         }
                                     }
                                     .padding(horizontal = 14.dp, vertical = 10.dp)
-                            )
+)
                         }
                     }
                 }
@@ -545,9 +545,9 @@ fun TravelScreen(
         Text(
             travel.attribution,
             color = onMapTextColor.copy(alpha = 0.65f),
-            fontSize = 9.sp,
+            style = com.sahur.app.ui.design.Type.Micro,
             modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 6.dp, bottom = 4.dp)
-        )
+)
 
         // Bottom card: destination/time + buffer + mode + actions.
         // Shown whenever a destination is chosen (even if the OSRM route fails or there is no GPS),
@@ -586,7 +586,7 @@ fun TravelScreen(
                     if (useManualDuration || route == null) {
                         // Hours / minutes selector.
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(Res.string.travel_duration), color = cardText, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Text(stringResource(Res.string.travel_duration), color = cardText, style = com.sahur.app.ui.design.Type.Strong, modifier = Modifier.weight(1f))
                         }
                         Spacer(Modifier.height(6.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -620,13 +620,12 @@ fun TravelScreen(
                         Spacer(Modifier.height(4.dp))
                         Text(
                             stringResource(Res.string.travel_duration_total, TravelPlaylist.formatDuration(currentTargetMs())),
-                            color = cardSub, fontSize = 11.sp
-                        )
+                            color = cardSub, style = com.sahur.app.ui.design.Type.Micro)
                         if (route != null) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(stringResource(Res.string.travel_route_available), color = cardSub, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                                Text(stringResource(Res.string.travel_route_available), color = cardSub, style = com.sahur.app.ui.design.Type.Micro, modifier = Modifier.weight(1f))
                                 Button(onClick = { clearDestination() }, colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = green)) {
-                                    Text(stringResource(Res.string.travel_clear), fontSize = 12.sp)
+                                    Text(stringResource(Res.string.travel_clear), style = com.sahur.app.ui.design.Type.Micro)
                                 }
                             }
                         }
@@ -636,24 +635,24 @@ fun TravelScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     stringResource(Res.string.travel_eta, r.durationSec / 60, (r.distanceM / 1000).toInt()),
-                                    color = cardText, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                                    color = cardText, style = com.sahur.app.ui.design.Type.Strong,
                                     modifier = Modifier.weight(1f)
-                                )
+)
                                 IconButton(onClick = { clearDestination() }) {
                                     Icon(Glyphs.Clear, contentDescription = null, tint = cardText)
                                 }
                             }
                             pickedDestination?.let {
-                                Text(it.label, color = cardSub, fontSize = 11.sp, maxLines = 2)
+                                Text(it.label, color = cardSub, style = com.sahur.app.ui.design.Type.Micro, maxLines = 2)
                             }
                             Spacer(Modifier.height(8.dp))
-                            Text(stringResource(Res.string.travel_buffer, bufferMin.toInt()), color = cardSub, fontSize = 12.sp)
+                            Text(stringResource(Res.string.travel_buffer, bufferMin.toInt()), color = cardSub, style = com.sahur.app.ui.design.Type.Micro)
                             Slider(value = bufferMin, onValueChange = { bufferMin = it }, valueRange = 0f..30f, steps = 29)
                         }
                     }
 
                     Spacer(Modifier.height(6.dp))
-                    Text(stringResource(Res.string.travel_playlist_mode), color = cardSub, fontSize = 12.sp)
+                    Text(stringResource(Res.string.travel_playlist_mode), color = cardSub, style = com.sahur.app.ui.design.Type.Micro)
                     Spacer(Modifier.height(4.dp))
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                         SegmentedButton(
@@ -681,8 +680,7 @@ fun TravelScreen(
                         Spacer(Modifier.height(4.dp))
                         Text(
                             stringResource(Res.string.travel_coverage, TravelPlaylist.formatDuration(covered), TravelPlaylist.formatDuration(tMs)),
-                            color = cardText, fontSize = 11.sp
-                        )
+                            color = cardText, style = com.sahur.app.ui.design.Type.Micro)
                         Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(
@@ -692,7 +690,7 @@ fun TravelScreen(
                             ) {
                                 Icon(Glyphs.Add, contentDescription = null, tint = cardText, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text(stringResource(Res.string.travel_add_tracks), color = cardText, fontSize = 13.sp)
+                                Text(stringResource(Res.string.travel_add_tracks), color = cardText, style = com.sahur.app.ui.design.Type.Meta)
                             }
                             if (manualTracks.isNotEmpty()) {
                                 Button(
@@ -702,15 +700,15 @@ fun TravelScreen(
                                 ) {
                                     Icon(Glyphs.Visibility, contentDescription = null, tint = cardText, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text(stringResource(Res.string.travel_preview), color = cardText, fontSize = 13.sp)
+                                    Text(stringResource(Res.string.travel_preview), color = cardText, style = com.sahur.app.ui.design.Type.Meta)
                                 }
                             }
                         }
                         if (manualTracks.isNotEmpty()) {
                             Text(
                                 stringResource(Res.string.travel_manual_count, manualTracks.size),
-                                color = cardSub, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp)
-                            )
+                                color = cardSub, style = com.sahur.app.ui.design.Type.Micro, modifier = Modifier.padding(top = 6.dp)
+)
                         }
                     } else {
                         Spacer(Modifier.height(10.dp))
@@ -721,7 +719,7 @@ fun TravelScreen(
                         ) {
                             Icon(Glyphs.Visibility, contentDescription = null, tint = cardText, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(stringResource(Res.string.travel_preview_auto), color = cardText, fontSize = 13.sp)
+                            Text(stringResource(Res.string.travel_preview_auto), color = cardText, style = com.sahur.app.ui.design.Type.Meta)
                         }
                     }
 
@@ -741,7 +739,7 @@ fun TravelScreen(
                         ) {
                             Icon(Glyphs.Navigation, contentDescription = null, tint = green, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(stringResource(Res.string.travel_navigate_gmaps), color = cardText, fontSize = 13.sp)
+                            Text(stringResource(Res.string.travel_navigate_gmaps), color = cardText, style = com.sahur.app.ui.design.Type.Meta)
                         }
                     }
 
@@ -777,7 +775,7 @@ fun TravelScreen(
                 modifier = Modifier.align(Alignment.Center).padding(20.dp)
             ) {
                 Column(Modifier.padding(16.dp)) {
-                    Text(stringResource(Res.string.travel_enable_location), color = promptText, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    Text(stringResource(Res.string.travel_enable_location), color = promptText, style = com.sahur.app.ui.design.Type.Strong)
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
@@ -821,7 +819,7 @@ fun TravelScreen(
                 shape = AppShape(12.dp),
                 modifier = Modifier.align(Alignment.Center).padding(16.dp)
             ) {
-                Text(it, color = LightText, fontSize = 13.sp, modifier = Modifier.padding(10.dp))
+                Text(it, color = LightText, style = com.sahur.app.ui.design.Type.Meta, modifier = Modifier.padding(10.dp))
             }
         }
     }
@@ -900,7 +898,7 @@ private fun ManualPickerContent(
     val covered = TravelPlaylist.totalMs(manualTracks)
     val ratio = if (targetMs > 0) (covered.toFloat() / targetMs.toFloat()).coerceIn(0f, 1f) else 0f
     Column(modifier) {
-        Text(stringResource(Res.string.travel_pick_tracks), color = LightText, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        Text(stringResource(Res.string.travel_pick_tracks), color = LightText, style = com.sahur.app.ui.design.Type.Heading)
         Spacer(Modifier.height(8.dp))
         LinearProgressIndicator(
             progress = { ratio },
@@ -910,8 +908,7 @@ private fun ManualPickerContent(
         Spacer(Modifier.height(4.dp))
         Text(
             stringResource(Res.string.travel_coverage, TravelPlaylist.formatDuration(covered), TravelPlaylist.formatDuration(targetMs)),
-            color = LightText, fontSize = 11.sp
-        )
+            color = LightText, style = com.sahur.app.ui.design.Type.Micro)
         Spacer(Modifier.height(10.dp))
         LazyColumn(Modifier.fillMaxWidth()) {
             items(likedCache) { t ->
@@ -924,12 +921,12 @@ private fun ManualPickerContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(t.name, color = LightText, fontSize = 14.sp, maxLines = 1)
-                        Text(t.artists.joinToString { it.name }, color = SecondaryText, fontSize = 12.sp, maxLines = 1)
+                        Text(t.name, color = LightText, style = com.sahur.app.ui.design.Type.Body, maxLines = 1)
+                        Text(t.artists.joinToString { it.name }, color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta, maxLines = 1)
                     }
                     Spacer(Modifier.width(8.dp))
                     val sec = (t.durationMs / 1000)
-                    Text("${sec / 60}:${(sec % 60).toString().padStart(2, '0')}", color = SecondaryText, fontSize = 12.sp)
+                    Text("${sec / 60}:${(sec % 60).toString().padStart(2, '0')}", color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                     Spacer(Modifier.width(10.dp))
                     Surface(color = if (isAdded) green else DarkSurfaceHigh, shape = RoundedCornerShape(50)) {
                         Text(
@@ -964,16 +961,15 @@ private fun PreviewSheetContent(
 
     Column(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.travel_preview_title), color = LightText, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
-            Text(stringResource(Res.string.travel_preview_count, tracks.size), color = SecondaryText, fontSize = 12.sp)
+            Text(stringResource(Res.string.travel_preview_title), color = LightText, style = com.sahur.app.ui.design.Type.Heading, modifier = Modifier.weight(1f))
+            Text(stringResource(Res.string.travel_preview_count, tracks.size), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
         }
         Spacer(Modifier.height(2.dp))
         Text(
             stringResource(Res.string.travel_preview_total, TravelPlaylist.formatDuration(TravelPlaylist.totalMs(tracks))),
-            color = SecondaryText, fontSize = 11.sp
-        )
+            color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(Res.string.travel_drag_hint), color = SecondaryText, fontSize = 11.sp)
+        Text(stringResource(Res.string.travel_drag_hint), color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
         Spacer(Modifier.height(6.dp))
 
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
@@ -1011,12 +1007,12 @@ private fun PreviewSheetContent(
                         Icon(Glyphs.DragHandle, contentDescription = null, tint = SecondaryText, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(t.name, color = LightText, fontSize = 14.sp, maxLines = 1)
-                            Text(t.artists.joinToString { it.name }, color = SecondaryText, fontSize = 12.sp, maxLines = 1)
+                            Text(t.name, color = LightText, style = com.sahur.app.ui.design.Type.Body, maxLines = 1)
+                            Text(t.artists.joinToString { it.name }, color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta, maxLines = 1)
                         }
                         Spacer(Modifier.width(4.dp))
                         val sec = (t.durationMs / 1000)
-                        Text("${sec / 60}:${(sec % 60).toString().padStart(2, '0')}", color = SecondaryText, fontSize = 12.sp)
+                        Text("${sec / 60}:${(sec % 60).toString().padStart(2, '0')}", color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                         IconButton(onClick = { tracks.removeAt(currentIndex) }) {
                             Icon(Glyphs.Clear, contentDescription = null, tint = SecondaryText, modifier = Modifier.size(18.dp))
                         }
@@ -1062,15 +1058,14 @@ private fun PreviewSheetContent(
                 if (saving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = LightText)
                 else Icon(Glyphs.Bookmark, contentDescription = null, tint = LightText, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(Res.string.travel_save_spotify), color = LightText, fontSize = 13.sp)
+                Text(stringResource(Res.string.travel_save_spotify), color = LightText, style = com.sahur.app.ui.design.Type.Meta)
             }
         }
         saveResult?.let { ok ->
             Spacer(Modifier.height(6.dp))
             Text(
                 if (ok) stringResource(Res.string.travel_save_ok) else stringResource(Res.string.travel_save_fail),
-                color = if (ok) green else Color(0xFFE57373), fontSize = 12.sp
-            )
+                color = if (ok) green else com.sahur.app.ui.theme.Danger, style = com.sahur.app.ui.design.Type.Micro)
         }
         Spacer(Modifier.height(10.dp))
     }

@@ -14,9 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.OutlinedTextField
+import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.Text
-import com.sahur.app.ui.design.TextButton
+import com.sahur.app.ui.design.Button
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,24 +69,23 @@ fun ListenBrainzSection() {
     Text(
         "ListenBrainz",
         color = LightText,
-        fontSize = 17.sp,
-        fontWeight = FontWeight.Bold,
+        style = com.sahur.app.ui.design.Type.Title,
         modifier = Modifier.padding(bottom = 8.dp)
-    )
+)
     FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(Res.string.settings_listenbrainz_desc), color = SecondaryText, fontSize = 12.sp)
+            Text(stringResource(Res.string.settings_listenbrainz_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             Spacer(Modifier.height(8.dp))
             if (user != null) {
-                Text(stringResource(Res.string.settings_listenbrainz_connected, user!!), color = LightText, fontSize = 15.sp)
-                TextButton(onClick = {
+                Text(stringResource(Res.string.settings_listenbrainz_connected, user!!), color = LightText, style = com.sahur.app.ui.design.Type.Body)
+                Button(onClick = {
                     prefs.remove(lb.PREF_TOKEN); prefs.remove(lb.PREF_USER)
                     token = ""; user = null
-                }) { Text(stringResource(Res.string.settings_listenbrainz_disconnect), color = Color(0xFFCC2200)) }
+                }) { Text(stringResource(Res.string.settings_listenbrainz_disconnect), color = com.sahur.app.ui.theme.Danger) }
             } else {
                 OutlinedTextField(
                     value = token,
@@ -95,8 +94,8 @@ fun ListenBrainzSection() {
                     placeholder = { Text(stringResource(Res.string.settings_listenbrainz_token)) },
                     modifier = Modifier.fillMaxWidth()
                 )
-                if (invalid) Text(stringResource(Res.string.settings_listenbrainz_invalid), color = Color(0xFFCC2200), fontSize = 12.sp)
-                TextButton(
+                if (invalid) Text(stringResource(Res.string.settings_listenbrainz_invalid), color = com.sahur.app.ui.theme.Danger, style = com.sahur.app.ui.design.Type.Micro)
+                Button(
                     enabled = token.isNotBlank() && !checking,
                     onClick = {
                         checking = true
@@ -110,7 +109,7 @@ fun ListenBrainzSection() {
                             }
                         }
                     }
-                ) { Text(stringResource(Res.string.settings_listenbrainz_connect), color = Accent) }
+                ) { Text(stringResource(Res.string.settings_listenbrainz_connect)) }
             }
         }
     }
@@ -130,19 +129,19 @@ fun LastFmSection() {
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     Spacer(modifier = Modifier.height(24.dp))
-    Text("Last.fm", color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+    Text("Last.fm", color = LightText, style = com.sahur.app.ui.design.Type.Title, modifier = Modifier.padding(bottom = 8.dp))
     FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(Res.string.settings_lastfm_desc), color = SecondaryText, fontSize = 12.sp)
+            Text(stringResource(Res.string.settings_lastfm_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             Spacer(Modifier.height(8.dp))
             if (user != null) {
-                Text(stringResource(Res.string.settings_listenbrainz_connected, user!!), color = LightText, fontSize = 15.sp)
-                TextButton(onClick = { lf.logout(platform); user = null }) {
-                    Text(stringResource(Res.string.settings_listenbrainz_disconnect), color = Color(0xFFCC2200))
+                Text(stringResource(Res.string.settings_listenbrainz_connected, user!!), color = LightText, style = com.sahur.app.ui.design.Type.Body)
+                Button(onClick = { lf.logout(platform); user = null }) {
+                    Text(stringResource(Res.string.settings_listenbrainz_disconnect), color = com.sahur.app.ui.theme.Danger)
                 }
             } else {
                 @Composable
@@ -159,8 +158,8 @@ fun LastFmSection() {
                 field(secret, Res.string.settings_lastfm_secret, secretText = true) { secret = it }
                 field(name, Res.string.settings_lastfm_user) { name = it }
                 field(password, Res.string.settings_lastfm_password, secretText = true) { password = it }
-                error?.let { Text(it, color = Color(0xFFCC2200), fontSize = 12.sp) }
-                TextButton(
+                error?.let { Text(it, color = com.sahur.app.ui.theme.Danger, style = com.sahur.app.ui.design.Type.Micro) }
+                Button(
                     enabled = !busy && apiKey.isNotBlank() && secret.isNotBlank() && name.isNotBlank() && password.isNotBlank(),
                     onClick = {
                         busy = true
@@ -171,7 +170,7 @@ fun LastFmSection() {
                             if (why == null) user = lf.user(platform) else error = why
                         }
                     }
-                ) { Text(stringResource(Res.string.settings_listenbrainz_connect), color = Accent) }
+                ) { Text(stringResource(Res.string.settings_listenbrainz_connect)) }
             }
         }
     }

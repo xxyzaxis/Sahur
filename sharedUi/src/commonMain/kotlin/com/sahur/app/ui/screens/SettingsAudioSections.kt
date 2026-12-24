@@ -72,42 +72,17 @@ fun AutoplayRadioSection() {
     val audio = LocalAppServices.current.audioSettings
     var enabled by remember { mutableStateOf(audio.autoplayRadio()) }
 
-    Spacer(modifier = Modifier.height(24.dp))
-    Text(
-        stringResource(Res.string.settings_autoplay_radio),
-        color = LightText,
-        fontSize = 17.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(bottom = 8.dp)
-    )
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.settings_autoplay_radio))
     FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    stringResource(Res.string.settings_autoplay_radio_enabled),
-                    color = LightText,
-                    fontSize = 15.sp,
-                    modifier = Modifier.weight(1f)
-                )
-                Switch(
-                    checked = enabled,
-                    onCheckedChange = { on ->
-                        enabled = on
-                        audio.setAutoplayRadio(on)
-                    },
-                    colors = SahurSwitch.colors()
-                )
+            SettingSwitchRow(stringResource(Res.string.settings_autoplay_radio_enabled), stringResource(Res.string.settings_autoplay_radio_desc), enabled) {
+                enabled = it
+                audio.setAutoplayRadio(it)
             }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                stringResource(Res.string.settings_autoplay_radio_desc),
-                color = SecondaryText,
-                fontSize = 12.sp
-            )
         }
     }
 }
@@ -121,38 +96,17 @@ fun NormalizeVolumeSection() {
     val prefs = LocalAppServices.current.audioSettings.prefs
     var enabled by remember { mutableStateOf(prefs.getBoolean(EffectsConfig.KEY_NORMALIZE, true)) }
     // Its own heading: under "When a queue ends" it read as something that happens at the end.
-    Spacer(modifier = Modifier.height(24.dp))
-    Text(
-        stringResource(Res.string.settings_sound),
-        color = LightText,
-        fontSize = 17.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(bottom = 8.dp)
-    )
+    Spacer(Modifier.height(20.dp))
     FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    stringResource(Res.string.settings_normalize_volume),
-                    color = LightText,
-                    fontSize = 15.sp,
-                    modifier = Modifier.weight(1f)
-                )
-                Switch(
-                    checked = enabled,
-                    onCheckedChange = { on ->
-                        enabled = on
-                        prefs.putBoolean(EffectsConfig.KEY_NORMALIZE, on)
-                    },
-                    colors = SahurSwitch.colors()
-                )
+            SettingSwitchRow(stringResource(Res.string.settings_normalize_volume), stringResource(Res.string.settings_normalize_volume_desc), enabled) {
+                enabled = it
+                prefs.putBoolean(EffectsConfig.KEY_NORMALIZE, it)
             }
-            Spacer(Modifier.height(6.dp))
-            Text(stringResource(Res.string.settings_normalize_volume_desc), color = SecondaryText, fontSize = 12.sp)
 
             // ReplayGain for local files (4.10): the tags the user's tagger wrote.
             var rgMode by remember {
@@ -163,8 +117,8 @@ fun NormalizeVolumeSection() {
                 selectedContainerColor = Accent, selectedLabelColor = OnAccent
             )
             Spacer(Modifier.height(16.dp))
-            Text(stringResource(Res.string.settings_replaygain), color = LightText, fontSize = 15.sp)
-            Text(stringResource(Res.string.settings_replaygain_desc), color = SecondaryText, fontSize = 12.sp)
+            Text(stringResource(Res.string.settings_replaygain), color = LightText, style = com.sahur.app.ui.design.Type.Body)
+            Text(stringResource(Res.string.settings_replaygain_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
                 listOf(
                     ReplayGainMode.OFF to Res.string.settings_replaygain_off,
@@ -181,7 +135,7 @@ fun NormalizeVolumeSection() {
                 }
             }
             if (rgMode != ReplayGainMode.OFF) {
-                Text(stringResource(Res.string.settings_replaygain_preamp), color = SecondaryText, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+                Text(stringResource(Res.string.settings_replaygain_preamp), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta, modifier = Modifier.padding(top = 8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(0, 2, 4, 6).forEach { db ->
                         com.sahur.app.ui.design.FilterChip(
@@ -217,7 +171,7 @@ fun EqualizerSection() {
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(Res.string.settings_equalizer), color = LightText, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                Text(stringResource(Res.string.settings_equalizer), color = LightText, style = com.sahur.app.ui.design.Type.Body, modifier = Modifier.weight(1f))
                 Switch(checked = enabled, onCheckedChange = { on ->
                     enabled = on
                     eq.setEqEnabled(on)
@@ -227,7 +181,7 @@ fun EqualizerSection() {
                 )
             }
             if (bands.isEmpty()) {
-                Text(stringResource(Res.string.settings_equalizer_unavailable), color = SecondaryText, fontSize = 12.sp)
+                Text(stringResource(Res.string.settings_equalizer_unavailable), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                 return@Column
             }
             if (enabled) {
@@ -237,14 +191,14 @@ fun EqualizerSection() {
                         com.sahur.app.ui.design.FilterChip(
                             selected = preset == i,
                             onClick = { preset = i; eq.setEqPreset(i); bands = eq.eqBands() },
-                            label = { Text(presets[i], fontSize = 12.sp) }
+                            label = { Text(presets[i], style = com.sahur.app.ui.design.Type.Micro) }
                         )
                     }
                 }
                 bands.forEach { band ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         val label = if (band.centerHz >= 1000) "${band.centerHz / 1000}k" else "${band.centerHz}"
-                        Text(label, color = SecondaryText, fontSize = 11.sp, modifier = Modifier.width(44.dp))
+                        Text(label, color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro, modifier = Modifier.width(44.dp))
                         Slider(
                             value = band.levelMb.toFloat(),
                             valueRange = band.minMb.toFloat()..band.maxMb.toFloat(),
@@ -255,7 +209,7 @@ fun EqualizerSection() {
                             },
                             modifier = Modifier.weight(1f)
                         )
-                        Text("${band.levelMb / 100} dB", color = SecondaryText, fontSize = 11.sp, modifier = Modifier.width(48.dp))
+                        Text("${band.levelMb / 100} dB", color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro, modifier = Modifier.width(48.dp))
                     }
                 }
             }
@@ -316,8 +270,7 @@ fun FadeBetweenSongsSection() {
             Text(
                 if (seconds == 0) stringResource(Res.string.settings_fade_off)
                 else stringResource(Res.string.settings_fade_seconds, seconds),
-                color = LightText, fontSize = 16.sp
-            )
+                color = LightText, style = com.sahur.app.ui.design.Type.Body)
             Slider(
                 value = seconds.toFloat(),
                 onValueChange = { seconds = it.toInt() },
@@ -326,7 +279,7 @@ fun FadeBetweenSongsSection() {
                 steps = EffectsConfig.MAX_FADE_BETWEEN_SECONDS - 1,
                 colors = SliderDefaults.colors(thumbColor = Accent, activeTrackColor = Accent)
             )
-            Text(stringResource(Res.string.settings_fade_desc), color = SecondaryText, fontSize = 12.sp)
+            Text(stringResource(Res.string.settings_fade_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
         }
     }
 }
@@ -340,18 +293,7 @@ private fun AudioSwitchCard(title: StringResource, description: StringResource, 
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    stringResource(title),
-                    color = LightText,
-                    fontSize = 15.sp,
-                    modifier = Modifier.weight(1f)
-                )
-                Switch(checked = checked, onCheckedChange = onChange, colors = SahurSwitch.colors())
-            }
-            Text(stringResource(description), color = SecondaryText, fontSize = 12.sp)
-        }
+        Column(modifier = Modifier.padding(16.dp)) { SettingSwitchRow(stringResource(title), stringResource(description), checked, onChange) }
     }
 }
 
@@ -418,40 +360,39 @@ fun AutoEqSection() {
         ae.refreshOutput()
         device = ae.currentOutput()
     }
-    Spacer(modifier = Modifier.height(16.dp))
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.settings_autoeq))
     FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(Res.string.settings_autoeq), color = LightText, fontSize = 15.sp)
-            Text(stringResource(Res.string.settings_autoeq_desc), color = SecondaryText, fontSize = 12.sp)
+            Text(stringResource(Res.string.settings_autoeq_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             Spacer(Modifier.height(8.dp))
             val d = device
             if (d == null) {
-                Text(stringResource(Res.string.settings_autoeq_no_device), color = Color(0xFFFFB74D), fontSize = 13.sp)
+                Text(stringResource(Res.string.settings_autoeq_no_device), color = Color(0xFFFFB74D), style = com.sahur.app.ui.design.Type.Meta)
             } else {
                 val key = d.key
                 val current = profiles[key]
-                Text(stringResource(Res.string.settings_autoeq_device, d.name), color = LightText, fontSize = 14.sp)
+                Text(stringResource(Res.string.settings_autoeq_device, d.name), color = LightText, style = com.sahur.app.ui.design.Type.Body)
                 if (current != null) {
-                    Text(stringResource(Res.string.settings_autoeq_using, current.name, current.source), color = Accent, fontSize = 13.sp)
+                    Text(stringResource(Res.string.settings_autoeq_using, current.name, current.source), color = Accent, style = com.sahur.app.ui.design.Type.Meta)
                     com.sahur.app.ui.design.TextButton(onClick = {
                         ae.setAutoEqProfile(key, null); profiles = AutoEqProfiles.all(ae.prefs)
-                    }) { Text(stringResource(Res.string.settings_autoeq_remove), color = Color(0xFFCC2200)) }
+                    }) { Text(stringResource(Res.string.settings_autoeq_remove), color = com.sahur.app.ui.theme.Danger) }
                 }
-                androidx.compose.material3.OutlinedTextField(
+                com.sahur.app.ui.design.OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
                     singleLine = true,
                     placeholder = { Text(stringResource(Res.string.settings_autoeq_search)) },
                     modifier = Modifier.fillMaxWidth()
                 )
-                com.sahur.app.ui.design.TextButton(enabled = query.isNotBlank() && !busy, onClick = {
+                com.sahur.app.ui.design.Button(enabled = query.isNotBlank() && !busy, onClick = {
                     busy = true
                     scope.launch { results = AutoEqProfiles.search(query); busy = false }
-                }) { Text(stringResource(Res.string.settings_autoeq_find), color = Accent) }
+                }) { Text(stringResource(Res.string.settings_autoeq_find)) }
                 results.forEach { entry ->
                     Row(
                         modifier = Modifier.fillMaxWidth().clickable(enabled = !busy) {
@@ -465,8 +406,8 @@ fun AutoEqSection() {
                         }.padding(vertical = 6.dp)
                     ) {
                         Column {
-                            Text(entry.name, color = LightText, fontSize = 14.sp)
-                            Text(entry.source, color = SecondaryText, fontSize = 12.sp)
+                            Text(entry.name, color = LightText, style = com.sahur.app.ui.design.Type.Body)
+                            Text(entry.source, color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                         }
                     }
                 }
@@ -482,36 +423,40 @@ fun BlocklistSection() {
     val bl = Blocklist
     LaunchedEffect(Unit) { bl.current(prefs) }
     val lists by bl.lists.collectAsState()
-    Spacer(modifier = Modifier.height(16.dp))
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.settings_blocklist))
     FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(Res.string.settings_blocklist), color = LightText, fontSize = 15.sp)
-            Text(stringResource(Res.string.settings_blocklist_desc), color = SecondaryText, fontSize = 12.sp)
+            Text(stringResource(Res.string.settings_blocklist_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             if (lists.tracks.isEmpty() && lists.artists.isEmpty()) {
-                Text(stringResource(Res.string.settings_blocklist_empty), color = SecondaryText, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                Text(stringResource(Res.string.settings_blocklist_empty), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta, modifier = Modifier.padding(top = 8.dp))
             }
-            lists.artists.forEach { a ->
+            lists.artists.filter { it.IsActive() }.forEach { a ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(Res.string.settings_blocklist_artist, a.name), color = LightText, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    Column(Modifier.weight(1f)) {
+
+						Text(stringResource(Res.string.settings_blocklist_artist, a.name), color = LightText, style = com.sahur.app.ui.design.Type.Body)
+						Text(com.sahur.app.ui.components.TimeLeft(a), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
+
+					}
                     com.sahur.app.ui.design.TextButton(onClick = { bl.toggleArtist(prefs, a.id, a.name) }) {
-                        Text(stringResource(Res.string.settings_blocklist_unblock), color = Accent)
+                        Text(stringResource(Res.string.settings_blocklist_unblock))
                     }
                 }
             }
-            lists.tracks.forEach { t ->
+            lists.tracks.filter { it.IsActive() }.forEach { t ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(t.name, color = LightText, fontSize = 14.sp)
-                        if (t.detail.isNotBlank()) Text(t.detail, color = SecondaryText, fontSize = 12.sp)
+                        Text(t.name, color = LightText, style = com.sahur.app.ui.design.Type.Body)
+                        Text(listOf(t.detail, com.sahur.app.ui.components.TimeLeft(t)).filter { it.isNotBlank() }.joinToString("  ·  "), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                     }
                     com.sahur.app.ui.design.TextButton(onClick = {
                         bl.toggleTrack(prefs, FullTrack(id = t.id, name = t.name))
                     }) {
-                        Text(stringResource(Res.string.settings_blocklist_unblock), color = Accent)
+                        Text(stringResource(Res.string.settings_blocklist_unblock))
                     }
                 }
             }
@@ -532,27 +477,26 @@ fun StereoToolsSection() {
     fun toggle(label: StringResource, desc: StringResource, on: Boolean, set: (Boolean) -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(label), color = LightText, fontSize = 14.sp)
-                Text(stringResource(desc), color = SecondaryText, fontSize = 12.sp)
+                Text(stringResource(label), color = LightText, style = com.sahur.app.ui.design.Type.Body)
+                Text(stringResource(desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             }
             Switch(checked = on, onCheckedChange = set, colors = SahurSwitch.colors())
         }
         Spacer(Modifier.height(6.dp))
     }
-    Spacer(modifier = Modifier.height(16.dp))
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.settings_stereo))
     FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(Res.string.settings_stereo), color = LightText, fontSize = 15.sp)
-            Text(stringResource(Res.string.settings_stereo_desc), color = SecondaryText, fontSize = 12.sp)
+            Text(stringResource(Res.string.settings_stereo_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             Spacer(Modifier.height(8.dp))
             toggle(Res.string.settings_stereo_crossfeed, Res.string.settings_stereo_crossfeed_desc, s.crossfeed) { update(s.copy(crossfeed = it)) }
             toggle(Res.string.settings_stereo_mono, Res.string.settings_stereo_mono_desc, s.mono) { update(s.copy(mono = it)) }
             toggle(Res.string.settings_stereo_voice, Res.string.settings_stereo_voice_desc, s.voiceReduction) { update(s.copy(voiceReduction = it)) }
-            Text(stringResource(Res.string.settings_stereo_balance, s.balance), color = LightText, fontSize = 14.sp)
+            Text(stringResource(Res.string.settings_stereo_balance, s.balance), color = LightText, style = com.sahur.app.ui.design.Type.Body)
             Slider(
                 value = s.balance.toFloat(),
                 onValueChange = { update(s.copy(balance = (it / 5).toInt() * 5)) },

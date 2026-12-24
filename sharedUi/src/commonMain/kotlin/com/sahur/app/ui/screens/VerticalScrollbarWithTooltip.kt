@@ -158,9 +158,7 @@ fun VerticalScrollbarWithTooltip(
                 Text(
                     text = tooltipText,
                     color = LightText,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                    style = com.sahur.app.ui.design.Type.Micro)
             }
         }
     }

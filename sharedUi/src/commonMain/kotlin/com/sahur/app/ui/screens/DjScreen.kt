@@ -1,5 +1,6 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.resources.dj_auto_detail
 import com.sahur.app.ui.design.Glyphs
 import com.sahur.app.ui.theme.LightText
 import com.sahur.app.ui.theme.SecondaryText
@@ -31,9 +32,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sahur.app.ui.design.IconButton
 import com.sahur.app.ui.design.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
@@ -219,119 +220,57 @@ fun DjScreen(
 			}
 
             Spacer(Modifier.height(16.dp))
-            // ── Card: ask the DJ (request + mic + actions) ────────────────────────────────────
-            FlatCard(
-                colors = CardDefaults.cardColors(containerColor = DarkSurface),
-                shape = AppShape(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(Modifier.padding(16.dp)) {
-                    OutlinedTextField(
-                        value = request,
-                        onValueChange = { request = it },
-                        label = { Text(stringResource(Res.string.dj_request_hint)) },
-                        modifier = Modifier.fillMaxWidth(),
-                        trailingIcon = {
-                            IconButton(onClick = { onMicClick() }) {
-                                Icon(Glyphs.Mic, contentDescription = stringResource(Res.string.dj_mic), tint = green)
-                            }
-                        },
-                        colors = TextFieldDefaults.colors(
-                            focusedTextColor = LightText,
-                            unfocusedTextColor = LightText,
-                            focusedContainerColor = DarkBackground,
-                            unfocusedContainerColor = DarkBackground,
-                            focusedLabelColor = green,
-                            focusedIndicatorColor = green
-                        )
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    // One tap instead of typing (4.7). The request sent is the English keyword the
-                    // heuristic knows whatever the UI language; the label is translated.
-                    androidx.compose.foundation.layout.FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        val moods = listOf(
-                            "chill" to Res.string.dj_chip_chill, "focus" to Res.string.dj_chip_focus,
-                            "party" to Res.string.dj_chip_party, "workout" to Res.string.dj_chip_workout,
-                            "happy" to Res.string.dj_chip_happy, "sad" to Res.string.dj_chip_sad
-                        )
-                        moods.forEach { (query, label) ->
-                            com.sahur.app.ui.design.ActionButton(stringResource(label), IsEnabled = !isLoading) { request = query; startDj() }
-                        }
-                        topArtists.forEach { name ->
-                            com.sahur.app.ui.design.ActionButton(stringResource(Res.string.dj_chip_more_like, name), IsEnabled = !isLoading) { request = "more like $name"; startDj() }
-                        }
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        com.sahur.app.ui.design.ActionButton(stringResource(Res.string.dj_start), IsPrimary = true, IsEnabled = !isLoading, Symbol = Glyphs.PlayArrow) { startDj() }
-                        OutlinedButton(
-                            onClick = { if (resultTracks.isNotEmpty()) onEnqueueTracks(resultTracks) },
-                            enabled = !isLoading && resultTracks.isNotEmpty()
-                        ) {
-                            Icon(Glyphs.QueueMusic, contentDescription = null, tint = LightText)
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(Res.string.dj_enqueue), color = LightText)
-                        }
-                    }
-                    if (isLoading) {
-                        Spacer(Modifier.height(12.dp))
-                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(color = green, modifier = Modifier.size(26.dp), strokeWidth = 2.dp)
-                        }
-                    }
-                }
-            }
+			Row(Modifier.fillMaxWidth().padding(top = 18.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
 
-            Spacer(Modifier.height(16.dp))
-            // ── Autonomous DJ ("Livi"): one tap announces a mood (voice) and enqueues a block ──
-            if (autoState == null) {
-                OutlinedButton(
-                    onClick = { DjAutoController.start(platform, player, services.djVoice, spotifyRepo, favoritesProvider) }
-                ) {
-                    Icon(Glyphs.Mic, contentDescription = null, tint = green)
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(Res.string.dj_auto_start), color = LightText)
-                }
-            } else {
-                FlatCard(
-                    colors = CardDefaults.cardColors(containerColor = DarkSurface),
-                    shape = AppShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(Modifier.padding(16.dp)) {
-                        if (autoState!!.preparing) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                CircularProgressIndicator(color = green, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(10.dp))
-                                Text(stringResource(Res.string.dj_auto_preparing), color = green, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                            }
-                        } else {
-                            Text(stringResource(Res.string.dj_auto_now, autoState!!.moodLabel), color = green, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                        }
-                        Spacer(Modifier.height(12.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            Button(
-                                onClick = { DjAutoController.next() },
-                                enabled = !autoState!!.preparing,
-                                colors = ButtonDefaults.buttonColors(containerColor = green),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Icon(Glyphs.SkipNext, contentDescription = null, tint = LightText)
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(Res.string.dj_auto_next), color = LightText)
-                            }
-                            OutlinedButton(onClick = { DjAutoController.stop() }, modifier = Modifier.weight(1f)) {
-                                Icon(Glyphs.Stop, contentDescription = null, tint = LightText)
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(Res.string.dj_auto_stop), color = LightText)
-                            }
-                        }
-                    }
-                }
-            }
+				com.sahur.app.ui.design.Field(request, stringResource(Res.string.dj_request_hint), Modifier.weight(1f), Glyphs.AutoAwesome, Tall = 46.dp, OnSubmit = { if (!isLoading) startDj() }, Trailing = {
+					com.sahur.app.ui.design.IconAction(Glyphs.Mic, stringResource(Res.string.dj_mic)) { onMicClick() }
+				}) { request = it }
+				com.sahur.app.ui.design.PlayButton(false, stringResource(Res.string.dj_start), 46.dp, isLoading) { if (!isLoading) startDj() }
+
+			}
+			androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 14.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
+
+				listOf(
+					"chill" to Res.string.dj_chip_chill, "focus" to Res.string.dj_chip_focus, "party" to Res.string.dj_chip_party,
+					"workout" to Res.string.dj_chip_workout, "happy" to Res.string.dj_chip_happy, "sad" to Res.string.dj_chip_sad,
+				).forEach { (Query, Label) ->
+					com.sahur.app.ui.design.ActionButton(stringResource(Label), IsEnabled = !isLoading) {
+
+						request = Query
+						startDj()
+
+					}
+				}
+				topArtists.forEach { Name ->
+					com.sahur.app.ui.design.ActionButton(stringResource(Res.string.dj_chip_more_like, Name), IsEnabled = !isLoading) {
+
+						request = "more like $Name"
+						startDj()
+
+					}
+				}
+
+			}
+
+			val Auto = autoState
+			Row(Modifier.fillMaxWidth().padding(top = 36.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+
+				Column(Modifier.weight(1f)) {
+
+					Text(stringResource(Res.string.dj_auto_start), color = LightText, style = com.sahur.app.ui.design.Type.Title)
+					Text(
+						if (Auto == null) stringResource(Res.string.dj_auto_detail) else if (Auto.preparing) stringResource(Res.string.dj_auto_preparing) else stringResource(Res.string.dj_auto_now, Auto.moodLabel),
+						color = SecondaryText, style = com.sahur.app.ui.design.Type.Body,
+					)
+
+				}
+				if (Auto == null) com.sahur.app.ui.design.ActionButton(stringResource(Res.string.dj_start), Symbol = Glyphs.PlayArrow) { DjAutoController.start(platform, player, services.djVoice, spotifyRepo, favoritesProvider) }
+				else {
+					com.sahur.app.ui.design.ActionButton(stringResource(Res.string.dj_auto_next), Symbol = Glyphs.SkipNext, IsEnabled = !Auto.preparing) { DjAutoController.next() }
+					com.sahur.app.ui.design.ActionButton(stringResource(Res.string.dj_auto_stop), Symbol = Glyphs.Stop) { DjAutoController.stop() }
+				}
+
+			}
 
             // ── DJ intro ──
             intro?.let { line ->
@@ -345,9 +284,9 @@ fun DjScreen(
                         Icon(Glyphs.AutoAwesome, null, tint = SecondaryText)
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text(stringResource(Res.string.dj_intro_label), color = green, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(Res.string.dj_intro_label), color = green, style = com.sahur.app.ui.design.Type.Micro)
                             Spacer(Modifier.height(3.dp))
-                            Text(line, color = LightText, fontSize = 15.sp)
+                            Text(line, color = LightText, style = com.sahur.app.ui.design.Type.Body)
                         }
                     }
                 }
@@ -355,42 +294,33 @@ fun DjScreen(
 
             errorMsg?.let { msg ->
                 Spacer(Modifier.height(12.dp))
-                Text(msg, color = Color(0xFFE57373), fontSize = 14.sp)
+                Text(msg, color = com.sahur.app.ui.theme.Danger, style = com.sahur.app.ui.design.Type.Body)
             }
 
             // ── Result: the generated queue, with the currently playing track highlighted ──
             if (resultTracks.isNotEmpty()) {
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    stringResource(Res.string.dj_queue_built, resultTracks.size),
-                    color = LightText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
-                )
-                Spacer(Modifier.height(8.dp))
-                FlatCard(
-                    colors = CardDefaults.cardColors(containerColor = DarkSurface),
-                    shape = AppShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(Modifier.padding(vertical = 6.dp)) {
-                        resultTracks.take(50).forEachIndexed { i, t ->
-                            val isNow = nowPlaying?.id != null && t.id == nowPlaying.id
-                            Row(
-                                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                if (isNow) {
-                                    Icon(Glyphs.PlayArrow, contentDescription = null, tint = green, modifier = Modifier.size(20.dp).width(28.dp))
-                                } else {
-                                    Text((i + 1).toString().padStart(2, '0'), color = SecondaryText, fontSize = 13.sp, modifier = Modifier.width(28.dp))
-                                }
-                                Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                                    Text(t.name, color = if (isNow) green else LightText, fontSize = 14.sp, maxLines = 1, fontWeight = if (isNow) FontWeight.Bold else FontWeight.Normal)
-                                    Text(t.artists.joinToString(", ") { it.name }, color = SecondaryText, fontSize = 12.sp, maxLines = 1)
-                                }
-                            }
-                        }
-                    }
-                }
+				Row(Modifier.fillMaxWidth().padding(top = 32.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+
+					Text(stringResource(Res.string.dj_queue_built, resultTracks.size), color = LightText, style = com.sahur.app.ui.design.Type.Title, modifier = Modifier.weight(1f))
+					com.sahur.app.ui.design.ActionButton(stringResource(Res.string.dj_enqueue), Symbol = Glyphs.QueueMusic, IsEnabled = !isLoading) { onEnqueueTracks(resultTracks) }
+
+				}
+				resultTracks.take(50).forEach { Song ->
+
+					val IsNow = nowPlaying?.id != null && Song.id == nowPlaying.id
+					Row(Modifier.fillMaxWidth().height(54.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+
+						com.sahur.app.ui.design.Art(Song.album?.images?.lastOrNull()?.url, Modifier.size(40.dp))
+						Column(Modifier.weight(1f)) {
+
+							Text(Song.name, color = if (IsNow) com.sahur.app.ui.theme.Accent else LightText, style = com.sahur.app.ui.design.Type.Strong, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+							Text(Song.artists.joinToString(", ") { it.name }, color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+
+						}
+
+					}
+
+				}
             }
 
             Spacer(Modifier.height(32.dp))

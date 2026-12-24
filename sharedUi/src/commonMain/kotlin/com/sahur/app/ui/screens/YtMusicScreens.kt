@@ -1,5 +1,7 @@
 package com.sahur.app.ui.screens
 
+import androidx.compose.foundation.layout.Arrangement
+import com.sahur.app.ui.resources.settings_close
 import com.sahur.app.ui.design.Glyphs
 import com.sahur.app.ui.theme.LightText
 import com.sahur.app.ui.theme.SecondaryText
@@ -33,13 +35,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import com.sahur.app.ui.design.DropdownMenu
+import com.sahur.app.ui.design.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sahur.app.ui.design.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -152,7 +154,7 @@ fun YtMusicSearchScreen(
 
     Scaffold(
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-        containerColor = YtmDark,
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
@@ -162,55 +164,34 @@ fun YtMusicSearchScreen(
                         Icon(Glyphs.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = LightText)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = YtmDark)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
             )
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it; runSearch(it) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = com.sahur.app.ui.design.Space.Page, vertical = 8.dp),
-                shape = AppShape(24.dp),
-                placeholder = { Text(stringResource(Res.string.ytm_search_placeholder), color = SecondaryText) },
-                leadingIcon = { Icon(Glyphs.Search, null, tint = LightText) },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { query = ""; runSearch("") }) {
-                            Icon(Glyphs.Clear, "Clear", tint = LightText)
-                        }
-                    } else {
-                        // Paste a YTM link from the clipboard.
-                        IconButton(onClick = { pasteYtmLink() }) {
-                            Icon(Glyphs.Add, stringResource(Res.string.ytm_paste_link), tint = LightText)
-                        }
-                    }
-                },
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = DarkSurface,
-                    unfocusedContainerColor = DarkSurface,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    focusedTextColor = LightText,
-                    unfocusedTextColor = LightText,
-                    cursorColor = YtmGreen
-                ),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { runSearch(query) })
-            )
+			com.sahur.app.ui.design.Field(
+				query, stringResource(Res.string.ytm_search_placeholder), Modifier.fillMaxWidth().padding(horizontal = com.sahur.app.ui.design.Space.Page, vertical = 10.dp), Tall = 44.dp,
+				OnSubmit = { runSearch(query) },
+				Trailing = {
+					if (query.isEmpty()) com.sahur.app.ui.design.IconAction(Glyphs.Link, stringResource(Res.string.ytm_paste_link)) { pasteYtmLink() }
+					else com.sahur.app.ui.design.IconAction(Glyphs.Close, stringResource(Res.string.settings_close)) {
+
+						query = ""
+						runSearch("")
+
+					}
+				},
+			) {
+
+				query = it
+				runSearch(it)
+
+			}
 
             when {
-                searching -> Box(Modifier.fillMaxSize(), Alignment.Center) {
-                    CircularProgressIndicator(color = YtmGreen)
-                }
-                results == null -> Box(Modifier.fillMaxSize(), Alignment.Center) {
-                    Text(stringResource(Res.string.ytm_search_empty), color = SecondaryText,
-                        modifier = Modifier.padding(24.dp))
-                }
-                results!!.isEmpty() -> Box(Modifier.fillMaxSize(), Alignment.Center) {
-                    Text(stringResource(Res.string.ytm_no_results), color = SecondaryText)
-                }
+                searching -> LoadingRows()
+                results == null -> com.sahur.app.ui.design.EmptyNote(stringResource(Res.string.ytm_search_empty), "", Symbol = Glyphs.Search)
+                results!!.isEmpty() -> com.sahur.app.ui.design.EmptyNote(stringResource(Res.string.ytm_no_results), "", Symbol = Glyphs.Search)
                 else -> {
                     val r = results!!
                     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 100.dp)) {
@@ -500,7 +481,7 @@ private fun YtmDetailScaffold(
 ) {
     Scaffold(
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-        containerColor = YtmDark,
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
@@ -517,7 +498,7 @@ private fun YtmDetailScaffold(
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = YtmDark)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
             )
         },
         content = content
@@ -525,44 +506,47 @@ private fun YtmDetailScaffold(
 }
 
 @Composable
+internal fun LoadingRows() {
+	Column(Modifier.fillMaxWidth().padding(horizontal = com.sahur.app.ui.design.Space.Page, vertical = 12.dp), Arrangement.spacedBy(14.dp)) {
+		repeat(8) {
+			Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+
+				com.sahur.app.ui.design.Skeleton(Modifier.size(40.dp))
+				Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+
+					com.sahur.app.ui.design.Skeleton(Modifier.width(180.dp).height(12.dp))
+					com.sahur.app.ui.design.Skeleton(Modifier.width(110.dp).height(10.dp))
+
+				}
+
+			}
+		}
+	}
+}
+
+@Composable
 private fun YtmLoading(padding: PaddingValues) {
-    Box(Modifier.fillMaxSize().padding(padding), Alignment.Center) {
-        CircularProgressIndicator(color = YtmGreen)
-    }
+	Column(Modifier.fillMaxSize().padding(padding)) {
+
+		com.sahur.app.ui.design.Skeleton(Modifier.padding(com.sahur.app.ui.design.Space.Page).size(180.dp))
+		LoadingRows()
+
+	}
 }
 
 @Composable
-private fun YtmNotFound(padding: PaddingValues) {
-    Box(Modifier.fillMaxSize().padding(padding), Alignment.Center) {
-        Text(stringResource(Res.string.ytm_not_found), color = SecondaryText)
-    }
-}
+private fun YtmNotFound(padding: PaddingValues) = com.sahur.app.ui.design.EmptyNote(stringResource(Res.string.ytm_not_found), "", Modifier.padding(padding))
 
-/** Error state for remote loads: a graceful message + a retry button (no crash on null). */
 @Composable
-private fun YtmError(padding: PaddingValues, onRetry: () -> Unit) {
-    Box(Modifier.fillMaxSize().padding(padding), Alignment.Center) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(24.dp)
-        ) {
-            Text(stringResource(Res.string.ytm_load_error), color = SecondaryText)
-            Spacer(Modifier.height(12.dp))
-            Button(
-                onClick = onRetry,
-                colors = ButtonDefaults.buttonColors(containerColor = YtmGreen)
-            ) {
-                Text(stringResource(Res.string.ytm_retry), color = LightText)
-            }
-        }
-    }
+private fun YtmError(padding: PaddingValues, onRetry: () -> Unit) = com.sahur.app.ui.design.EmptyNote(stringResource(Res.string.ytm_load_error), "", Modifier.padding(padding), Glyphs.Error) {
+	com.sahur.app.ui.design.ActionButton(stringResource(Res.string.ytm_retry), Symbol = Glyphs.Refresh, OnClick = onRetry)
 }
 
 @Composable
 fun YtmSectionHeader(title: String) {
     Text(
         title,
-        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+        style = com.sahur.app.ui.design.Type.Title,
         color = LightText,
         modifier = Modifier.padding(horizontal = com.sahur.app.ui.design.Space.Page, vertical = 12.dp)
     )
@@ -655,7 +639,7 @@ fun YtmTrackListItem(
                         if (canDownload) Text(stringResource(Res.string.track_menu_download))
                         else Column {
                             Text(stringResource(Res.string.track_menu_download))
-                            Text(stringResource(Res.string.feature_not_on_platform), fontSize = 12.sp)
+                            Text(stringResource(Res.string.feature_not_on_platform), style = com.sahur.app.ui.design.Type.Micro)
                         }
                     },
                     enabled = canDownload,
@@ -731,62 +715,24 @@ private fun YtmDetailHeader(
     onSave: (() -> Unit)?,
     onPlayAll: (() -> Unit)?
 ) {
-    Column {
-        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.Top) {
-            val shape = if (isCircle) CircleShape else AppShape(12.dp)
-            Surface(Modifier.size(120.dp).clip(shape), color = DarkSurfaceVariant) {
-                if (thumbnail.isNotBlank()) {
-                    AsyncImage(thumbnail, title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                } else {
-                    Box(Modifier.fillMaxSize(), Alignment.Center) {
-                        Text(title.take(1).uppercase(), color = LightText, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, color = LightText, fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.titleLarge)
-                if (!info1.isNullOrBlank()) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(info1, color = SecondaryText, style = MaterialTheme.typography.bodyMedium)
-                }
-                if (!info2.isNullOrBlank()) {
-                    Text(info2, color = SecondaryText, style = MaterialTheme.typography.bodyMedium)
-                }
-                if (isSaved != null && onSave != null) {
-                    Spacer(Modifier.height(12.dp))
-                    Button(
-                        onClick = onSave,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isSaved) YtmGreen else DarkSurfaceVariant)
-                    ) {
-                        Icon(
-                            if (isSaved) Glyphs.Favorite else Glyphs.FavoriteBorder,
-                            null, tint = if (isSaved) LightText else LightText
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            stringResource(if (isSaved) Res.string.ytm_unsave else Res.string.ytm_save),
-                            color = if (isSaved) LightText else LightText
-                        )
-                    }
-                }
-            }
-        }
-        if (onPlayAll != null) {
-            Button(
-                onClick = onPlayAll,
-                colors = ButtonDefaults.buttonColors(containerColor = YtmGreen),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = com.sahur.app.ui.design.Space.Page, vertical = 4.dp)
-            ) {
-                Icon(Glyphs.PlayArrow, null, tint = LightText)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(Res.string.ytm_play_all), color = LightText)
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-    }
+	Row(Modifier.fillMaxWidth().padding(horizontal = com.sahur.app.ui.design.Space.Page, vertical = 16.dp), Arrangement.spacedBy(24.dp), Alignment.Bottom) {
+
+		com.sahur.app.ui.design.Art(thumbnail, Modifier.size(if (com.sahur.app.ui.IsWideWindow()) 180.dp else 120.dp), isCircle)
+		Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
+
+			Text(title, color = LightText, style = com.sahur.app.ui.design.Type.Hero, maxLines = 2, overflow = TextOverflow.Ellipsis)
+			if (!info1.isNullOrBlank()) Text(info1, color = SecondaryText, style = com.sahur.app.ui.design.Type.Body)
+			if (!info2.isNullOrBlank()) Text(info2, color = SecondaryText, style = com.sahur.app.ui.design.Type.Body)
+			Row(Modifier.padding(top = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+
+				if (onPlayAll != null) com.sahur.app.ui.design.PlayButton(false, stringResource(Res.string.ytm_play_all), OnClick = onPlayAll)
+				if (isSaved != null && onSave != null) com.sahur.app.ui.design.IconAction(if (isSaved) Glyphs.Favorite else Glyphs.FavoriteBorder, stringResource(if (isSaved) Res.string.ytm_unsave else Res.string.ytm_save), Side = 40.dp, IsActive = isSaved, OnClick = onSave)
+
+			}
+
+		}
+
+	}
 }
 
 /** Short, localized save/favorite feedback. Kept here so all YTM screens share it. */

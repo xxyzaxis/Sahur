@@ -25,8 +25,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import com.sahur.app.ui.design.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
+import com.sahur.app.ui.design.IconButton
+import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
@@ -160,9 +160,9 @@ fun LogViewerScreen(
                 Text(
                     stringResource(Res.string.log_capture_error, error ?: ""),
                     color = Color(0xFFFFB74D),
-                    fontSize = 12.sp,
+                    style = com.sahur.app.ui.design.Type.Micro,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                )
+)
             }
 
             // Tag filter.
@@ -191,7 +191,7 @@ fun LogViewerScreen(
                     FilterChip(
                         selected = levelFilter == lvl,
                         onClick = { levelFilter = lvl },
-                        label = { Text(label, fontSize = 12.sp) },
+                        label = { Text(label, style = com.sahur.app.ui.design.Type.Micro) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = Accent,
                             labelColor = SecondaryText,
@@ -208,9 +208,9 @@ fun LogViewerScreen(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                 ) {
                     Text(stringResource(Res.string.logs_levels),
-                        color = legendColor, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                        color = legendColor, style = com.sahur.app.ui.design.Type.Micro, fontFamily = FontFamily.Monospace)
                     Text(stringResource(Res.string.logs_levels_hint),
-                        color = legendColor.copy(alpha = 0.7f), fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                        color = legendColor.copy(alpha = 0.7f), style = com.sahur.app.ui.design.Type.Micro, fontFamily = FontFamily.Monospace)
                 }
             }
 
@@ -224,9 +224,9 @@ fun LogViewerScreen(
                         text = e.raw,
                         color = levelColor(e.level),
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp,
+                        style = com.sahur.app.ui.design.Type.Micro,
                         modifier = Modifier.fillMaxWidth().padding(vertical = 1.dp)
-                    )
+)
                 }
             }
         }

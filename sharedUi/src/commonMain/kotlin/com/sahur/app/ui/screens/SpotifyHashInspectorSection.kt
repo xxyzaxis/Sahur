@@ -34,7 +34,7 @@ import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sahur.app.ui.design.IconButton
 import androidx.compose.material3.Text
 import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
@@ -93,10 +93,9 @@ fun SpotifyHashInspectorSection() {
     Text(
         org.jetbrains.compose.resources.stringResource(Res.string.hash_title),
         color = LightText,
-        fontSize = 17.sp,
-        fontWeight = FontWeight.Bold,
+        style = com.sahur.app.ui.design.Type.Title,
         modifier = Modifier.padding(bottom = 8.dp)
-    )
+)
     FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
@@ -114,15 +113,14 @@ fun SpotifyHashInspectorSection() {
                     Text(
                         org.jetbrains.compose.resources.stringResource(Res.string.hash_count, cachedCount, hashes.size),
                         color = LightText,
-                        fontSize = 14.sp,
+                        style = com.sahur.app.ui.design.Type.Body,
                         fontWeight = FontWeight.Medium
-                    )
+)
                     if (lastRefreshed.isNotEmpty()) {
                         Text(
                             org.jetbrains.compose.resources.stringResource(Res.string.hash_last, lastRefreshed),
                             color = SecondaryText,
-                            fontSize = 11.sp
-                        )
+                            style = com.sahur.app.ui.design.Type.Micro)
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -158,17 +156,15 @@ fun SpotifyHashInspectorSection() {
                             Icon(
                                 Glyphs.Refresh,
                                 contentDescription = org.jetbrains.compose.resources.stringResource(Res.string.hash_refresh),
-                                tint = Accent
+                                tint = SecondaryText
                             )
                         }
                     }
                     // Expand/collapse toggle
                     TextButton(onClick = { expanded = !expanded }) {
                         Text(
-                            if (expanded) org.jetbrains.compose.resources.stringResource(Res.string.hash_hide) else org.jetbrains.compose.resources.stringResource(Res.string.hash_show),
-                            color = Accent,
-                            fontSize = 12.sp
-                        )
+                            if (expanded) org.jetbrains.compose.resources.stringResource(Res.string.hash_hide) else org.jetbrains.compose.resources.stringResource(Res.string.hash_show),color = LightText,
+                            style = com.sahur.app.ui.design.Type.Micro)
                     }
                 }
             }
@@ -184,8 +180,7 @@ fun SpotifyHashInspectorSection() {
                         Text(
                             org.jetbrains.compose.resources.stringResource(Res.string.hash_none),
                             color = SecondaryText,
-                            fontSize = 13.sp
-                        )
+                            style = com.sahur.app.ui.design.Type.Meta)
                     } else {
                         Spacer(Modifier.height(12.dp))
                         LazyColumn(
@@ -223,9 +218,9 @@ private fun HashEntryRow(operationName: String, hash: String) {
         Text(
             operationName,
             color = LightText,
-            fontSize = 12.sp,
+            style = com.sahur.app.ui.design.Type.Micro,
             modifier = Modifier.weight(1f)
-        )
+)
         if (isCached) {
             val displayHash = if (showFullHash) hash else hash.take(8) + "…"
             Box(
@@ -238,26 +233,26 @@ private fun HashEntryRow(operationName: String, hash: String) {
                 Text(
                     displayHash,
                     color = Accent,
-                    fontSize = 11.sp,
+                    style = com.sahur.app.ui.design.Type.Micro,
                     fontFamily = FontFamily.Monospace,
                     maxLines = 1
-                )
+)
             }
         } else {
             Box(
                 modifier = Modifier
                     .clip(AppShape(4.dp))
                     .background(DarkSurfaceHigh)
-                    .border(1.dp, Color(0xFFEF5350).copy(alpha = 0.5f), AppShape(4.dp))
+                    .border(1.dp, com.sahur.app.ui.theme.Danger.copy(alpha = 0.5f), AppShape(4.dp))
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             ) {
                 Text(
                     org.jetbrains.compose.resources.stringResource(Res.string.hash_missing),
-                    color = Color(0xFFEF5350),
-                    fontSize = 11.sp,
+                    color = com.sahur.app.ui.theme.Danger,
+                    style = com.sahur.app.ui.design.Type.Micro,
                     fontFamily = FontFamily.Monospace,
                     maxLines = 1
-                )
+)
             }
         }
     }

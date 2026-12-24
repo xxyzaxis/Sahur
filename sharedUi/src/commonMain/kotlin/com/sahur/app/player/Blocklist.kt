@@ -1,5 +1,6 @@
 package com.sahur.app.player
 
+import com.sahur.app.platform.currentTimeMillis
 import com.sahur.app.platform.KeyValueStore
 import com.sahur.app.bridge.FullTrack
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,14 +30,16 @@ object Blocklist {
     private const val KEY_TRACKS = "blocklist_tracks"
     private const val KEY_ARTISTS = "blocklist_artists"
 
-    data class Entry(val id: String, val name: String, val detail: String = "")
+    data class Entry(val id: String, val name: String, val detail: String = "", val Until: Long = 0) {
+		fun IsActive(Now: Long = currentTimeMillis()): Boolean = Until == 0L || Now < Until
+	}
 
     data class Lists(val tracks: List<Entry> = emptyList(), val artists: List<Entry> = emptyList()) {
-        private val trackIds = tracks.mapTo(HashSet()) { it.id }
-        private val artistIds = artists.mapTo(HashSet()) { it.id }
+        private val trackIds = tracks.associateBy { it.id }
+        private val artistIds = artists.associateBy { it.id }
 
-        fun blocksTrack(id: String?) = id != null && id in trackIds
-        fun blocksArtist(id: String?) = id != null && id in artistIds
+        fun blocksTrack(id: String?) = trackIds[id]?.IsActive() == true
+        fun blocksArtist(id: String?) = artistIds[id]?.IsActive() == true
 
         /** Blocked itself, or by any of its artists. */
         fun blocks(trackId: String?, artistIds: List<String>): Boolean =
@@ -61,6 +64,24 @@ object Blocklist {
         return _lists.value
     }
 
+	fun Ignore(Store: KeyValueStore, Song: FullTrack, Minutes: Int?) {
+
+		val Id = Song.id ?: return
+		val Now = current(Store)
+		save(Store, Now.copy(tracks = Now.tracks.filterNot { it.id == Id } + Entry(Id, Song.name, Song.artists.joinToString(", ") { it.name }, UntilOf(Minutes))))
+
+	}
+
+	fun IgnoreArtist(Store: KeyValueStore, Id: String, Name: String, Minutes: Int?) {
+
+		if (Id.isBlank()) return
+		val Now = current(Store)
+		save(Store, Now.copy(artists = Now.artists.filterNot { it.id == Id } + Entry(Id, Name, Until = UntilOf(Minutes))))
+
+	}
+
+	private fun UntilOf(Minutes: Int?): Long = if (Minutes == null) 0 else currentTimeMillis() + Minutes * 60_000L
+
     fun toggleTrack(prefs: KeyValueStore, track: FullTrack) {
         val id = track.id ?: return
         val l = current(prefs)
@@ -76,7 +97,8 @@ object Blocklist {
         save(prefs, l.copy(artists = artists))
     }
 
-    private fun save(prefs: KeyValueStore, l: Lists) {
+    private fun save(prefs: KeyValueStore, All: Lists) {
+        val l = Lists(All.tracks.filter { it.IsActive() }, All.artists.filter { it.IsActive() })
         _lists.value = l
         prefs.putString(KEY_TRACKS, encode(l.tracks))
         prefs.putString(KEY_ARTISTS, encode(l.artists))
@@ -96,14 +118,14 @@ object Blocklist {
     }
 
     fun encode(entries: List<Entry>): String = buildJsonArray {
-        entries.forEach { addJsonObject { put("id", it.id); put("name", it.name); put("detail", it.detail) } }
+        entries.forEach { addJsonObject { put("id", it.id); put("name", it.name); put("detail", it.detail); if (it.Until > 0) put("until", it.Until) } }
     }.toString()
 
     // An entry without an id is not one: org.json's getString threw, and the whole list read as empty.
     fun decode(raw: String?): List<Entry> = runCatching {
         val a = parseArray(raw ?: return emptyList())
         a.map { it.optObject() ?: error("not an object") }.map { o ->
-            Entry(o["id"].optStringOrNull() ?: error("no id"), o["name"].optString(), o["detail"].optString())
+            Entry(o["id"].optStringOrNull() ?: error("no id"), o["name"].optString(), o["detail"].optString(), o["until"].optString().toLongOrNull() ?: 0)
         }
     }.getOrDefault(emptyList())
 }

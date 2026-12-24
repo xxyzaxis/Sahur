@@ -250,7 +250,7 @@ fun ArtistPage(Actions: PageActions, Id: String) {
 
 				}
 				androidx.compose.foundation.lazy.LazyRow(contentPadding = PaddingValues(horizontal = Edge), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-					items(Works, key = { it.id }) { Album -> ArtTile(Album.name, Album.releaseDate?.take(4).orEmpty(), Album.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(Appearance.CardSize.dp)) { Actions.OpenAlbum(Album.id, Album.name, Album.images) } }
+					items(Works, key = { it.id }) { Album -> ArtTile(Album.name, Album.releaseDate?.take(4).orEmpty(), Album.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(Appearance.CardSize.dp), OnPlay = { Actions.PlayAlbum(Album.id, Album.name, Album.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Album.id) { Actions.OpenAlbum(Album.id, Album.name, Album.images) } }
 				}
 
 			}
@@ -258,7 +258,7 @@ fun ArtistPage(Actions: PageActions, Id: String) {
 
 		if (Related.isNotEmpty()) item(key = "related") {
 			Shelf(stringResource(Res.string.artist_related), Modifier.padding(top = 36.dp)) {
-				items(Related, key = { it.id }) { Item -> ArtTile(Item.name, "", Item.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(132.dp), IsRound = true) { Actions.OpenArtist(Item.id) } }
+				items(Related, key = { it.id }) { Item -> ArtTile(Item.name, "", Item.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(132.dp), IsRound = true, OnPlay = { Actions.PlayArtist(Item.id, Item.name, Item.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Item.id) { Actions.OpenArtist(Item.id) } }
 			}
 		}
 

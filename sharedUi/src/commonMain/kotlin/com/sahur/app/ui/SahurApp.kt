@@ -149,6 +149,7 @@ fun SahurApp(
         mutableStateOf<List<com.sahur.app.bridge.ListeningSession>>(emptyList())
     }
     var listenAgain by remember { mutableStateOf(com.sahur.app.bridge.ListenAgain()) }
+	LaunchedEffect(Unit) { com.sahur.app.player.Blocklist.current(platform.prefs()) }
     LaunchedEffect(Unit) { com.sahur.app.bridge.SmartDownloads.start(platform, ytmRepo) }
     LaunchedEffect(Unit) { com.sahur.app.bridge.YtmAccountSession.start(platform) }
     com.sahur.app.ui.screens.MyDevicesPresence(spotifyRepo, ytmRepo)

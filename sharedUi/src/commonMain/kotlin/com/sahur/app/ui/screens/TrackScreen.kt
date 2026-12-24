@@ -48,17 +48,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.AlertDialog
+import com.sahur.app.ui.design.AlertDialog
 import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sahur.app.ui.design.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.sahur.app.ui.design.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import com.sahur.app.ui.design.Slider
@@ -230,8 +230,8 @@ fun YouTubeMappingDialog(
                         currentAltId.isNotBlank() -> "Match actual: YouTube ($currentAltId)"
                         else -> "Match actual: automático"
                     },
-                    color = Accent, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp)
-                )
+                    color = Accent, style = com.sahur.app.ui.design.Type.Micro, modifier = Modifier.padding(bottom = 6.dp)
+)
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -288,9 +288,8 @@ fun YouTubeMappingDialog(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         yt.title + (if (yt.id == currentAltId && currentAltId.isNotBlank()) "  · actual" else ""),
-                                        maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold, fontSize = 14.sp
-                                    )
-                                    Text(yt.author, fontSize = 12.sp, color = SecondaryText)
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis, style = com.sahur.app.ui.design.Type.Strong)
+                                    Text(yt.author, style = com.sahur.app.ui.design.Type.Meta, color = SecondaryText)
                                 }
                                 
                                 // Preview play button
@@ -591,8 +590,7 @@ fun TrackScreen(
                                     Text(
                                         text = stringResource(Res.string.track_video_unavailable),
                                         color = Color(0xFFB0B0B0),
-                                        fontSize = 13.sp
-                                    )
+                                        style = com.sahur.app.ui.design.Type.Meta)
                                 }
                             }
                         }
@@ -778,14 +776,14 @@ fun TrackScreen(
                                                 Text(
                                                     text = label,
                                                     color = if (selected) OnAccent else LightText,
-                                                    fontSize = 12.sp,
+                                                    style = com.sahur.app.ui.design.Type.Micro,
                                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                                                     modifier = Modifier
                                                         .clip(AppShape(18.dp))
                                                         .background(if (selected) Accent else Color.Transparent)
                                                         .clickable { mediaTab = mode }
                                                         .padding(horizontal = 12.dp, vertical = 5.dp)
-                                                )
+)
                                             }
                                         }
                                     }
@@ -927,7 +925,7 @@ fun QueueBottomSheet(
                         text = stringResource(Res.string.queue_title),
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
                     )
-                    activeQueue?.let { Text(it, color = Accent, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    activeQueue?.let { Text(it, color = Accent, style = com.sahur.app.ui.design.Type.Micro, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
                 IconButton(onClick = { showSaveQueue = true }, enabled = playerState.queue.isNotEmpty()) {
                     Icon(Glyphs.Save, contentDescription = stringResource(Res.string.queue_save_as), tint = LightText)
@@ -1012,8 +1010,7 @@ fun QueueBottomSheet(
                                             )
                                             Text(
                                                 pluralStringResource(Res.plurals.track_count, q.tracks.size, q.tracks.size),
-                                                color = SecondaryText, fontSize = 12.sp
-                                            )
+                                                color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                                         }
                                         IconButton(onClick = { audioPlayerService.deleteSavedQueue(q.name) }) {
                                             Icon(Glyphs.Delete, contentDescription = stringResource(Res.string.queue_saved_delete), tint = SecondaryText)
@@ -1059,7 +1056,7 @@ fun QueueBottomSheet(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(current.name, fontWeight = FontWeight.SemiBold, color = Accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(current.artists.joinToString(", ") { it.name }, color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(current.artists.joinToString(", ") { it.name }, color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -1156,7 +1153,7 @@ fun QueueBottomSheet(
                                     Box(
                                         modifier = Modifier
                                             .fillMaxSize()
-                                            .background(Color(0xFFCC2200))
+                                            .background(com.sahur.app.ui.theme.Danger)
                                             .padding(horizontal = 20.dp),
                                         contentAlignment = if (direction == SwipeToDismissBoxValue.StartToEnd) Alignment.CenterStart else Alignment.CenterEnd
                                     ) {
@@ -1224,7 +1221,7 @@ fun QueueBottomSheet(
                                         Spacer(modifier = Modifier.width(12.dp))
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(track.name, fontWeight = FontWeight.SemiBold, color = LightText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                            Text(track.artists.joinToString(", ") { it.name }, color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(track.artists.joinToString(", ") { it.name }, color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
                                         // A remote cannot swipe: on a television the row has a button for it.
                                         if (com.sahur.app.ui.LocalAppPlatform.current.isTelevision) {
@@ -1447,8 +1444,8 @@ fun TrackScreenControls(
                 val seconds = totalSecs % 60
                 formatMinSecUs(minutes, seconds)
             }
-            Text(formatTime(displayPosition.toLong()), color = SecondaryText, fontSize = 12.sp)
-            Text(formatTime(totalDuration), color = SecondaryText, fontSize = 12.sp)
+            Text(formatTime(displayPosition.toLong()), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
+            Text(formatTime(totalDuration), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -1640,7 +1637,7 @@ fun TrackScreenControls(
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)
                     .clip(AppShape(8.dp))
-                    .background(Color(0xFFCC2200).copy(alpha = 0.85f))
+                    .background(com.sahur.app.ui.theme.Danger.copy(alpha = 0.85f))
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -1648,9 +1645,9 @@ fun TrackScreenControls(
                 Text(
                     text = playerState.errorMessage.ifBlank { stringResource(Res.string.track_menu_url_not_found) },
                     color = LightText,
-                    fontSize = 12.sp,
+                    style = com.sahur.app.ui.design.Type.Micro,
                     modifier = Modifier.weight(1f)
-                )
+)
                 Spacer(modifier = Modifier.width(8.dp))
                 TextButton(onClick = {
                     val showId = track.id
@@ -1661,7 +1658,7 @@ fun TrackScreenControls(
                         audioPlayerService.retryCurrentTrack(fallbackTrackId = track.id)
                     }
                 }) {
-                    Text(stringResource(Res.string.general_retry), color = LightText, fontSize = 12.sp)
+                    Text(stringResource(Res.string.general_retry), color = LightText, style = com.sahur.app.ui.design.Type.Micro)
                 }
             }
         }
@@ -1674,7 +1671,7 @@ fun TrackScreenControls(
                     onClick = { browsingLyrics = false },
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 ) {
-                    Text(stringResource(Res.string.lyrics_follow_resume), color = Accent, fontSize = 13.sp)
+                    Text(stringResource(Res.string.lyrics_follow_resume), color = Accent, style = com.sahur.app.ui.design.Type.Meta)
                 }
             }
             LyricsProviderSwitcher(track = track, current = lyricsResult, onChange = onLyricsChanged) {
@@ -1710,7 +1707,7 @@ internal fun LyricsProviderSwitcher(
 ) {
     val lyrics = LocalAppServices.current.lyrics
     val trackId = track.id
-    val providers = remember(trackId) { trackId?.let { lyrics.providersFor(it) }.orEmpty() }
+    val providers = remember(trackId, current?.providerId) { (trackId?.let { lyrics.providersFor(it) }.orEmpty() + listOfNotNull(current?.providerId)).distinct() }
     if (trackId == null || providers.size < 2) {
         content()
         return
@@ -1775,8 +1772,7 @@ internal fun LyricsProviderSwitcher(
                     else -> nameOf(providers[index])
                 },
                 color = SecondaryText,
-                fontSize = 12.sp
-            )
+                style = com.sahur.app.ui.design.Type.Meta)
         }
         content()
     }
@@ -1869,9 +1865,9 @@ fun LyricsView(
                     Text(
                         text = stringResource(Res.string.lyrics_not_found),
                         color = SecondaryText,
-                        fontSize = 14.sp,
+                        style = com.sahur.app.ui.design.Type.Body,
                         textAlign = TextAlign.Center
-                    )
+)
                 }
             }
             lyricsResult.synced.isNotEmpty() -> {
@@ -1905,11 +1901,11 @@ fun LyricsView(
                             Text(
                                 text = t,
                                 color = if (isActive) Accent else SecondaryText.copy(alpha = 0.45f),
-                                fontSize = 13.sp,
+                                style = com.sahur.app.ui.design.Type.Meta,
                                 fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.fillMaxWidth().padding(bottom = if (isActive) 8.dp else 4.dp)
-                            )
+)
                         }
                     }
                 }
@@ -1924,23 +1920,23 @@ fun LyricsView(
                         }.joinToString("\n")
                     } else lyricsResult.plain.orEmpty(),
                     color = SecondaryText,
-                    fontSize = 14.sp,
+                    style = com.sahur.app.ui.design.Type.Body,
                     lineHeight = 22.sp,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
                         .verticalScroll(scrollState)
                         .padding(horizontal = 28.dp)
-                )
+)
             }
             else -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
                         text = stringResource(Res.string.lyrics_not_found),
                         color = SecondaryText,
-                        fontSize = 14.sp,
+                        style = com.sahur.app.ui.design.Type.Body,
                         textAlign = TextAlign.Center
-                    )
+)
                 }
             }
         }
@@ -1952,7 +1948,7 @@ fun LyricsView(
                 modifier = Modifier.align(Alignment.TopStart).size(32.dp)
                     .semantics { contentDescription = label }
             ) {
-                Text("Aa", color = if (romanizeOn) Accent else LightText.copy(alpha = 0.7f), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("Aa", color = if (romanizeOn) Accent else LightText.copy(alpha = 0.7f), style = com.sahur.app.ui.design.Type.Strong)
             }
         }
         if (sourceLines.isNotEmpty() && !isLoading) {
@@ -2026,8 +2022,8 @@ private fun SleepTimerButton(audioPlayerService: PlayerController) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             val active = endsAt != null
             val left = endsAt?.takeIf { it > 0 }?.let { ((it - now) / 60_000 + 1).coerceAtLeast(1) }
-            if (left != null) Text("${left}m", color = Accent, fontSize = 12.sp)
-            else if (songsLeft > 1) Text("${songsLeft}♪", color = Accent, fontSize = 12.sp)
+            if (left != null) Text("${left}m", color = Accent, style = com.sahur.app.ui.design.Type.Micro)
+            else if (songsLeft > 1) Text("${songsLeft}♪", color = Accent, style = com.sahur.app.ui.design.Type.Micro)
             IconButton(onClick = { open = true }) {
                 Icon(
                     Glyphs.Bedtime,
@@ -2036,7 +2032,7 @@ private fun SleepTimerButton(audioPlayerService: PlayerController) {
                 )
             }
         }
-        androidx.compose.material3.DropdownMenu(
+        com.sahur.app.ui.design.DropdownMenu(
             expanded = open,
             onDismissRequest = { open = false },
             containerColor = DarkSurface
@@ -2045,20 +2041,20 @@ private fun SleepTimerButton(audioPlayerService: PlayerController) {
                 listOf(stringResource(Res.string.sleep_timer_track_end) to PlayerController.SLEEP_MINUTES_TRACK_END)
             val songOptions = listOf(2, 3, 5)
             options.forEach { (label, minutes) ->
-                androidx.compose.material3.DropdownMenuItem(
+                com.sahur.app.ui.design.DropdownMenuItem(
                     text = { Text(label, color = LightText) },
                     onClick = { audioPlayerService.setSleepTimer(minutes); open = false }
                 )
             }
             songOptions.forEach { songs ->
-                androidx.compose.material3.DropdownMenuItem(
+                com.sahur.app.ui.design.DropdownMenuItem(
                     text = { Text(stringResource(Res.string.sleep_timer_songs, songs), color = LightText) },
                     onClick = { audioPlayerService.setSleepAfterTracks(songs); open = false }
                 )
             }
             if (endsAt != null) {
-                androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.sleep_timer_off), color = Color(0xFFE57373)) },
+                com.sahur.app.ui.design.DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.sleep_timer_off), color = com.sahur.app.ui.theme.Danger) },
                     onClick = { audioPlayerService.setSleepTimer(0); open = false }
                 )
             }
@@ -2114,7 +2110,7 @@ private fun AbRepeatButton(audioPlayerService: PlayerController) {
                 modifier = Modifier.size(20.dp)
             )
             if (badge != null) {
-                Text(badge, color = Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                Text(badge, color = Accent, style = com.sahur.app.ui.design.Type.Micro)
             }
         }
     }
@@ -2141,7 +2137,7 @@ private fun SpeedButton(audioPlayerService: PlayerController) {
     val supported = audioPlayerService.can(com.sahur.app.player.PlayerFeature.SPEED)
     val notHere = stringResource(Res.string.feature_not_on_platform)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (supported && ps.snap(speed) != 1f) Text("${formatSpeed(ps.snap(speed))}×", color = Accent, fontSize = 12.sp)
+        if (supported && ps.snap(speed) != 1f) Text("${formatSpeed(ps.snap(speed))}×", color = Accent, style = com.sahur.app.ui.design.Type.Micro)
         IconButton(onClick = { if (supported) open = true else platform.toast(notHere) }) {
             Icon(
                 Glyphs.Speed,
@@ -2155,7 +2151,7 @@ private fun SpeedButton(audioPlayerService: PlayerController) {
         }
     }
     if (open) {
-        androidx.compose.material3.AlertDialog(
+        com.sahur.app.ui.design.AlertDialog(
             onDismissRequest = { open = false },
             containerColor = DarkSurface,
             title = { Text(stringResource(Res.string.playback_speed), color = LightText) },
@@ -2180,7 +2176,7 @@ private fun SpeedButton(audioPlayerService: PlayerController) {
                         valueRange = -ps.MAX_SEMITONES.toFloat()..ps.MAX_SEMITONES.toFloat(),
                         steps = ps.MAX_SEMITONES * 2 - 1
                     )
-                    Text(stringResource(Res.string.playback_speed_desc), color = SecondaryText, fontSize = 12.sp)
+                    Text(stringResource(Res.string.playback_speed_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                 }
             },
             confirmButton = {

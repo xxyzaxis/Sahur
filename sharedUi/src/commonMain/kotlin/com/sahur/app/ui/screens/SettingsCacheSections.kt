@@ -225,14 +225,7 @@ fun CacheStorageSection(onReloadLocalData: () -> Unit = { SpotifyRepository.inst
         platform.toastImport(result?.let { it.getOrNull() == true })
     }
 
-    Spacer(modifier = Modifier.height(24.dp))
-    Text(
-        text = stringResource(Res.string.settings_cache_storage),
-        color = LightText,
-        fontSize = 17.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(bottom = 8.dp)
-    )
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.settings_cache_storage))
 
     FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
@@ -242,8 +235,7 @@ fun CacheStorageSection(onReloadLocalData: () -> Unit = { SpotifyRepository.inst
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 stringResource(Res.string.settings_local_data),
-                color = LightText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold
-            )
+                color = LightText, style = com.sahur.app.ui.design.Type.Heading)
             Spacer(modifier = Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
@@ -259,14 +251,12 @@ fun CacheStorageSection(onReloadLocalData: () -> Unit = { SpotifyRepository.inst
                             }
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh),
-                    modifier = Modifier.weight(1f)
-                ) { Text(stringResource(Res.string.settings_export), color = LightText, fontSize = 12.sp) }
+                    colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh)
+                ) { Text(stringResource(Res.string.settings_export), color = LightText, style = com.sahur.app.ui.design.Type.Micro) }
                 Button(
                     onClick = importLocalLauncher,
-                    colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh),
-                    modifier = Modifier.weight(1f)
-                ) { Text(stringResource(Res.string.settings_import), color = Color.White, fontSize = 12.sp) }
+                    colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh)
+                ) { Text(stringResource(Res.string.settings_import), color = LightText, style = com.sahur.app.ui.design.Type.Micro) }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -276,19 +266,19 @@ fun CacheStorageSection(onReloadLocalData: () -> Unit = { SpotifyRepository.inst
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(stringResource(Res.string.settings_cleanup), color = LightText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(Res.string.settings_cleanup), color = LightText, style = com.sahur.app.ui.design.Type.Heading)
                 val totalSizeMb = (audioCacheSize + imageCacheSize) / (1024 * 1024)
-                Text("$totalSizeMb MB", color = SecondaryText, fontSize = 14.sp)
+                Text("$totalSizeMb MB", color = SecondaryText, style = com.sahur.app.ui.design.Type.Body)
             }
             if (hasAudioCache) {
                 Spacer(modifier = Modifier.height(4.dp))
-                Text("Audio: ${audioCacheSize / (1024 * 1024)} MB • Images: ${imageCacheSize / (1024 * 1024)} MB", color = SecondaryText, fontSize = 12.sp)
+                Text("Audio: ${audioCacheSize / (1024 * 1024)} MB • Images: ${imageCacheSize / (1024 * 1024)} MB", color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             }
 
             // Configurable maximum cache size.
             Spacer(modifier = Modifier.height(12.dp))
             var cacheMaxMb by remember { mutableIntStateOf(platform.prefs().getInt("cache_max_mb", 500)) }
-            Text(stringResource(Res.string.settings_cache_max, cacheMaxMb), color = LightText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text(stringResource(Res.string.settings_cache_max, cacheMaxMb), color = LightText, style = com.sahur.app.ui.design.Type.Meta, fontWeight = FontWeight.Medium)
             Slider(
                 value = cacheMaxMb.toFloat(),
                 onValueChange = { cacheMaxMb = ((it / 50).toInt() * 50).coerceIn(100, 4096) },
@@ -296,7 +286,7 @@ fun CacheStorageSection(onReloadLocalData: () -> Unit = { SpotifyRepository.inst
                 valueRange = 100f..4096f,
                 colors = SliderDefaults.colors(thumbColor = Accent, activeTrackColor = Accent)
             )
-            Text(stringResource(Res.string.settings_cache_max_hint), color = SecondaryText, fontSize = 11.sp)
+            Text(stringResource(Res.string.settings_cache_max_hint), color = SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
             Spacer(modifier = Modifier.height(8.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -311,8 +301,7 @@ fun CacheStorageSection(onReloadLocalData: () -> Unit = { SpotifyRepository.inst
                                 }
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh),
-                        modifier = Modifier.weight(1f)
+                        colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh)
                     ) {
                         Text(stringResource(Res.string.settings_cleanup_audio), color = LightText)
                     }
@@ -328,8 +317,7 @@ fun CacheStorageSection(onReloadLocalData: () -> Unit = { SpotifyRepository.inst
                             }
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh),
-                    modifier = Modifier.weight(1f)
+                    colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh)
                 ) {
                     Text(stringResource(Res.string.settings_cleanup_images), color = LightText)
                 }
@@ -351,14 +339,7 @@ fun AdvancedDataSection(onNavigateMatchEditor: (() -> Unit)? = null) {
         platform.toastImport(result?.let { it.getOrNull() == true })
     }
 
-    Spacer(modifier = Modifier.height(24.dp))
-    Text(
-        text = stringResource(Res.string.settings_advanced_data),
-        color = LightText,
-        fontSize = 17.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(bottom = 8.dp)
-    )
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.settings_advanced_data))
 
     FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
@@ -369,9 +350,7 @@ fun AdvancedDataSection(onNavigateMatchEditor: (() -> Unit)? = null) {
             Text(
                 stringResource(Res.string.settings_youtube_mappings),
                 color = LightText,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold
-            )
+                style = com.sahur.app.ui.design.Type.Heading)
             Spacer(modifier = Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
@@ -388,17 +367,15 @@ fun AdvancedDataSection(onNavigateMatchEditor: (() -> Unit)? = null) {
                             }
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh),
-                    modifier = Modifier.weight(1f)
+                    colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh)
                 ) {
-                    Text(stringResource(Res.string.settings_export), color = LightText, fontSize = 12.sp)
+                    Text(stringResource(Res.string.settings_export), color = LightText, style = com.sahur.app.ui.design.Type.Micro)
                 }
                 Button(
                     onClick = importLauncher,
-                    colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh),
-                    modifier = Modifier.weight(1f)
+                    colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh)
                 ) {
-                    Text(stringResource(Res.string.settings_import), color = Color.White, fontSize = 12.sp)
+                    Text(stringResource(Res.string.settings_import), color = LightText, style = com.sahur.app.ui.design.Type.Micro)
                 }
             }
             if (onNavigateMatchEditor != null) {
@@ -409,7 +386,7 @@ fun AdvancedDataSection(onNavigateMatchEditor: (() -> Unit)? = null) {
                     colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(stringResource(Res.string.settings_edit_matches), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(Res.string.settings_edit_matches), style = com.sahur.app.ui.design.Type.Micro)
                 }
             }
         }

@@ -132,10 +132,10 @@ fun JojoOraOra(title: String, msg: String, oraCount: Int, onOra: () -> Unit, onC
                         modifier = Modifier.graphicsLayer { scaleX = punch.value; scaleY = punch.value; rotationZ = shake * 0.6f }
                     )
                     Spacer(Modifier.height(8.dp))
-                    Text(("ORA ".repeat(oraCount)).trim(), color = gold.copy(alpha = 0.8f), fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 3)
+                    Text(("ORA ".repeat(oraCount)).trim(), color = gold.copy(alpha = 0.8f), style = com.sahur.app.ui.design.Type.Meta, textAlign = TextAlign.Center, maxLines = 3)
                 }
                 Spacer(Modifier.height(20.dp))
-                Text(msg, color = LightText, fontSize = 13.sp, textAlign = TextAlign.Center)
+                Text(msg, color = LightText, style = com.sahur.app.ui.design.Type.Meta, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(22.dp))
                 TextButton(onClick = onClose) { Text("😎", color = LightText, fontSize = 22.sp) }
             }
@@ -229,10 +229,10 @@ fun JojoTimeStop(message: String, onContinue: () -> Unit, onDismiss: () -> Unit)
                 Spacer(Modifier.height(6.dp))
                 Text("ゴ ゴ ゴ ゴ", color = gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(16.dp))
-                Text(message, color = LightText, fontSize = 14.sp, textAlign = TextAlign.Center)
+                Text(message, color = LightText, style = com.sahur.app.ui.design.Type.Body, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(28.dp))
                 TextButton(onClick = onContinue) {
-                    Text("To Be Continued  ➜", color = gold, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text("To Be Continued  ➜", color = gold, style = com.sahur.app.ui.design.Type.Heading)
                 }
                 TextButton(onClick = onDismiss) { Text("やれやれだぜ", color = SecondaryText) }
             }

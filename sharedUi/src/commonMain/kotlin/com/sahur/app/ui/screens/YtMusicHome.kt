@@ -40,7 +40,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sahur.app.ui.design.IconButton
 import androidx.compose.material3.Text
 import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
@@ -161,9 +161,9 @@ internal fun YtmHomeFeed(
             }
             loaded && !refreshing -> item(key = "failed") {
                 Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(Res.string.ytm_home_load_failed), color = SecondaryText, fontSize = 14.sp)
+                    Text(stringResource(Res.string.ytm_home_load_failed), color = SecondaryText, style = com.sahur.app.ui.design.Type.Body)
                     TextButton(onClick = { scope.launch { refreshing = true; repo.ensureHome(seeds, force = true); refreshing = false } }) {
-                        Text(stringResource(Res.string.general_retry), color = Green)
+                        Text(stringResource(Res.string.general_retry))
                     }
                 }
             }
@@ -188,11 +188,11 @@ private fun MoodChip(mood: YtmMood, onClick: () -> Unit) {
         Text(
             mood.name,
             color = LightText,
-            fontSize = 13.sp,
+            style = com.sahur.app.ui.design.Type.Meta,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             modifier = Modifier.padding(horizontal = 12.dp)
-        )
+)
     }
 }
 
@@ -201,12 +201,11 @@ private fun ShelfHeader(text: String) {
     Text(
         text,
         color = LightText,
-        fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
+        style = com.sahur.app.ui.design.Type.Title,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.padding(start = com.sahur.app.ui.design.Space.Page, end = com.sahur.app.ui.design.Space.Page, top = 18.dp, bottom = 10.dp)
-    )
+)
 }
 
 @Composable
@@ -253,7 +252,7 @@ private fun YtmShelf(
                     ) {
                         Cover(a.thumbnailUrl, Modifier.size(112.dp).clip(CircleShape), px = 336)
                         Spacer(Modifier.height(6.dp))
-                        Text(a.name, color = LightText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(a.name, color = LightText, style = com.sahur.app.ui.design.Type.Meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -295,14 +294,13 @@ private fun TrackRow(track: YtmTrack, rank: Int?, playing: Boolean, width: Dp, o
             Text(
                 "$rank",
                 color = if (rank <= 3) Green else SecondaryText,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
+                style = com.sahur.app.ui.design.Type.Heading,
                 modifier = Modifier.width(36.dp).padding(start = 12.dp)
-            )
+)
         }
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            Text(track.title, color = if (playing) Green else LightText, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(track.artists.joinToString(", ") { it.name }, color = SecondaryText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(track.title, color = if (playing) Green else LightText, style = com.sahur.app.ui.design.Type.Body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(track.artists.joinToString(", ") { it.name }, color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -320,9 +318,9 @@ private fun Card(
     Column(Modifier.width(width).clickable(onClick = onClick)) {
         Cover(image, Modifier.fillMaxWidth().aspectRatio(aspect).clip(AppShape(8.dp)), px = 456)
         Spacer(Modifier.height(6.dp))
-        Text(title, color = if (highlight) Green else LightText, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(title, color = if (highlight) Green else LightText, style = com.sahur.app.ui.design.Type.Body, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (subtitle.isNotBlank()) {
-            Text(subtitle, color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

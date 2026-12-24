@@ -126,8 +126,15 @@ fun Modifier.Press(
 		else -> Rest
 	}
 	val Fill by animateColorAsState(Target, Motion.Fast())
+	val Sink by animateFloatAsState(if (IsPressed && IsEnabled) 1f else 0f, Motion.Pop())
 
-	clip(Outline)
+	graphicsLayer {
+
+		val Scale = 1f - Sink * (5.dp.toPx() / size.width.coerceAtLeast(1f)).coerceAtMost(.08f)
+		scaleX = Scale
+		scaleY = Scale
+
+	}.clip(Outline)
 		.background(Fill)
 		.then(if (IsFocused && ShellState.IsKeyboardUsed) Modifier.border(1.5.dp, LightText.copy(alpha = .7f), Outline) else Modifier)
 		.focusProperties { canFocus = ShellState.IsKeyboardUsed }
@@ -165,7 +172,13 @@ fun IconAction(
 		Box(modifier.size(Side).graphicsLayer { alpha = if (IsEnabled) 1f else .35f }.Press(IsEnabled = IsEnabled, OnClick = OnClick), contentAlignment = Alignment.Center) {
 
 			val Shade by animateColorAsState(if (IsActive) Accent else Tint, Motion.Fast())
-			Icon(Symbol, Label, tint = Shade, modifier = Modifier.size(Glyph))
+			val Pop = PopOnChange(IsActive)
+			Icon(Symbol, Label, tint = Shade, modifier = Modifier.size(Glyph).graphicsLayer {
+
+				scaleX = Pop()
+				scaleY = Pop()
+
+			})
 
 		}
 	}
@@ -208,9 +221,43 @@ fun Modifier.Fade(IsEnabled: Boolean = true, OnClick: () -> Unit): Modifier = co
 }
 
 @Composable
+fun PopOnChange(Value: Boolean): () -> Float {
+
+	val Level = remember { androidx.compose.animation.core.Animatable(1f) }
+	val Before = remember { mutableStateOf(Value) }
+
+	androidx.compose.runtime.LaunchedEffect(Value) {
+
+		if (Before.value == Value) return@LaunchedEffect
+		Before.value = Value
+		if (!Appearance.IsMoving) return@LaunchedEffect
+		Level.snapTo(.55f)
+		Level.animateTo(1f, androidx.compose.animation.core.spring(.42f, 480f))
+
+	}
+	return { Level.value }
+
+}
+
+@Composable
 fun PlayButton(IsPlaying: Boolean, Label: String, Side: Dp = 48.dp, IsBusy: Boolean = false, OnClick: () -> Unit) {
 
-	Box(Modifier.size(Side).clip(Corner.Round).background(LightText).Fade(OnClick = OnClick).semantics { contentDescription = Label }, contentAlignment = Alignment.Center) {
+	val Source = remember { MutableInteractionSource() }
+	val IsHovered by Source.collectIsHoveredAsState()
+	val IsPressed by Source.collectIsPressedAsState()
+	val IsFocused by Source.collectIsFocusedAsState()
+	val Swell by animateFloatAsState(if (IsPressed) .92f else if (IsHovered) 1.07f else 1f, Motion.Pop())
+
+	Box(
+		Modifier.size(Side).graphicsLayer {
+
+			scaleX = Swell
+			scaleY = Swell
+
+		}.clip(Corner.Round).background(LightText).then(if (IsFocused && ShellState.IsKeyboardUsed) Modifier.border(2.dp, Accent, Corner.Round) else Modifier)
+			.focusProperties { canFocus = ShellState.IsKeyboardUsed }.clickable(Source, null, role = Role.Button, onClick = OnClick).pointerHoverIcon(PointerIcon.Hand).semantics { contentDescription = Label },
+		contentAlignment = Alignment.Center,
+	) {
 		if (IsBusy) {
 			Pulse(Side)
 			return@Box

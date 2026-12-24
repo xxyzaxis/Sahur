@@ -26,14 +26,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.sahur.app.ui.design.AlertDialog
 import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sahur.app.ui.design.IconButton
 import androidx.compose.material3.Text
 import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
@@ -97,9 +97,7 @@ object DesktopSettings {
 }
 
 @Composable
-private fun SectionTitle(text: String) {
-    Text(text, color = Green, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
-}
+private fun SectionTitle(text: String) = com.sahur.app.ui.design.SectionHeading(text)
 
 @Composable
 private fun SectionCard(content: @Composable () -> Unit) {
@@ -114,7 +112,6 @@ internal fun DesktopWindowSection() {
     val prefs = LocalAppPlatform.current.prefs()
     val supported = remember { DesktopSettings.traySupported }
     var closeToTray by remember { mutableStateOf(prefs.getBoolean(DesktopSettings.CLOSE_TO_TRAY, false)) }
-    Spacer(Modifier.height(16.dp))
     SectionTitle(stringResource(Res.string.desktop_window_section))
     SectionCard {
         if (supported) {
@@ -128,7 +125,7 @@ internal fun DesktopWindowSection() {
                 },
             )
         } else {
-            Text(stringResource(Res.string.desktop_close_to_tray_unavailable), color = SecondaryText, fontSize = 13.sp)
+            Text(stringResource(Res.string.desktop_close_to_tray_unavailable), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
         }
     }
 }
@@ -145,7 +142,6 @@ internal fun DesktopMcpSection() {
     var enabled by remember { mutableStateOf(prefs.getBoolean(com.sahur.app.mcp.DesktopMcp.ENABLED, false)) }
     val endpoint by com.sahur.app.mcp.DesktopMcp.endpoint.collectAsState()
     val copiedMsg = stringResource(Res.string.desktop_mcp_copied)
-    Spacer(Modifier.height(16.dp))
     SectionTitle(stringResource(Res.string.desktop_mcp_section))
     SectionCard {
         SettingSwitchRow(
@@ -160,7 +156,7 @@ internal fun DesktopMcpSection() {
         )
         endpoint?.let { open ->
             Spacer(Modifier.height(8.dp))
-            Text(stringResource(Res.string.desktop_mcp_listening, open.url), color = SecondaryText, fontSize = 12.sp)
+            Text(stringResource(Res.string.desktop_mcp_listening, open.url), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             Spacer(Modifier.height(8.dp))
             Button(
                 onClick = {
@@ -196,7 +192,6 @@ internal fun DesktopUpdatesSection() {
     val check = rememberUpdateCheck()
     check.found?.let { info -> DesktopUpdateDialog(info, onDismiss = check::dismiss) }
 
-    Spacer(Modifier.height(16.dp))
     SectionTitle(stringResource(Res.string.update_check))
     SectionCard {
         SettingSwitchRow(
@@ -345,30 +340,28 @@ internal fun DesktopUpdateDialog(info: DesktopUpdate.UpdateInfo, onDismiss: () -
 			Column {
 
 				Text(stringResource(Res.string.update_available_title), color = LightText, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-				Text(info.title.ifBlank { info.tag }, color = Green, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+				Text(info.title.ifBlank { info.tag }, color = Green, style = com.sahur.app.ui.design.Type.Strong)
 
 			}
 		},
 		text = {
 			Column {
 
-				Text(stringResource(Res.string.upd_whats_new), color = SecondaryText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+				Text(stringResource(Res.string.upd_whats_new), color = SecondaryText, style = com.sahur.app.ui.design.Type.Strong)
 				Text(
-					DesktopUpdate.plainNotes(info.body).ifBlank { info.tag }, color = SecondaryText, fontSize = 14.sp,
-					modifier = Modifier.padding(top = 4.dp).heightIn(max = 280.dp).verticalScroll(rememberScrollState()),
-				)
+					DesktopUpdate.plainNotes(info.body).ifBlank { info.tag }, color = SecondaryText, style = com.sahur.app.ui.design.Type.Body,
+					modifier = Modifier.padding(top = 4.dp).heightIn(max = 280.dp).verticalScroll(rememberScrollState()))
 
 				Progress?.let { Value ->
 
 					Spacer(Modifier.height(16.dp))
 					Text(
 						if (IsStarting) stringResource(Res.string.upd_starting) else stringResource(Res.string.upd_downloading, (Value * 100).toInt()),
-						color = LightText, fontSize = 13.sp,
-					)
+						color = LightText, style = com.sahur.app.ui.design.Type.Meta)
 					androidx.compose.material3.LinearProgressIndicator({ Value }, Modifier.fillMaxWidth().padding(top = 6.dp), color = Green)
 
 				}
-				if (IsFailed) Text(stringResource(Res.string.upd_failed_download), color = Color(0xFFE57373), fontSize = 13.sp, modifier = Modifier.padding(top = 14.dp))
+				if (IsFailed) Text(stringResource(Res.string.upd_failed_download), color = com.sahur.app.ui.theme.Danger, style = com.sahur.app.ui.design.Type.Meta, modifier = Modifier.padding(top = 14.dp))
 
 			}
 		},

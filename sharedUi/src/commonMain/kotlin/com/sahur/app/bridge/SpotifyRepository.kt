@@ -69,7 +69,7 @@ import kotlin.uuid.Uuid
  *   val tracks = repo.getSavedTracks(20, 0)
  */
 @Suppress("unused", "MemberVisibilityCanBePrivate")
-class SpotifyRepository(private val platform: AppPlatform, private val scanner: LocalMusicScanner) {
+class SpotifyRepository(val platform: AppPlatform, private val scanner: LocalMusicScanner) {
     companion object {
         private const val PREFS_NAME = "sahur_spotify_prefs"
         private const val KEY_SP_DC = "sp_dc_cookie"

@@ -1,5 +1,6 @@
 package com.sahur.app.ui.pages
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -108,6 +109,7 @@ fun HomePage(
 	var Recent by remember { mutableStateOf<List<FullTrack>>(emptyList()) }
 	var Releases by remember { mutableStateOf<List<SimpleAlbum>>(emptyList()) }
 	var Resuming by remember { mutableStateOf<String?>(null) }
+	var IsOrganizing by rememberSaveable { mutableStateOf(false) }
 	var IsRecapOpen by remember { mutableStateOf(false) }
 	var IsJamOpen by remember { mutableStateOf(false) }
 	var IsDevicesOpen by remember { mutableStateOf(false) }
@@ -162,6 +164,7 @@ fun HomePage(
 	val Artists = Again.shortcuts.filter { it.kind == "artist" }
 	val Tile = Appearance.CardSize.dp.let { if (IsWide) it else (it * .84f) }
 
+	val LikedTitle = stringResource(Res.string.library_tab_liked_tracks)
 	LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = if (IsWide) 20.dp else 12.dp, bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(36.dp)) {
 
 		item(key = "greeting") {
@@ -177,6 +180,13 @@ fun HomePage(
 					),
 					color = LightText, style = Type.Display, modifier = Modifier.weight(1f),
 				)
+				if (IsOrganizing) {
+
+					ActionButton(stringResource(Res.string.organize_done), Symbol = Glyphs.Check, IsPrimary = true) { IsOrganizing = false }
+					return@Row
+
+				}
+				IconAction(Glyphs.Tune, stringResource(Res.string.organize_home), Side = if (IsWide) 38.dp else 44.dp) { IsOrganizing = true }
 				if (Repo.localTracks.size + Repo.likedTracks.size > 0) {
 					if (IsWide) ActionButton(stringResource(Res.string.hero_shuffle), Symbol = Glyphs.Shuffle) { Actions.Shuffle(Repo.localTracks + Repo.likedTracks) }
 					else IconAction(Glyphs.Shuffle, stringResource(Res.string.hero_shuffle), Side = 44.dp) { Actions.Shuffle(Repo.localTracks + Repo.likedTracks) }
@@ -196,6 +206,13 @@ fun HomePage(
 			}
 		}
 
+		if (IsOrganizing) {
+
+			item(key = "organizer") { HomeOrganizer(Modifier.padding(horizontal = Edge)) }
+			return@LazyColumn
+
+		}
+
 		if (!IsSignedIn && LocalAlbums.isEmpty() && Sessions.isEmpty()) item(key = "welcome") {
 			EmptyNote(stringResource(Res.string.home_welcome), stringResource(Res.string.home_welcome_detail), Symbol = Glyphs.LibraryMusic) {
 				Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -212,8 +229,33 @@ fun HomePage(
 			}
 		}
 
+		fun SongShelf(Key: String, Title: String, Songs: List<FullTrack>, OnAll: () -> Unit) {
+
+			if (Songs.isEmpty()) return
+			item(key = Key) {
+				Shelf(Title, Gap = 16.dp, OnAll = OnAll) {
+					itemsIndexed(Songs.take(24), key = { Index, Song -> Song.id ?: "n$Index" }) { Index, Song ->
+						com.sahur.app.ui.design.SongTile(Song, Song.effectiveCoverUrl(), Modifier.width(Tile * .76f)) { Actions.Play(Songs, Index, null) }
+					}
+				}
+			}
+
+		}
+
 		Appearance.ShownSections.forEach { Section ->
+
+			if (Section.startsWith("list:")) {
+
+				val Id = Section.removePrefix("list:")
+				val Item = Repo.localPlaylists.firstOrNull { it.id == Id } ?: return@forEach
+				SongShelf(Section, Item.name, Repo.localPlaylistTracks(Id)) { Host.navigate(Screen.PlaylistDetail(Id, Item.name, emptyList())) }
+				return@forEach
+
+			}
+
 			when (Section) {
+
+				"liked" -> SongShelf("liked", LikedTitle, Repo.likedTracks + Repo.localTracks.filter { Repo.isLocalFavorite(it.id.orEmpty()) }) { Actions.OpenLibrary(LibraryTab.TRACKS) }
 
 				"hero" -> if (Sessions.isNotEmpty()) item(key = "hero") {
 					Lead(Sessions, Resuming, Modifier.padding(horizontal = Edge), { Scope.launch { ContinueListening.forget(it.id); Sessions = ContinueListening.list() } }, ::Resume)
@@ -247,7 +289,7 @@ fun HomePage(
 				"playlists" -> if (Playlists.isNotEmpty()) item(key = "playlists") {
 					Shelf(stringResource(Res.string.shell_your_playlists), OnAll = { Actions.OpenLibrary(LibraryTab.PLAYLISTS) }) {
 						items(Playlists, key = { it.first.id }) { (Target, Count, Url) ->
-							ArtTile(Target.name, SongCount(Count), Url, Modifier.width(Tile), Fallback = Glyphs.QueueMusic) { Host.navigate(Target) }
+							ArtTile(Target.name, SongCount(Count), Url, Modifier.width(Tile), Fallback = Glyphs.QueueMusic, OnPlay = { Actions.PlayPlaylist(Target.id, Target.name, Url) }, PlayId = Target.id) { Host.navigate(Target) }
 						}
 					}
 				}
@@ -255,7 +297,7 @@ fun HomePage(
 				"artists" -> if (Artists.isNotEmpty()) item(key = "artists") {
 					Shelf(stringResource(Res.string.home_your_artists), OnAll = { Actions.OpenLibrary(LibraryTab.ARTISTS) }) {
 						items(Artists, key = { it.id }) { Item ->
-							ArtTile(Item.name, "", Item.imageUrl.ifBlank { null }, Modifier.width(Tile * .8f), IsRound = true) {
+							ArtTile(Item.name, "", Item.imageUrl.ifBlank { null }, Modifier.width(Tile * .8f), IsRound = true, OnPlay = if (Item.youtubeMusic) null else ({ Actions.PlayArtist(Item.id, Item.name, Item.imageUrl) }), PlayId = Item.id) {
 								if (Item.youtubeMusic) Host.navigate(Screen.YtmArtistDetail(Item.id, Item.name)) else Actions.OpenArtist(Item.id)
 							}
 						}
@@ -279,7 +321,7 @@ fun HomePage(
 					val Songs = remember(Again) { Again.songs.map { it.toFullTrack() } }
 					Shelf(stringResource(Res.string.home_listen_again), Gap = 16.dp) {
 						itemsIndexed(Songs, key = { _, Song -> Song.id.orEmpty() }) { Index, Song ->
-							ArtTile(Song.name, Song.artists.joinToString(", ") { it.name }, Song.effectiveCoverUrl(), Modifier.width(Tile * .76f), OnMenu = { com.sahur.app.ui.shell.ShellState.OpenMenu(Song) }) { Actions.Play(Songs, Index, null) }
+							com.sahur.app.ui.design.SongTile(Song, Song.effectiveCoverUrl(), Modifier.width(Tile * .76f)) { Actions.Play(Songs, Index, null) }
 						}
 					}
 				}
@@ -326,8 +368,8 @@ fun HomePage(
 
 								val Wide = if (Index % 3 == 1) Tile * .82f else Tile
 								when (Entry) {
-									is BrowseSectionItem.PlaylistItem -> ArtTile(Entry.playlist.name, Entry.playlist.description.orEmpty(), Entry.playlist.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(Wide)) { Actions.Open(Entry) }
-									is BrowseSectionItem.AlbumItem -> ArtTile(Entry.album.name, Entry.album.artists.joinToString(", ") { it.name }, Entry.album.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(Wide)) { Actions.Open(Entry) }
+									is BrowseSectionItem.PlaylistItem -> ArtTile(Entry.playlist.name, Entry.playlist.description.orEmpty(), Entry.playlist.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(Wide), OnPlay = { Actions.PlayPlaylist(Entry.playlist.id, Entry.playlist.name, Entry.playlist.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Entry.playlist.id) { Actions.Open(Entry) }
+									is BrowseSectionItem.AlbumItem -> ArtTile(Entry.album.name, Entry.album.artists.joinToString(", ") { it.name }, Entry.album.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(Wide), OnPlay = { Actions.PlayAlbum(Entry.album.id, Entry.album.name, Entry.album.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Entry.album.id) { Actions.Open(Entry) }
 								}
 
 							}
@@ -416,11 +458,11 @@ private fun Editorial(Albums: List<SimpleAlbum>, Actions: PageActions, modifier:
 		}
 		Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
 
-			ArtTile(Lead.name, Lead.artists.joinToString(", ") { it.name }, Lead.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.weight(if (Width >= 680) 2.12f else 1f)) { Actions.OpenAlbum(Lead.id, Lead.name, Lead.images) }
+			ArtTile(Lead.name, Lead.artists.joinToString(", ") { it.name }, Lead.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.weight(if (Width >= 680) 2.12f else 1f), OnPlay = { Actions.PlayAlbum(Lead.id, Lead.name, Lead.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Lead.id) { Actions.OpenAlbum(Lead.id, Lead.name, Lead.images) }
 			if (Width >= 680) (0 until (if (Width >= 1300) 3 else 2)).forEach { Column ->
 				Column(Modifier.weight(1f), Arrangement.spacedBy(16.dp)) {
 					Albums.drop(1 + Column * 2).take(2).forEach { Album ->
-						ArtTile(Album.name, Album.artists.joinToString(", ") { it.name }, Album.images.maxByOrNull { it.width ?: 0 }?.url) { Actions.OpenAlbum(Album.id, Album.name, Album.images) }
+						ArtTile(Album.name, Album.artists.joinToString(", ") { it.name }, Album.images.maxByOrNull { it.width ?: 0 }?.url, OnPlay = { Actions.PlayAlbum(Album.id, Album.name, Album.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Album.id) { Actions.OpenAlbum(Album.id, Album.name, Album.images) }
 					}
 				}
 			}

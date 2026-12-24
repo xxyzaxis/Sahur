@@ -1,5 +1,6 @@
 package com.sahur.app.ui.screens
 
+import androidx.compose.foundation.layout.widthIn
 import com.sahur.app.ui.design.Glyphs
 import com.sahur.app.ui.theme.LightText
 import com.sahur.app.ui.theme.SecondaryText
@@ -26,15 +27,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import com.sahur.app.ui.design.AlertDialog
 import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.sahur.app.ui.design.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
+import com.sahur.app.ui.design.IconButton
+import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import com.sahur.app.ui.design.TextButton
@@ -159,48 +160,17 @@ fun MatchEditorScreen(
         containerColor = androidx.compose.ui.graphics.Color.Transparent
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 12.dp)
+            modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = com.sahur.app.ui.design.Space.Page)
         ) {
             item {
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = { showAdd = true },
-                    colors = ButtonDefaults.buttonColors(containerColor = green, contentColor = OnAccent),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Glyphs.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(Res.string.match_editor_add), fontWeight = FontWeight.SemiBold)
-                }
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(Res.string.match_editor_search_hint)) },
-                    singleLine = true,
-                    colors = TextFieldDefaults.colors(
-                        focusedTextColor = LightText, unfocusedTextColor = LightText,
-                        focusedContainerColor = DarkSurface, unfocusedContainerColor = DarkSurface,
-                        focusedLabelColor = green, focusedIndicatorColor = green
-                    )
-                )
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(0 to stringResource(Res.string.match_filter_all), 1 to stringResource(Res.string.match_filter_chosen), 2 to stringResource(Res.string.match_filter_auto)).forEach { (f, label) ->
-                        FilterChip(
-                            selected = filter == f,
-                            onClick = { filter = f },
-                            label = { Text(label, fontSize = 12.sp) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = DarkSurfaceHigh, selectedContainerColor = green,
-                                labelColor = OnAccent, selectedLabelColor = OnAccent
-                            )
-                        )
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                Text("${filtered.size} / ${mappings.size} matches", color = SecondaryText, fontSize = 12.sp)
+				Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+
+					com.sahur.app.ui.design.Field(query, stringResource(Res.string.match_editor_search_hint), Modifier.weight(1f).widthIn(max = 320.dp)) { query = it }
+					com.sahur.app.ui.design.Segments(listOf(0 to stringResource(Res.string.match_filter_all), 1 to stringResource(Res.string.match_filter_chosen), 2 to stringResource(Res.string.match_filter_auto)), filter) { filter = it }
+					com.sahur.app.ui.design.ActionButton(stringResource(Res.string.match_editor_add), Symbol = Glyphs.Add) { showAdd = true }
+
+				}
+                if (mappings.isNotEmpty()) Text("${filtered.size} / ${mappings.size}", color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                 Spacer(Modifier.height(4.dp))
             }
 
@@ -223,15 +193,15 @@ fun MatchEditorScreen(
                     )
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(ft?.name ?: tid, color = LightText, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(ft?.name ?: tid, color = LightText, style = com.sahur.app.ui.design.Type.Body, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
                             ft?.artists?.joinToString(", ") { it.name } ?: "…",
-                            color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
-                        )
+                            color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta, maxLines = 1, overflow = TextOverflow.Ellipsis
+)
                         Text(
                             "YT: $ytId · " + stringResource(if (isUser) Res.string.match_chosen else Res.string.match_auto),
-                            color = if (isUser) green else FaintText, fontSize = 11.sp, maxLines = 1
-                        )
+                            color = if (isUser) green else FaintText, style = com.sahur.app.ui.design.Type.Micro, maxLines = 1
+)
                     }
                     // Play the current match. Resolving goes to the network, so show a spinner while
                     // it does — without it the button looked like it had done nothing.
@@ -273,18 +243,14 @@ fun MatchEditorScreen(
                     }
                     // Delete.
                     IconButton(onClick = { editorScope.launch { MatchStore.remove(platform.filesDir, audioPlayerService, tid); mappings = MatchStore.readAll(platform.filesDir).toList() } }) {
-                        Icon(Glyphs.Delete, contentDescription = stringResource(Res.string.match_delete), tint = Color(0xFFCC3333))
+                        Icon(Glyphs.Delete, contentDescription = stringResource(Res.string.match_delete), tint = com.sahur.app.ui.theme.Danger)
                     }
                 }
             }
 
             if (filtered.isEmpty()) {
                 item {
-                    Text(
-                        if (mappings.isEmpty()) stringResource(Res.string.match_none_saved)
-                        else stringResource(Res.string.match_none_found),
-                        color = SecondaryText, fontSize = 13.sp, modifier = Modifier.padding(vertical = 24.dp)
-                    )
+					com.sahur.app.ui.design.EmptyNote(stringResource(if (mappings.isEmpty()) Res.string.match_none_saved else Res.string.match_none_found), "", Symbol = Glyphs.Edit)
                 }
             }
         }
@@ -371,8 +337,8 @@ private fun SongPickerDialog(
                             )
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(t.name, color = LightText, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(t.artists.joinToString(", ") { it.name }, color = SecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(t.name, color = LightText, style = com.sahur.app.ui.design.Type.Body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(t.artists.joinToString(", ") { it.name }, color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }

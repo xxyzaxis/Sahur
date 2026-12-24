@@ -264,7 +264,7 @@ fun AlbumPage(Actions: PageActions, Id: String, Name: String, Images: List<Spoti
 		}
 		if (Related.isNotEmpty()) item(key = "related") {
 			Shelf(stringResource(Res.string.page_more_by, Artist?.name.orEmpty()), Modifier.padding(top = 16.dp), OnAll = { Artist?.let { Actions.OpenArtist(it.id) } }) {
-				items(Related, key = { it.id }) { Item -> ArtTile(Item.name, Item.releaseDate?.take(4).orEmpty(), Item.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width((Appearance.CardSize * .9f).dp)) { Actions.OpenAlbum(Item.id, Item.name, Item.images) } }
+				items(Related, key = { it.id }) { Item -> ArtTile(Item.name, Item.releaseDate?.take(4).orEmpty(), Item.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width((Appearance.CardSize * .9f).dp), OnPlay = { Actions.PlayAlbum(Item.id, Item.name, Item.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Item.id) { Actions.OpenAlbum(Item.id, Item.name, Item.images) } }
 			}
 		}
 

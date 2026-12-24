@@ -100,8 +100,7 @@ fun LocalMusicSection() {
         }
     }
 
-    Spacer(Modifier.height(24.dp))
-    Text(stringResource(Res.string.settings_local_music), color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.settings_local_music))
     FlatCard(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             SettingSwitchRow(stringResource(Res.string.settings_enable_local_music), stringResource(Res.string.settings_enable_local_music_desc), enableLocalMusic) {
@@ -129,15 +128,15 @@ fun LocalMusicSection() {
                     ytmScraper = it; prefs.putString("ytm_search_mode", if (it) "scraper" else "api")
                 }
                 Spacer(Modifier.height(16.dp))
-                Text(stringResource(Res.string.settings_added_folders), color = SecondaryText, fontSize = 12.sp)
+                Text(stringResource(Res.string.settings_added_folders), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                 Spacer(Modifier.height(4.dp))
                 if (localMusicDirs.isEmpty()) {
-                    Text(stringResource(Res.string.settings_no_folder_configured), color = SecondaryText, fontSize = 14.sp)
+                    Text(stringResource(Res.string.settings_no_folder_configured), color = SecondaryText, style = com.sahur.app.ui.design.Type.Body)
                 } else {
                     localMusicDirs.forEach { dir ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(folderLabel(dir), color = LightText, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                            Text(stringResource(Res.string.settings_remove), color = Color(0xFFE5706B), fontSize = 12.sp, modifier = Modifier.clickable {
+                            Text(folderLabel(dir), color = LightText, style = com.sahur.app.ui.design.Type.Body, modifier = Modifier.weight(1f))
+                            Text(stringResource(Res.string.settings_remove), color = com.sahur.app.ui.theme.Danger, style = com.sahur.app.ui.design.Type.Micro, modifier = Modifier.clickable {
                                 val newSet = localMusicDirs.toMutableSet().apply { remove(dir) }
                                 localMusicDirs = newSet
                                 prefs.putStringSet("local_music_directories", newSet)
@@ -151,11 +150,11 @@ fun LocalMusicSection() {
                 }
                 if (excludedFolders.isNotEmpty()) {
                     Spacer(Modifier.height(16.dp))
-                    Text(stringResource(Res.string.settings_excluded_folders), color = SecondaryText, fontSize = 12.sp)
+                    Text(stringResource(Res.string.settings_excluded_folders), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                     excludedFolders.sorted().forEach { path ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(path.removePrefix("/storage/emulated/0"), color = LightText, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                            Text(stringResource(Res.string.settings_restore_folder), color = green, fontSize = 12.sp, modifier = Modifier.clickable {
+                            Text(path.removePrefix("/storage/emulated/0"), color = LightText, style = com.sahur.app.ui.design.Type.Body, modifier = Modifier.weight(1f))
+                            Text(stringResource(Res.string.settings_restore_folder), color = green, style = com.sahur.app.ui.design.Type.Micro, modifier = Modifier.clickable {
                                 val newSet = excludedFolders - path
                                 excludedFolders = newSet
                                 prefs.putStringSet(SpotifyRepository.LOCAL_EXCLUDED_FOLDERS, newSet)
@@ -168,8 +167,8 @@ fun LocalMusicSection() {
 				com.sahur.app.ui.design.ActionButton(stringResource(if (SpotifyRepository.instance?.isScanningLocalTracks == true) Res.string.common_searching else Res.string.local_find), IsEnabled = SpotifyRepository.instance?.isScanningLocalTracks != true, Symbol = Glyphs.Search) { SpotifyRepository.instance?.findLocalMusic() }
 				LaunchedEffect(SpotifyRepository.instance?.isScanningLocalTracks) { localMusicDirs = platform.MusicFolders() }
 				Spacer(Modifier.height(16.dp))
-                Text(stringResource(Res.string.settings_min_duration), color = LightText, fontSize = 16.sp)
-                Text(stringResource(Res.string.settings_min_duration_desc), color = SecondaryText, fontSize = 13.sp)
+                Text(stringResource(Res.string.settings_min_duration), color = LightText, style = com.sahur.app.ui.design.Type.Body)
+                Text(stringResource(Res.string.settings_min_duration_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
                     listOf(0, 10, 30, 60).forEach { s ->
                         FilterChip(
@@ -187,8 +186,8 @@ fun LocalMusicSection() {
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                Text(stringResource(Res.string.settings_artist_separators), color = LightText, fontSize = 16.sp)
-                Text(stringResource(Res.string.settings_artist_separators_desc), color = SecondaryText, fontSize = 13.sp)
+                Text(stringResource(Res.string.settings_artist_separators), color = LightText, style = com.sahur.app.ui.design.Type.Body)
+                Text(stringResource(Res.string.settings_artist_separators_desc), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
                     ArtistSeparators.CHOICES.forEach { c ->
                         FilterChip(
@@ -223,15 +222,13 @@ fun DownloadFolderSection(extra: @Composable () -> Unit = {}) {
             prefs.putString("download_directory", dir)
         }
     }
-    Spacer(Modifier.height(16.dp))
-    Text(stringResource(Res.string.settings_download_dir), color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.settings_download_dir))
     FlatCard(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             val dir = downloadDir
             Text(
                 if (dir != null) folderLabel(dir) else stringResource(Res.string.settings_no_dir_configured),
-                color = SecondaryText, fontSize = 14.sp
-            )
+                color = SecondaryText, style = com.sahur.app.ui.design.Type.Body)
             Spacer(Modifier.height(8.dp))
             Button(onClick = picker, colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHigh)) {
                 Text(stringResource(Res.string.settings_select_folder), color = LightText)

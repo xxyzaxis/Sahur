@@ -36,9 +36,10 @@ object WindowMemory {
     fun load(): Saved {
         val width = store.getFloat(WIDTH, DEFAULT_SIZE.width.value)
         val height = store.getFloat(HEIGHT, DEFAULT_SIZE.height.value)
+        val Room = runCatching { GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices.map { it.defaultConfiguration.bounds }.maxBy { it.width.toLong() * it.height }.let { if (it == GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.defaultConfiguration.bounds) GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds else it } }.getOrDefault(Rectangle(0, 0, 1280, 820))
         val size = DpSize(
-            width.coerceAtLeast(MIN_SIZE.width.value).dp,
-            height.coerceAtLeast(MIN_SIZE.height.value).dp,
+            width.coerceAtMost(Room.width.toFloat()).coerceAtLeast(MIN_SIZE.width.value).dp,
+            height.coerceAtMost(Room.height.toFloat()).coerceAtLeast(MIN_SIZE.height.value).dp,
         )
         val x = store.getString(X)?.toFloatOrNull()
         val y = store.getString(Y)?.toFloatOrNull()

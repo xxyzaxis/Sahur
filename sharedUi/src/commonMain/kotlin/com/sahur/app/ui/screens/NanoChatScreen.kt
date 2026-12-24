@@ -29,8 +29,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
+import com.sahur.app.ui.design.IconButton
+import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
@@ -224,7 +224,7 @@ fun NanoChatScreen(
                 title = {
                     Column {
                         Text(stringResource(chat.title), color = LightText)
-                        Text(chat.subtitle(), color = SecondaryText, fontSize = 12.sp)
+                        Text(chat.subtitle(), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                     }
                 },
                 navigationIcon = {
@@ -245,7 +245,7 @@ fun NanoChatScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
             if (!ready) {
-                Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = com.sahur.app.ui.design.Space.Page, vertical = 12.dp)) {
                     chat.SetupPanel()
                 }
             }
@@ -253,16 +253,16 @@ fun NanoChatScreen(
                 state = listState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = com.sahur.app.ui.design.Space.Page, vertical = 16.dp)
             ) {
                 if (messages.isEmpty()) {
-                    item { Text(stringResource(chat.intro), color = SecondaryText, fontSize = 14.sp) }
+                    item { Text(stringResource(chat.intro), color = SecondaryText, style = com.sahur.app.ui.design.Type.Body) }
                     // What this model cannot do, said where the photo button and the speed would be missed.
                     if (!chat.supportsImages) {
-                        item { Text(stringResource(Res.string.chat_no_images), color = SecondaryText, fontSize = 12.sp) }
+                        item { Text(stringResource(Res.string.chat_no_images), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta) }
                     }
                     if (!chat.countsTokens) {
-                        item { Text(stringResource(Res.string.chat_no_token_count), color = SecondaryText, fontSize = 12.sp) }
+                        item { Text(stringResource(Res.string.chat_no_token_count), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta) }
                     }
                 }
                 items(messages) { m ->
@@ -278,7 +278,7 @@ fun NanoChatScreen(
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = com.sahur.app.ui.design.Space.Page, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (pickImage != null) {
                     IconButton(onClick = { pickImage() }, enabled = !busy) {
                         Icon(Glyphs.AddPhotoAlternate, contentDescription = stringResource(Res.string.nano_chat_attach), tint = SecondaryText)
@@ -310,9 +310,9 @@ private fun Bubble(m: ChatMessage, green: Color, onPlay: (FullTrack) -> Unit, on
     Box(Modifier.fillMaxWidth(), contentAlignment = if (m.fromUser) Alignment.CenterEnd else Alignment.CenterStart) {
         Column(
             Modifier
-                .widthIn(max = 320.dp)
+                .widthIn(max = 520.dp)
                 .clip(AppShape(14.dp))
-                .background(if (m.fromUser) Color(0xFF1F3A2A) else DarkSurface)
+                .background(if (m.fromUser) com.sahur.app.ui.theme.DarkSurfaceVariant else com.sahur.app.ui.theme.DarkSurfaceHigh)
                 .padding(12.dp)
         ) {
             m.image?.let {
@@ -320,8 +320,8 @@ private fun Bubble(m: ChatMessage, green: Color, onPlay: (FullTrack) -> Unit, on
                     modifier = Modifier.size(160.dp).clip(AppShape(8.dp)))
                 Spacer(Modifier.height(6.dp))
             }
-            Text(if (m.fromUser) androidx.compose.ui.text.AnnotatedString(m.text) else simpleMarkdown(m.text.ifEmpty { "…" }), color = LightText, fontSize = 15.sp)
-            m.done?.let { Text(it, color = green, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp)) }
+            Text(if (m.fromUser) androidx.compose.ui.text.AnnotatedString(m.text) else simpleMarkdown(m.text.ifEmpty { "…" }), color = LightText, style = com.sahur.app.ui.design.Type.Body)
+            m.done?.let { Text(it, color = green, style = com.sahur.app.ui.design.Type.Body, modifier = Modifier.padding(top = 6.dp)) }
             m.tracks.forEach { t ->
                 Row(
                     Modifier.fillMaxWidth().clip(AppShape(8.dp))
@@ -332,14 +332,14 @@ private fun Bubble(m: ChatMessage, green: Color, onPlay: (FullTrack) -> Unit, on
                     Icon(Glyphs.PlayArrow, contentDescription = null, tint = green, modifier = Modifier.size(20.dp))
                     Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
                         Text(t.name, color = LightText, fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        Text(t.artists.joinToString(", ") { it.name }, color = SecondaryText, fontSize = 12.sp, maxLines = 1)
+                        Text(t.artists.joinToString(", ") { it.name }, color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta, maxLines = 1)
                     }
                     IconButton(onClick = { onQueue(t) }, modifier = Modifier.size(32.dp)) {
                         Icon(Glyphs.Add, contentDescription = stringResource(Res.string.nano_chat_add_to_queue), tint = SecondaryText)
                     }
                 }
             }
-            m.stats?.let { Text(it, color = green.copy(alpha = 0.8f), fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp)) }
+            m.stats?.let { Text(it, color = green.copy(alpha = 0.8f), style = com.sahur.app.ui.design.Type.Micro, modifier = Modifier.padding(top = 4.dp)) }
         }
     }
 }

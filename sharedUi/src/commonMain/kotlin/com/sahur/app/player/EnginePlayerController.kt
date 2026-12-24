@@ -482,6 +482,7 @@ class EnginePlayerController(
         // How the queue moves, by the phone's settings: read each time, so a change counts at once.
         val audio = AudioSettings(settings)
         player.previousAlways = { audio.previousAlways() }
+		player.ResumesLongTracks = { settings.getBoolean("resume_long_tracks", false) }
         player.blocked = { Blocklist.current(settings).blocks(it) }
         player.radio = { seed -> if (audio.autoplayRadio()) radioAfter(seed) else emptyList() }
         player.onRadioAdded = { added -> beforeShuffle = beforeShuffle?.plus(added) }

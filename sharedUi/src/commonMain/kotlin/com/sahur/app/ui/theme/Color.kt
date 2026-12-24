@@ -12,3 +12,5 @@ val LightText: Color get() = Appearance.CurrentPalette.Text
 val SecondaryText: Color get() = Appearance.CurrentPalette.TextMuted
 val FaintText: Color get() = Appearance.CurrentPalette.TextFaint
 val LineColor: Color get() = Appearance.CurrentPalette.Line
+
+val Danger: Color get() = if (Appearance.CurrentPalette.IsLight) Color(0xFFC62A2F) else Color(0xFFF2555A)

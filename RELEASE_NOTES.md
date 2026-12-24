@@ -1,13 +1,13 @@
 ## New
-- Crossfade: the next song starts while the current one fades away. Choose it, and how long it lasts, in Settings, Playback.
-- Mini player: a small window that stays on top of the others. Press Ctrl+M or its button in the player.
-- Drag songs onto the window to play them, or folders to add them to your library.
-- Space plays and pauses, M mutes, and the mouse wheel over the volume changes it.
-- Point at the app in the Windows taskbar and turn the mouse wheel to change the volume.
+- Settings, song menus, DJ, YouTube Music pages, Match editor, Custom download and every pop-up have a new design.
+- Play any album, playlist or artist straight from its cover. Everything starts from the beginning.
+- Drag songs, albums and playlists to put them in your own order.
+- Organize Home: drag its sections, hide the ones you do not want, and add Liked songs or your own playlists.
+- Ignore a song or an artist for 15 minutes, 1 hour, 1 day, or until you turn it back on.
+- Like and ignore buttons right on the covers, and a Home button beside the search.
+- Smoother: covers lift, buttons pop, and sections slide in. Turn it off in Settings, Appearance.
 
 ## Better
-- When YouTube refuses a song, the next best match plays instead of skipping it.
-- New files in your music folders show up when you come back to the app.
-- Settings, data and cache all live in AppData now. What you had before is brought over the first time you open the app.
-- Switches stay readable with a white accent, and the sidebar no longer cuts its text off.
-- The update check says when updates are not public yet, instead of just failing.
+- When a song has no lyrics, every other source is tried too.
+- Slowed and sped-up versions use the original's lyrics, stretched to match their speed.
+- The window always fits your screen.

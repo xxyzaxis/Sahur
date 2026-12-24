@@ -1,6 +1,8 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/screens/SettingsLyricsSection.kt
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.resources.lyrics_try_all_desc
+import com.sahur.app.ui.resources.lyrics_try_all
 import com.sahur.app.ui.design.Glyphs
 import com.sahur.app.ui.theme.LightText
 import com.sahur.app.ui.theme.SecondaryText
@@ -56,16 +58,23 @@ import org.jetbrains.compose.resources.stringResource
 fun LyricsProvidersSection() {
     val chain = LocalAppServices.current.lyrics
     var entries by remember { mutableStateOf(chain.settings()) }
-    Spacer(modifier = Modifier.height(24.dp))
-    Text(stringResource(Res.string.settings_lyrics_providers), color = LightText, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.settings_lyrics_providers))
     FlatCard(colors = CardDefaults.cardColors(containerColor = DarkSurface), shape = AppShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
+			var IsThorough by remember { mutableStateOf(chain.IsThorough) }
+			SettingSwitchRow(stringResource(com.sahur.app.ui.resources.Res.string.lyrics_try_all), stringResource(com.sahur.app.ui.resources.Res.string.lyrics_try_all_desc), IsThorough) {
+
+				IsThorough = it
+				chain.IsThorough = it
+
+			}
+			Spacer(Modifier.height(10.dp))
             ReorderableLyricsList(entries) { newOrder ->
                 entries = newOrder
                 chain.saveSettings(newOrder)
             }
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(Res.string.settings_lyrics_providers_hint), color = SecondaryText, fontSize = 12.sp)
+            Text(stringResource(Res.string.settings_lyrics_providers_hint), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
         }
     }
 }
@@ -117,11 +126,11 @@ private fun ReorderableLyricsList(
                     val nameRes = lyricsProviderNameRes(entry.id)
                     Text(
                         if (nameRes != null) stringResource(nameRes) else entry.id,
-                        color = LightText, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f)
-                    )
+                        color = LightText, style = com.sahur.app.ui.design.Type.Body, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f)
+)
                     Switch(checked = entry.enabled, onCheckedChange = { checked ->
                         val mutable = order.toMutableList(); mutable[currentIndex] = entry.copy(enabled = checked); order = mutable; onOrderChanged(order)
-                    }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Accent))
+                    }, colors = null)
                 }
             }
         }

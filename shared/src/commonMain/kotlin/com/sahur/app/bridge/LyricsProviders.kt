@@ -175,7 +175,7 @@ object LrcLibProvider : LyricsProvider {
                 // A search answers whatever is closest, so the first hit is not the song: the first
                 // hit that IS the song is, and none is better than another song's lyrics.
                 val body = LyricsHttp.get("https://lrclib.net/api/search?q=" + formUrlEncode("$artist $title")) ?: return@run null
-                (parse(body) as? JsonArray)?.firstOrNull { isIt(it) }?.let { answer(it) }
+                (parse(body) as? JsonArray)?.filter { isIt(it) }?.let { Hits -> Hits.firstOrNull { !it.str("syncedLyrics").isNullOrBlank() } ?: Hits.firstOrNull() }?.let { answer(it) }
             }
     }
     private fun answer(j: JsonElement): LyricsResult? {
@@ -183,7 +183,7 @@ object LrcLibProvider : LyricsProvider {
         if (j.str("instrumental") == "true") return null
         val synced = j.str("syncedLyrics").orEmpty().let { if (it.isNotBlank()) parseLrcText(it) else emptyList() }
         val plain = j.str("plainLyrics")?.takeIf { it.isNotBlank() }
-        return if (synced.isEmpty() && plain == null) null else LyricsResult(synced, plain)
+        return if (synced.isEmpty() && plain == null) null else LyricsResult(synced, plain, SourceSec = j.str("duration")?.toDoubleOrNull()?.toInt() ?: 0)
     }
 }
 
@@ -220,7 +220,7 @@ object MusixmatchProvider : LyricsProvider {
             }
             val subtitle = macro.obj("track.subtitles.get").obj("message").obj("body")
                 .arr("subtitle_list")?.firstOrNull().obj("subtitle").str("subtitle_body")
-            if (!subtitle.isNullOrBlank()) LyricsResult(parseLrcText(subtitle), null)
+            if (!subtitle.isNullOrBlank()) LyricsResult(parseLrcText(subtitle), null, SourceSec = matched.str("track_length")?.toIntOrNull() ?: 0)
             else macro.obj("track.lyrics.get").obj("message").obj("body")
                 .obj("lyrics").str("lyrics_body")?.takeIf { it.isNotBlank() }
                 ?.let { LyricsResult(emptyList(), it) }
@@ -426,8 +426,44 @@ class LyricsChain(
             if (firstPlain == null) firstPlain = if (res.synced.isEmpty()) res else
                 res.copy(synced = emptyList(), plain = res.plain ?: res.synced.joinToString("\n") { it.text })
         }
+
+		if (firstPlain == null) firstPlain = FindElsewhere(trackId, order, artist, title, durationSec)
         return firstPlain?.also { res -> cache.update { it + (trackId to res) } }
     }
+
+	var IsThorough: Boolean
+		get() = store.getBoolean("lyrics_try_all", true)
+		set(Value) = store.putBoolean("lyrics_try_all", Value)
+
+	private suspend fun FindElsewhere(TrackId: String, Tried: List<String>, Artist: String, Title: String, DurationSec: Int): LyricsResult? {
+
+		val Original = SongVersion.OriginalTitle(Title)
+		val Others = if (IsThorough) LyricsProviders.ALL.map { it.id }.filter { it !in Tried && it != SpotifyLyricsProvider.id } else emptyList()
+		var Text: LyricsResult? = null
+
+		for ((Ids, IsOriginal) in listOf(Tried to true, Others to false, Others to true)) {
+
+			if (IsOriginal && Original == null) continue
+			for (Id in Ids) {
+
+				val Found = if (IsOriginal) {
+
+					val Provider = LyricsProviders.byId(Id)?.takeIf { it.id != SpotifyLyricsProvider.id } ?: continue
+					val Answer = runCatching { Provider.fetch(Artist.split(",").first().trim(), Original.orEmpty(), 0) }.getOrNull()?.takeIf { hasLines(it) } ?: continue
+					SongVersion.Retime(Answer.copy(providerId = Id), DurationSec)
+
+				} else fetchFrom(TrackId, Id, Artist, Title, DurationSec) ?: continue
+
+				if (syncedFor(Found, DurationSec)) return Found
+				if (Text == null) Text = Found.copy(synced = emptyList(), plain = Found.plain ?: Found.synced.joinToString("\n") { it.text })
+
+			}
+
+		}
+
+		return Text
+
+	}
 
     fun invalidateLyrics(trackId: String) {
         cache.update { it - trackId }

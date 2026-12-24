@@ -69,6 +69,8 @@ fun WideShell(
 
 		ShellState.IsOverlay = IsOverlay
 		ShellState.IsStageOpen = IsStage
+		ShellState.GoHome = { OnRoot(Screen.Home) }
+		ShellState.IsHome = CurrentScreen == Screen.Home
 
 	}
 	androidx.compose.runtime.LaunchedEffect(IsOverlay, CurrentScreen) { ShellState.IsOverlayOpen = false }

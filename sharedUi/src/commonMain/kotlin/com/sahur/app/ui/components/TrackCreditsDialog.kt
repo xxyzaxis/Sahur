@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
+import com.sahur.app.ui.design.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import com.sahur.app.ui.design.TextButton
@@ -61,9 +61,9 @@ fun TrackCreditsDialog(
                     c.groups.forEach { group ->
                         item {
                             Text(
-                                group.name, color = green, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                                group.name, color = green, style = com.sahur.app.ui.design.Type.Strong,
                                 modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
-                            )
+)
                         }
                         items(group.people) { p ->
                             val id = p.artistId
@@ -73,8 +73,8 @@ fun TrackCreditsDialog(
                                     .padding(vertical = 6.dp)
                             ) {
                                 androidx.compose.foundation.layout.Column {
-                                    Text(p.name, color = if (id != null) LightText else SecondaryText, fontSize = 15.sp)
-                                    if (p.role.isNotEmpty()) Text(p.role, color = SecondaryText, fontSize = 12.sp)
+                                    Text(p.name, color = if (id != null) LightText else SecondaryText, style = com.sahur.app.ui.design.Type.Body)
+                                    if (p.role.isNotEmpty()) Text(p.role, color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                                 }
                             }
                         }
@@ -82,8 +82,8 @@ fun TrackCreditsDialog(
                     if (c.sources.isNotEmpty()) item {
                         Text(
                             stringResource(Res.string.track_credits_source, c.sources.joinToString(", ")),
-                            color = SecondaryText, fontSize = 12.sp, modifier = Modifier.padding(top = 16.dp)
-                        )
+                            color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta, modifier = Modifier.padding(top = 16.dp)
+)
                     }
                 }
                 failed || c != null -> Text(stringResource(Res.string.track_credits_none), color = SecondaryText)

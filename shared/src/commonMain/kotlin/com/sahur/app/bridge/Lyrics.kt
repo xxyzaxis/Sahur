@@ -12,7 +12,8 @@ data class LyricsResult(
     val synced: List<LyricLine>,
     val plain: String?,
     /** The provider's id ([LyricsProviders]), or [LyricsChain.LOCAL] for the file's own. */
-    val providerId: String? = null
+    val providerId: String? = null,
+	val SourceSec: Int = 0,
 )
 
 /**

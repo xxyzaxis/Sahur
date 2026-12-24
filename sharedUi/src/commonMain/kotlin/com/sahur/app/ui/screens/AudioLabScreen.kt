@@ -27,7 +27,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import com.sahur.app.ui.design.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sahur.app.ui.design.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import com.sahur.app.ui.design.TopAppBar
@@ -220,10 +220,10 @@ fun AudioLabScreen(onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 windowInsets = WindowInsets(0),
-                title = { Text(stringResource(Res.string.audio_lab_title), color = Color.White) },
+                title = { Text(stringResource(Res.string.audio_lab_title), color = com.sahur.app.ui.theme.LightText) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Glyphs.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = Color.White)
+                        Icon(Glyphs.ArrowBack, contentDescription = stringResource(Res.string.settings_back), tint = com.sahur.app.ui.theme.LightText)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = androidx.compose.ui.graphics.Color.Transparent)
@@ -231,28 +231,26 @@ fun AudioLabScreen(onBack: () -> Unit) {
         }
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
+            Modifier.fillMaxSize().padding(padding).padding(horizontal = com.sahur.app.ui.design.Space.Page).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Only the phone hands its audio to the chip (offload), which the lab has to stop to hear it.
             if (com.sahur.app.ui.LocalAppPlatform.current.kind == com.sahur.app.ui.AppPlatform.Kind.ANDROID) {
-                Text(stringResource(Res.string.audio_lab_offload_note), color = Color.Gray, fontSize = 12.sp)
+                Text(stringResource(Res.string.audio_lab_offload_note), color = com.sahur.app.ui.theme.SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
             }
 
             // CPU and path.
-            Column(Modifier.fillMaxWidth().clip(AppShape(12.dp)).background(DarkSurface).padding(12.dp)) {
-                Text(stringResource(Res.string.audio_lab_cpu), color = Color.White, fontSize = 15.sp)
+            Column(Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.audio_lab_cpu), color = com.sahur.app.ui.theme.LightText, style = com.sahur.app.ui.design.Type.Heading)
                 Text(
                     if (features.isEmpty()) stringResource(Res.string.audio_lab_no_arm) else features.joinToString("  "),
-                    color = Color.LightGray, fontSize = 12.sp
-                )
+                    color = com.sahur.app.ui.theme.SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
                 if (sveBits != null || smeBits != null) {
                     Text(
                         listOfNotNull(sveBits?.let { "SVE $it bits" }, smeBits?.let { "SME (streaming) $it bits" }).joinToString(" · "),
-                        color = Color.LightGray, fontSize = 12.sp
-                    )
+                        color = com.sahur.app.ui.theme.SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
                 }
-                Text(stringResource(Res.string.audio_lab_auto_measured), color = Color.Gray, fontSize = 11.sp)
+                Text(stringResource(Res.string.audio_lab_auto_measured), color = com.sahur.app.ui.theme.SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
                 Spacer(Modifier.height(8.dp))
                 // On ARM show live kernel switcher chips. On x86 / single kernel, hide switching row.
                 if (kernels.size > 1) {
@@ -261,12 +259,12 @@ fun AudioLabScreen(onBack: () -> Unit) {
                         FilterChip(
                             selected = kernel.isEmpty(), onClick = { kernel = "" },
                             label = { Text(stringResource(Res.string.audio_lab_auto, autoName)) },
-                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = green, selectedLabelColor = Color.Black, labelColor = Color.White)
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = green, selectedLabelColor = Color.Black, labelColor = com.sahur.app.ui.theme.LightText)
                         )
                         kernels.forEach { (id, name) ->
                             FilterChip(
                                 selected = kernel == id, onClick = { kernel = id }, label = { Text(name) },
-                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = green, selectedLabelColor = Color.Black, labelColor = Color.White)
+                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = green, selectedLabelColor = Color.Black, labelColor = com.sahur.app.ui.theme.LightText)
                             )
                         }
                     }
@@ -275,23 +273,22 @@ fun AudioLabScreen(onBack: () -> Unit) {
                     listOf(1024, 2048, 4096, 8192).forEach { n ->
                         FilterChip(
                             selected = fftSize == n, onClick = { fftSize = n }, label = { Text("FFT $n") },
-                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = green, selectedLabelColor = Color.Black, labelColor = Color.White)
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = green, selectedLabelColor = Color.Black, labelColor = com.sahur.app.ui.theme.LightText)
                         )
                     }
                 }
                 val currentRate = audioLab.sampleRate
                 Text(
                     com.sahur.app.ui.formatTemplate(stringResource(Res.string.audio_lab_frame), frameUs, if (currentRate > 0) currentRate else 0),
-                    color = green, fontSize = 12.sp
-                )
+                    color = green, style = com.sahur.app.ui.design.Type.Micro)
             }
 
             if (audioLab.sampleRate == 0) {
-                Text(stringResource(Res.string.audio_lab_play_something), color = Color.Gray, fontSize = 13.sp)
+                Text(stringResource(Res.string.audio_lab_play_something), color = com.sahur.app.ui.theme.SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
             }
 
             // Waveform.
-            Text(stringResource(Res.string.audio_lab_waveform), color = Color.White, fontSize = 14.sp)
+            Text(stringResource(Res.string.audio_lab_waveform), color = com.sahur.app.ui.theme.LightText, style = com.sahur.app.ui.design.Type.Heading)
             Canvas(Modifier.fillMaxWidth().height(110.dp).clip(AppShape(8.dp)).background(Color(0xFF0A0A0A))) {
                 @Suppress("UNUSED_EXPRESSION") tick
                 val w = wave
@@ -309,11 +306,10 @@ fun AudioLabScreen(onBack: () -> Unit) {
             }
             Text(
                 com.sahur.app.ui.formatTemplate(stringResource(Res.string.audio_lab_peak), if (level > 0f) 20f * kotlin.math.log10(level) else FLOOR_DB),
-                color = Color.Gray, fontSize = 12.sp
-            )
+                color = com.sahur.app.ui.theme.SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
 
             // Spectrum.
-            Text(stringResource(Res.string.audio_lab_spectrum), color = Color.White, fontSize = 14.sp)
+            Text(stringResource(Res.string.audio_lab_spectrum), color = com.sahur.app.ui.theme.LightText, style = com.sahur.app.ui.design.Type.Heading)
             Canvas(Modifier.fillMaxWidth().height(160.dp).clip(AppShape(8.dp)).background(Color(0xFF0A0A0A))) {
                 val b = bands
                 val ph = peakHold
@@ -323,21 +319,21 @@ fun AudioLabScreen(onBack: () -> Unit) {
                     val h = f * size.height
                     drawRect(Color(heat(f)), topLeft = Offset(i * barW + 1f, size.height - h), size = Size(barW - 2f, h))
                     val p = ((ph[i] - FLOOR_DB) / -FLOOR_DB).coerceIn(0f, 1f) * size.height
-                    drawRect(Color.White, topLeft = Offset(i * barW + 1f, size.height - p - 2f), size = Size(barW - 2f, 2f))
+                    drawRect(com.sahur.app.ui.theme.LightText, topLeft = Offset(i * barW + 1f, size.height - p - 2f), size = Size(barW - 2f, 2f))
                 }
             }
-            Text(stringResource(Res.string.audio_lab_axis), color = Color.Gray, fontSize = 11.sp)
+            Text(stringResource(Res.string.audio_lab_axis), color = com.sahur.app.ui.theme.SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
 
             // Spectrogram.
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(Res.string.audio_lab_spectrogram), color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                Text(stringResource(Res.string.audio_lab_spectrogram), color = com.sahur.app.ui.theme.LightText, style = com.sahur.app.ui.design.Type.Heading, modifier = Modifier.weight(1f))
                 FilterChip(
                     selected = !melMode, onClick = { melMode = false }, label = { Text(stringResource(Res.string.audio_lab_spec_log)) },
-                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = green, selectedLabelColor = Color.Black, labelColor = Color.White)
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = green, selectedLabelColor = Color.Black, labelColor = com.sahur.app.ui.theme.LightText)
                 )
                 FilterChip(
                     selected = melMode, onClick = { melMode = true }, label = { Text(stringResource(Res.string.audio_lab_spec_mel)) },
-                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = green, selectedLabelColor = Color.Black, labelColor = Color.White)
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = green, selectedLabelColor = Color.Black, labelColor = com.sahur.app.ui.theme.LightText)
                 )
             }
             Canvas(Modifier.fillMaxWidth().height(140.dp).clip(AppShape(8.dp)).background(Color.Black)) {
@@ -351,16 +347,16 @@ fun AudioLabScreen(onBack: () -> Unit) {
             }
 
             // Key, from the chroma of the last seconds.
-            Column(Modifier.fillMaxWidth().clip(AppShape(12.dp)).background(DarkSurface).padding(12.dp)) {
+            Column(Modifier.fillMaxWidth()) {
                 val notes = stringResource(Res.string.audio_lab_notes).split(' ')
                 val keyKernelName = matKernels.firstOrNull { it.first == matBest }?.second.orEmpty()
-                Text(stringResource(Res.string.audio_lab_key_title), color = Color.White, fontSize = 15.sp)
+                Text(stringResource(Res.string.audio_lab_key_title), color = com.sahur.app.ui.theme.LightText, style = com.sahur.app.ui.design.Type.Body)
                 val keyText = when {
                     keyIndex in 0..11 -> stringResource(Res.string.audio_lab_key_major, notes[keyIndex])
                     keyIndex in 12..23 -> stringResource(Res.string.audio_lab_key_minor, notes[keyIndex - 12])
                     else -> stringResource(Res.string.audio_lab_key_listening)
                 } + if (keyIndex >= 0) "  ·  r = " + ((keyR * 100).toInt() / 100f) else ""
-                Text(keyText, color = green, fontSize = 20.sp)
+                Text(keyText, color = green, style = com.sahur.app.ui.design.Type.Title)
                 Spacer(Modifier.height(8.dp))
                 Canvas(Modifier.fillMaxWidth().height(70.dp)) {
                     val c = chroma
@@ -372,12 +368,11 @@ fun AudioLabScreen(onBack: () -> Unit) {
                     }
                 }
                 Row(Modifier.fillMaxWidth()) {
-                    notes.forEach { Text(it, color = Color.Gray, fontSize = 10.sp, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+                    notes.forEach { Text(it, color = com.sahur.app.ui.theme.SecondaryText, fontSize = 10.sp, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
                 }
                 Text(
                     stringResource(Res.string.audio_lab_key_note, keyKernelName),
-                    color = Color.Gray, fontSize = 11.sp
-                )
+                    color = com.sahur.app.ui.theme.SecondaryText, style = com.sahur.app.ui.design.Type.Micro)
             }
 
             // Benchmark of every path this CPU can run.
@@ -416,7 +411,7 @@ fun AudioLabScreen(onBack: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = DarkSurface),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(stringResource(if (benching) Res.string.audio_lab_measuring else Res.string.audio_lab_measure), color = Color.White)
+                Text(stringResource(if (benching) Res.string.audio_lab_measuring else Res.string.audio_lab_measure), color = com.sahur.app.ui.theme.LightText)
             }
             if (benchRows.isNotEmpty()) {
                 val base = benchRows.first().third.coerceAtLeast(1)
@@ -426,7 +421,7 @@ fun AudioLabScreen(onBack: () -> Unit) {
                     } else {
                         com.sahur.app.ui.formatTemplate(stringResource(Res.string.audio_lab_bench_row_single), name, ns / 1000f)
                     }
-                    Text(text, color = Color.LightGray, fontSize = 13.sp)
+                    Text(text, color = com.sahur.app.ui.theme.SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                 }
             }
             if (matRows.isNotEmpty()) {
@@ -437,7 +432,7 @@ fun AudioLabScreen(onBack: () -> Unit) {
                     } else {
                         com.sahur.app.ui.formatTemplate(stringResource(Res.string.audio_lab_mat_row_single), name, ns / 1000f)
                     }
-                    Text(text, color = Color.LightGray, fontSize = 13.sp)
+                    Text(text, color = com.sahur.app.ui.theme.SecondaryText, style = com.sahur.app.ui.design.Type.Meta)
                 }
             }
             Spacer(Modifier.height(24.dp))

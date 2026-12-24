@@ -1,5 +1,21 @@
 package com.sahur.app.ui.pages
 
+import sh.calvin.reorderable.rememberReorderableLazyListState
+import sh.calvin.reorderable.rememberReorderableLazyGridState
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.ReorderableCollectionItemScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import com.sahur.app.ui.design.Motion
+import com.sahur.app.ui.writeTextAtomically
+import com.sahur.app.ui.readAllText
+import com.sahur.app.ui.fileExists
+import com.sahur.app.ui.child
+import com.sahur.app.platform.Log
+import com.sahur.app.platform.IO
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -122,6 +138,13 @@ fun LibraryPage(
 	val Order = Appearance.LibraryOrder
 	val View = if (IsSongs) Appearance.SongView else Appearance.LibraryView
 
+	val OwnFile = Platform.filesDir.child("order_${Tab.name.lowercase()}.txt")
+	var OwnOrder by remember(Tab) { mutableStateOf(runCatching { if (OwnFile.fileExists()) OwnFile.readAllText().lines().filter { it.isNotBlank() } else emptyList() }.getOrDefault(emptyList())) }
+	val Places = remember(OwnOrder) { buildMap { OwnOrder.forEachIndexed { Index, Line -> Line.split('|').forEach { if (it.isNotBlank()) put(it, Index) } } } }
+	var Moving by remember(Tab) { mutableStateOf<List<String>?>(null) }
+	val CanArrange = Query.isBlank() && (Tab != LibraryTab.ALL || Filter == "all")
+	val Scope = rememberCoroutineScope()
+
 	val Plays by produceState(emptyMap<String, Int>(), Order) {
 		if (Order == "plays") value = runCatching { ListeningTracker.loadEvents(Platform).filter { it.counted }.groupingBy { it.trackId }.eachCount() }.getOrDefault(emptyMap())
 	}
@@ -138,7 +161,7 @@ fun LibraryPage(
 	)
 	val Words = Query.foldForSort().split(' ').filter { it.isNotBlank() }
 
-	val Songs by remember(Merged, Tab, Filter, Order, Query, Plays) { derivedStateOf {
+	val Sorted by remember(Merged, Tab, Filter, Order, Query, Plays, Places) { derivedStateOf {
 
 		val Kept = Merged.orEmpty().filter { Song ->
 			when {
@@ -153,11 +176,20 @@ fun LibraryPage(
 			"name" -> Kept.sortedBy { it.Track.name.foldForSort() }
 			"creator" -> Kept.sortedBy { it.Track.artists.firstOrNull()?.name.orEmpty().foldForSort() }
 			"length" -> Kept.sortedBy { it.Track.durationMs }
+			"own" -> Kept.sortedBy { it.AddedOrder }.sortedBy { Places[it.Local?.id] ?: Places[it.Online?.id] ?: -1 }
 			"plays" -> Kept.sortedByDescending { (Plays[it.Local?.id] ?: 0) + (Plays[it.Online?.id] ?: 0) }
 			else -> Kept.sortedBy { it.AddedOrder }
 		}
 
 	} }
+	fun KeyOf(Song: MergedTrack) = (Song.Local?.id ?: "") + "|" + (Song.Online?.id ?: "")
+
+	val Songs = remember(Sorted, Moving) {
+
+		val At = Moving?.withIndex()?.associate { it.value to it.index }
+		if (At == null) Sorted else Sorted.sortedBy { At[KeyOf(it)] ?: -1 }
+
+	}
 	val Tracks = remember(Songs) { Songs.map { it.Track } }
 
 	val Touched = remember(Tab) { RecentContexts.read(Store) }
@@ -169,7 +201,7 @@ fun LibraryPage(
 				{ if (Inside.isNotEmpty()) Actions.Play(Inside, 0, PlaybackContext("playlist:" + Item.id, Item.name)) }) { Host.navigate(Screen.PlaylistDetail(Item.id, Item.name, emptyList())) }
 
 		} + Repo.savedPlaylists.map { Item ->
-			Shelved(Item.id, Item.name, Item.owner?.name.orEmpty(), Item.description.orEmpty(), Item.images.maxByOrNull { it.width ?: 0 }?.url, Item.totalTracks ?: 0, Touched["playlist:" + Item.id] ?: 0L, false, null) { Host.navigate(Screen.PlaylistDetail(Item.id, Item.name, Item.images)) }
+			Shelved(Item.id, Item.name, Item.owner?.name.orEmpty(), Item.description.orEmpty(), Item.images.maxByOrNull { it.width ?: 0 }?.url, Item.totalTracks ?: 0, Touched["playlist:" + Item.id] ?: 0L, false, { Actions.PlayPlaylist(Item.id, Item.name, Item.images.maxByOrNull { it.width ?: 0 }?.url) }) { Host.navigate(Screen.PlaylistDetail(Item.id, Item.name, Item.images)) }
 		}
 		LibraryTab.ALBUMS -> Repo.localTracks.groupBy { it.album?.id }.mapNotNull { (_, Inside) ->
 
@@ -179,19 +211,66 @@ fun LibraryPage(
 				{ Actions.Play(Inside, 0, PlaybackContext("album:" + Album.id, Album.name)) }) { Actions.OpenAlbum(Album.id, Album.name, Album.images) }
 
 		} + Repo.savedAlbums.map { Item ->
-			Shelved(Item.id, Item.name, Item.artists.joinToString(", ") { it.name }, Item.releaseDate.orEmpty().take(4), Item.images.maxByOrNull { it.width ?: 0 }?.url, Item.totalTracks ?: 0, Touched["album:" + Item.id] ?: 0L, false, null) { Actions.OpenAlbum(Item.id, Item.name, Item.images) }
+			Shelved(Item.id, Item.name, Item.artists.joinToString(", ") { it.name }, Item.releaseDate.orEmpty().take(4), Item.images.maxByOrNull { it.width ?: 0 }?.url, Item.totalTracks ?: 0, Touched["album:" + Item.id] ?: 0L, false, { Actions.PlayAlbum(Item.id, Item.name, Item.images.maxByOrNull { it.width ?: 0 }?.url) }) { Actions.OpenAlbum(Item.id, Item.name, Item.images) }
 		}
 		else -> Repo.localTracks.flatMap { Song -> Song.artists.map { it to Song } }.groupBy({ it.first.name }, { it.second }).map { (Name, Inside) ->
 			Shelved("local_artist:$Name", Name, Name, "", Inside.firstOrNull()?.effectiveCoverUrl(), Inside.size, 0L, true, { Actions.Play(Inside, 0, null) }) { Actions.OpenArtist("local_artist:$Name") }
-		} + Repo.followedArtists.map { Item -> Shelved(Item.id, Item.name, Item.name, Item.genres.take(2).joinToString(", "), Item.images.maxByOrNull { it.width ?: 0 }?.url, 0, 0L, true, null) { Actions.OpenArtist(Item.id) } }
+		} + Repo.followedArtists.map { Item -> Shelved(Item.id, Item.name, Item.name, Item.genres.take(2).joinToString(", "), Item.images.maxByOrNull { it.width ?: 0 }?.url, 0, 0L, true, { Actions.PlayArtist(Item.id, Item.name, Item.images.maxByOrNull { it.width ?: 0 }?.url) }) { Actions.OpenArtist(Item.id) } }
 	}.filter { Item -> (Item.Name + " " + Item.Creator).foldForSort().let { Text -> Words.all { it in Text } } }.let { Items ->
 		when (Order) {
 			"name" -> Items.sortedBy { it.Name.foldForSort() }
 			"creator" -> Items.sortedBy { it.Creator.foldForSort() }
 			"length" -> Items.sortedByDescending { it.Songs }
 			"heard", "plays" -> Items.sortedByDescending { it.Heard }
+			"own" -> Items.sortedBy { Places[it.Id] ?: -1 }
 			else -> Items
 		}
+	}.let { Items ->
+
+		val At = Moving?.withIndex()?.associate { it.value to it.index }
+		if (At == null) Items else Items.sortedBy { At[it.Id] ?: -1 }
+
+	}
+
+	fun Move(From: Int, To: Int) {
+
+		val Keys = (if (IsSongs) Songs.map { KeyOf(it) } else Shelves.map { it.Id }).toMutableList()
+		if (From !in Keys.indices || To !in Keys.indices) return
+		Keys.add(To, Keys.removeAt(From))
+		Moving = Keys
+
+	}
+
+	fun Drop() {
+
+		val Keys = Moving ?: return
+		OwnOrder = Keys
+		Scope.launch(Dispatchers.IO) { runCatching { OwnFile.writeTextAtomically(Keys.joinToString("\n")) }.onFailure { Log.w("[LibraryPage]", "the order was not saved: ${it.message}") } }
+		Appearance.SetLibraryOrder("own")
+		Moving = null
+
+	}
+
+	val Dropped by androidx.compose.runtime.rememberUpdatedState { Drop() }
+	val GridPlace = remember(Tab) { androidx.compose.foundation.lazy.grid.LazyGridState() }
+	val ListPlace = remember(Tab) { androidx.compose.foundation.lazy.LazyListState() }
+	val GridDrag = rememberReorderableLazyGridState(GridPlace) { From, To -> Move(From.index, To.index) }
+	val ListDrag = rememberReorderableLazyListState(ListPlace) { From, To -> Move(From.index, To.index) }
+	val HasMouse = Platform.kind == com.sahur.app.ui.AppPlatform.Kind.DESKTOP || Platform.kind == com.sahur.app.ui.AppPlatform.Kind.WEB
+
+	@Composable
+	fun ReorderableCollectionItemScope.Held(IsHeld: Boolean): Modifier {
+
+		val Lift by animateFloatAsState(if (IsHeld) 1f else 0f, Motion.Fast())
+		val Handle = if (HasMouse) Modifier.draggableHandle(enabled = CanArrange, onDragStopped = { Dropped() }) else Modifier.longPressDraggableHandle(enabled = CanArrange, onDragStopped = { Dropped() })
+		return Handle.graphicsLayer {
+
+			scaleX = 1f + Lift * .03f
+			scaleY = 1f + Lift * .03f
+			alpha = 1f - Lift * .12f
+
+		}
+
 	}
 
 	if (IsNaming) NameDialog(stringResource(Res.string.local_playlist_create), "", { IsNaming = false }) { Name ->
@@ -238,6 +317,7 @@ fun LibraryPage(
 
 					val Orders = buildList {
 
+						if (OwnOrder.isNotEmpty()) add("own" to Res.string.order_mine)
 						add("recent" to Res.string.merged_order_added)
 						add("name" to Res.string.merged_order_title)
 						add("creator" to if (Tab == LibraryTab.PLAYLISTS) Res.string.order_creator else Res.string.merged_order_artist)
@@ -310,34 +390,34 @@ fun LibraryPage(
 					}
 				}
 
-				IsSongs && View == "grid" -> LazyVerticalGrid(GridCells.Adaptive((Appearance.CardSize * .82f).dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Edge, end = Edge, bottom = 32.dp), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+				IsSongs && View == "grid" -> LazyVerticalGrid(GridCells.Adaptive((Appearance.CardSize * .82f).dp), Modifier.fillMaxSize(), GridPlace, contentPadding = PaddingValues(start = Edge, end = Edge, top = 10.dp, bottom = 32.dp), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
 					items(Songs.indices.toList(), key = { (Songs[it].Local?.id ?: "") + "|" + (Songs[it].Online?.id ?: "") }) { Index ->
 
 						val Song = Songs[Index]
-						ArtTile(Song.Track.name, Song.Track.artists.joinToString(", ") { it.name }, Song.CoverUrl, OnMenu = { ShellState.OpenMenu(Song.Track) }) { Actions.Play(Tracks, Index, null) }
+						ReorderableItem(GridDrag, KeyOf(Song)) { IsHeld -> com.sahur.app.ui.design.SongTile(Song.Track, Song.CoverUrl, Held(IsHeld)) { Actions.Play(Tracks, Index, null) } }
 
 					}
 				}
 
-				IsSongs -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Edge - 10.dp, end = Edge - 10.dp, bottom = 32.dp)) {
+				IsSongs -> LazyColumn(Modifier.fillMaxSize(), ListPlace, contentPadding = PaddingValues(start = Edge - 10.dp, end = Edge - 10.dp, bottom = 32.dp)) {
 					itemsIndexed(Songs, key = { _, Song -> (Song.Local?.id ?: "") + "|" + (Song.Online?.id ?: "") }) { Index, Song ->
-						TrackRow(
-							Song.Track, null, Now.Id != null && (Now.Id == Song.Local?.id || Now.Id == Song.Online?.id), Now.IsPlaying, CoverUrl = Song.CoverUrl, IsCompact = View == "compact",
+						ReorderableItem(ListDrag, KeyOf(Song)) { IsHeld -> TrackRow(
+							Song.Track, null, Now.Id != null && (Now.Id == Song.Local?.id || Now.Id == Song.Online?.id), Now.IsPlaying, Held(IsHeld), CoverUrl = Song.CoverUrl, IsCompact = View == "compact",
 							Note = if (Order == "plays") ((Plays[Song.Local?.id] ?: 0) + (Plays[Song.Online?.id] ?: 0)).let { org.jetbrains.compose.resources.pluralStringResource(Res.plurals.count_plays, it, it) } else Song.Online?.addedAt?.let { formatAddedAt(it) }, IsOnDevice = Song.Local != null,
 							OnArtist = Actions::OpenArtist, OnAlbum = { Song.Track.album?.let { Actions.OpenAlbum(it.id, it.name, it.images) } }, OnMenu = { ShellState.OpenMenu(Song.Track) },
-						) { Actions.Play(Tracks, Index, null) }
+						) { Actions.Play(Tracks, Index, null) } }
 					}
 				}
 
-				View == "grid" -> LazyVerticalGrid(GridCells.Adaptive(if (IsWide) Appearance.CardSize.dp else 140.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Edge, end = Edge, bottom = 32.dp), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-					items(Shelves, key = { it.Id }) { Item -> ArtTile(Item.Name, if (Item.IsRound) "" else Item.Creator, Item.ImageUrl, IsRound = Item.IsRound, OnPlay = Item.Play, OnClick = Item.Open) }
+				View == "grid" -> LazyVerticalGrid(GridCells.Adaptive(if (IsWide) Appearance.CardSize.dp else 140.dp), Modifier.fillMaxSize(), GridPlace, contentPadding = PaddingValues(start = Edge, end = Edge, top = 10.dp, bottom = 32.dp), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+					items(Shelves, key = { it.Id }) { Item -> ReorderableItem(GridDrag, Item.Id) { IsHeld -> ArtTile(Item.Name, if (Item.IsRound) "" else Item.Creator, Item.ImageUrl, Held(IsHeld), IsRound = Item.IsRound, OnPlay = Item.Play, PlayId = Item.Id, OnClick = Item.Open) } }
 				}
 
-				else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Edge - 10.dp, end = Edge - 10.dp, bottom = 32.dp)) {
+				else -> LazyColumn(Modifier.fillMaxSize(), ListPlace, contentPadding = PaddingValues(start = Edge - 10.dp, end = Edge - 10.dp, bottom = 32.dp)) {
 					items(Shelves, key = { it.Id }) { Item ->
 
 						val IsCompact = View == "compact"
-						Row(Modifier.fillMaxWidth().height(if (IsCompact) 40.dp else 68.dp).Press(OnClick = Item.Open).padding(horizontal = 10.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+						ReorderableItem(ListDrag, Item.Id) { IsHeld -> Row(Held(IsHeld).fillMaxWidth().height(if (IsCompact) 40.dp else 68.dp).Press(OnClick = Item.Open).padding(horizontal = 10.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
 
 							Art(Item.ImageUrl, Modifier.size(if (IsCompact) 28.dp else 54.dp), Item.IsRound, if (Item.IsRound) Glyphs.Person else Glyphs.Album)
 							Column(Modifier.weight(1.4f)) {
@@ -350,7 +430,7 @@ fun LibraryPage(
 							if (Item.Songs > 0) Text(SongCount(Item.Songs), color = FaintText, style = Type.Meta)
 							Item.Play?.let { IconAction(Glyphs.PlayArrow, stringResource(Res.string.shell_play), Side = 32.dp, Glyph = 15.dp, OnClick = it) }
 
-						}
+						} }
 
 					}
 				}

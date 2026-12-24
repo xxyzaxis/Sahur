@@ -84,14 +84,7 @@ fun DataExportSection() {
         if (result != null) platform.toast(result.getOrElse { failMsg }, long = true)
     }
 
-    Spacer(modifier = Modifier.height(24.dp))
-    Text(
-        stringResource(Res.string.settings_data_export),
-        color = LightText,
-        fontSize = 17.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(bottom = 8.dp)
-    )
+    com.sahur.app.ui.design.SectionHeading(stringResource(Res.string.settings_data_export))
     FlatCard(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = AppShape(12.dp),
@@ -101,8 +94,7 @@ fun DataExportSection() {
             Text(
                 stringResource(Res.string.settings_data_export_desc),
                 color = SecondaryText,
-                fontSize = 12.sp
-            )
+                style = com.sahur.app.ui.design.Type.Meta)
             Spacer(Modifier.height(12.dp))
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -110,14 +102,12 @@ fun DataExportSection() {
             ) {
                 Button(
                     onClick = { export("sahur-data.json") { it.write(NativeEngine.exportData("Sahur").encodeToByteArray()) } },
-                    colors = ButtonDefaults.buttonColors(containerColor = Accent),
-                    modifier = Modifier.weight(1f)
+                    colors = ButtonDefaults.buttonColors(containerColor = Accent)
                 ) {
                     Text(stringResource(Res.string.settings_data_export_button), color = LightText)
                 }
                 OutlinedButton(
-                    onClick = restore,
-                    modifier = Modifier.weight(1f)
+                    onClick = restore
                 ) {
                     Text(stringResource(Res.string.settings_data_restore_button), color = LightText)
                 }
