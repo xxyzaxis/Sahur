@@ -1880,7 +1880,7 @@ class AudioPlayerService private constructor(private val context: Context) : Pla
         val trackId = track.id ?: return null
         val prefs = context.getSharedPreferences("sahur_settings", Context.MODE_PRIVATE)
         if (!prefs.getBoolean("settings_match_local_first", true)) return null
-        val dirs = prefs.getStringSet("local_music_directories", emptySet()).orEmpty()
+        val dirs = prefs.getStringSet("local_music_directories", setOf("phone:music")).orEmpty()
         if (dirs.isEmpty()) return null
 
         val hasUserAlternative = !youtubeIdHint.isNullOrBlank() ||

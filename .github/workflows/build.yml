@@ -11,7 +11,11 @@ on:
         description: Build a single system, to try it
         type: choice
         default: all
-        options: [all, windows, unix, android, ios]
+        options: [all, windows, linux, mac, android, ios]
+      mac:
+        description: Which Macs to ask for
+        type: string
+        default: macos-latest
 
 permissions:
   contents: read
@@ -27,11 +31,11 @@ jobs:
     secrets: inherit
 
   unix:
-    if: inputs.only == 'all' || inputs.only == 'unix'
+    if: contains(fromJSON('["all","linux","mac"]'), inputs.only)
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-latest, macos-15-intel]
+        os: ${{ fromJSON(inputs.only == 'linux' && '["ubuntu-22.04","ubuntu-22.04-arm"]' || format(inputs.only == 'mac' && '["{0}","macos-15-intel"]' || '["ubuntu-22.04","ubuntu-22.04-arm","{0}","macos-15-intel"]', inputs.mac)) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     env:
@@ -123,7 +127,7 @@ jobs:
 
   ios:
     if: inputs.only == 'all' || inputs.only == 'ios'
-    runs-on: macos-latest
+    runs-on: ${{ inputs.mac }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
