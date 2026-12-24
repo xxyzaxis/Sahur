@@ -69,10 +69,13 @@ class AndroidAppShell(context: Context) : AppShell {
     @Composable
     override fun SystemBars(landscape: Boolean) {
         val view = LocalView.current
-        DisposableEffect(landscape) {
+		val IsLight = com.sahur.app.ui.theme.Appearance.CurrentPalette.IsLight
+        DisposableEffect(landscape, IsLight) {
             val window = (view.context as? ComponentActivity)?.window
             val insetsController = window?.let { WindowCompat.getInsetsController(it, view) }
             if (insetsController != null) {
+				insetsController.isAppearanceLightStatusBars = IsLight
+				insetsController.isAppearanceLightNavigationBars = IsLight
                 if (landscape) {
                     insetsController.hide(WindowInsetsCompat.Type.systemBars())
                     insetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE

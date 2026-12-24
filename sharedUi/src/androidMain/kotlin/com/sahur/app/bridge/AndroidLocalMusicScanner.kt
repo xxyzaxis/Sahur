@@ -27,10 +27,9 @@ class AndroidLocalMusicScanner(context: Context) : LocalMusicScanner {
         val totalFileCount = java.util.concurrent.atomic.AtomicInteger(0)
 
         // Extract metadata + optional cover for a single file
-        fun extractTrack(file: DocumentFile, existingTrack: FullTrack?): FullTrack? {
-            val trackId = "local:${file.uri}"
-            val lastModifiedStr = file.lastModified().toString()
-            val name = file.name ?: return null
+        fun extractTrack(uri: android.net.Uri, name: String, lastModified: Long, existingTrack: FullTrack?): FullTrack? {
+            val trackId = "local:$uri"
+            val lastModifiedStr = lastModified.toString()
 
             // Fast path: unchanged existing track with valid cover
             if (existingTrack != null && existingTrack.addedAt == lastModifiedStr && !request.resplit) {
@@ -42,7 +41,7 @@ class AndroidLocalMusicScanner(context: Context) : LocalMusicScanner {
 
             val retriever = android.media.MediaMetadataRetriever()
             return try {
-                retriever.setDataSource(appCtx, file.uri)
+                retriever.setDataSource(appCtx, uri)
                 val title = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_TITLE) ?: name
                 val artist = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_ARTIST) ?: "Unknown Artist"
                 val album = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_ALBUM) ?: "Unknown Album"
@@ -111,7 +110,7 @@ class AndroidLocalMusicScanner(context: Context) : LocalMusicScanner {
         // Process directories in parallel: one coroutine per root directory
         val scanDispatcher = Dispatchers.IO.limitedParallelism(32)
         coroutineScope {
-            request.dirs.map { dirUriStr ->
+            request.dirs.filter { it != "phone:music" }.map { dirUriStr ->
                 async(Dispatchers.IO) {
                     val dirTracks = java.util.Collections.synchronizedList(mutableListOf<FullTrack>())
                     try {
@@ -148,7 +147,7 @@ class AndroidLocalMusicScanner(context: Context) : LocalMusicScanner {
                                         }
                                         val trackId = "local:${file.uri}"
                                         val existing = request.existing[trackId]
-                                        val track = extractTrack(file, existing)
+                                        val track = file.name?.let { extractTrack(file.uri, it, file.lastModified(), existing) }
                                         if (track != null) dirTracks.add(track)
                                     }
                                 }
@@ -169,6 +168,29 @@ class AndroidLocalMusicScanner(context: Context) : LocalMusicScanner {
                 }
             }.awaitAll().forEach { newLocalTracks.addAll(it) }
         }
+		if ("phone:music" !in request.dirs) return newLocalTracks.toList()
+
+		val Columns = arrayOf("_id", "_display_name", "date_modified", "_data")
+		val Known = newLocalTracks.mapNotNull { Track -> Track.id?.let { M3u.pathOf(it) } }.toHashSet()
+		val Found = mutableListOf<Triple<android.net.Uri, String, Long>>()
+
+		runCatching {
+			appCtx.contentResolver.query(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, Columns, "is_music != 0", null, null)?.use { Rows ->
+				while (Rows.moveToNext()) {
+
+					val Path = Rows.getString(3).orEmpty()
+					if (Path in Known || request.excludedFolders.any { LocalFolders.isUnder(Path, it) }) continue
+					Found += Triple(android.content.ContentUris.withAppendedId(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, Rows.getLong(0)), Rows.getString(1) ?: continue, Rows.getLong(2) * 1000)
+
+				}
+			}
+		}
+
+		coroutineScope {
+			Found.chunked(32).map { Part ->
+				async(scanDispatcher) { Part.forEach { (Uri, Name, Changed) -> extractTrack(Uri, Name, Changed, request.existing["local:$Uri"])?.let { newLocalTracks.add(it) } } }
+			}.awaitAll()
+		}
         return newLocalTracks.toList()
     }
 }

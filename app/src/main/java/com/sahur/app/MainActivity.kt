@@ -195,10 +195,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private val requestPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { _: Boolean ->
-        // If denied, the player notification will not be shown on Android 13+.
-    }
+        ActivityResultContracts.RequestMultiplePermissions()
+	) { Granted ->
+		if (Granted.any { (Name, IsGiven) -> IsGiven && Name != android.Manifest.permission.POST_NOTIFICATIONS }) com.sahur.app.bridge.SpotifyRepository.instance?.scanLocalMusic()
+	}
 
     private val intentFlow = kotlinx.coroutines.flow.MutableSharedFlow<String>(extraBufferCapacity = 1)
 
@@ -331,9 +331,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 		ResumeFromWidget(intent)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            requestPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-        }
+		requestPermissionLauncher.launch(
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) arrayOf(android.Manifest.permission.POST_NOTIFICATIONS, android.Manifest.permission.READ_MEDIA_AUDIO)
+			else arrayOf(android.Manifest.permission.READ_EXTERNAL_STORAGE)
+		)
         
         initialDeepLink = extractDeepLink(intent)
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { com.sahur.app.util.AppShortcuts.publish(application) }

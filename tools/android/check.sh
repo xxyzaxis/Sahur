@@ -3,12 +3,14 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 sudo chmod 666 /dev/kvm
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 Tools=$ANDROID_HOME/cmdline-tools/latest/bin
 export PATH="$Tools:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 (yes || true) | sdkmanager --install emulator "system-images;android-34;google_apis;x86_64" > /dev/null
 echo no | avdmanager create avd --force -n phone -k "system-images;android-34;google_apis;x86_64" -d pixel_6
 emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > check/emulator.log 2>&1 &
-adb wait-for-device
+timeout 120 adb wait-for-device
 timeout 300 adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
 adb shell settings put global window_animation_scale 1
 
@@ -30,10 +32,12 @@ Find() {
 	adb shell cat /sdcard/view.xml | python3 -c '
 import re, sys
 import xml.etree.ElementTree as T
-for Node in T.fromstring(sys.stdin.read()).iter("node"):
-	if sys.argv[1].lower() in (Node.get("text", "") + "|" + Node.get("content-desc", "")).lower():
-		Left, Top, Right, Bottom = map(int, re.findall(r"\d+", Node.get("bounds")))
-		if Right > Left and Bottom > Top:
+Nodes = [(Node.get("text", ""), Node.get("content-desc", ""), Node.get("bounds")) for Node in T.fromstring(sys.stdin.read()).iter("node")]
+Wanted = sys.argv[1].lower()
+for Same in (lambda Text: Text.lower() == Wanted, lambda Text: Wanted in Text.lower()):
+	for Text, Label, Bounds in Nodes:
+		Left, Top, Right, Bottom = map(int, re.findall(r"\d+", Bounds))
+		if (Same(Text) or Same(Label)) and Right > Left and Bottom > Top:
 			print((Left + Right) // 2, (Top + Bottom) // 2)
 			sys.exit()
 sys.exit(1)' "$1"

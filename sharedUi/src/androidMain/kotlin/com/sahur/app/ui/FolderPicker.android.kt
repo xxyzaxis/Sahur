@@ -27,4 +27,4 @@ actual fun rememberPickFolder(write: Boolean, onResult: (String?) -> Unit): () -
     return remember(launcher) { { launcher.launch(null) } }
 }
 
-actual fun folderLabel(folder: String): String = Uri.parse(folder).lastPathSegment ?: folder
+actual fun folderLabel(folder: String): String = if (folder == "phone:music") android.os.Build.MODEL else Uri.parse(folder).lastPathSegment ?: folder
