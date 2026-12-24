@@ -1014,6 +1014,9 @@
     <string name="organize_reset">Rétablir l’ordre par défaut</string>
     <string name="play_cover_failed">Lecture impossible pour le moment</string>
     <string name="resume_title">Point de départ des titres</string>
+    <string name="preload_title">Préchargement</string>
+    <string name="preload_songs">Précharger les titres</string>
+    <string name="preload_songs_desc">Les prochains titres sont chargés à l'avance et démarrent aussitôt. En données mobiles, 3 seulement.</string>
     <string name="resume_long">Reprendre les longs titres</string>
     <string name="resume_long_desc">Les mix et podcasts reprennent où vous les avez laissés. Désactivé, tout commence au début.</string>
     <string name="queue_added">Ajouté à la file d'attente</string>

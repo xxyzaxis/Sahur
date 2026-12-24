@@ -519,6 +519,23 @@ fn a_load_can_carry_the_files_replay_gain() {
             album_run: false,
         }
     );
+	let ahead: Command =
+		serde_json::from_str(r#"{"type":"ahead","folder":"/ahead","songs":[{"id":"ytm:a","uri":"https://x/a"}]}"#).unwrap();
+	assert_eq!(
+		ahead,
+		Command::Ahead {
+			folder: "/ahead".into(),
+			songs: vec![ahead::Song {
+				id: "ytm:a".into(),
+				uri: "https://x/a".into(),
+			}],
+		}
+	);
+	let kept = Event::Kept {
+		id: "ytm:a".into(),
+		path: Some("/ahead/1".into()),
+	};
+	assert_eq!(serde_json::to_string(&kept).unwrap(), r#"{"type":"kept","id":"ytm:a","path":"/ahead/1"}"#);
 }
 
 #[test]

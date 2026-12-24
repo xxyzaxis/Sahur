@@ -208,7 +208,7 @@ object WebPlayerBackend : PlayerBackend {
                 next?.playbackRate = speedOf(effects)
                 graph.apply(effects)
             }
-            is EngineCommand.SetFadeMs, EngineCommand.ReopenOutput -> Unit
+            is EngineCommand.Ahead, is EngineCommand.SetFadeMs, EngineCommand.ReopenOutput -> Unit
         }
     }
 

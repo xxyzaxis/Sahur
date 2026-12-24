@@ -1298,6 +1298,9 @@
     <string name="organize_reset">元の順番に戻す</string>
     <string name="play_cover_failed">今は再生できませんでした</string>
     <string name="resume_title">再生の開始位置</string>
+    <string name="preload_title">先読み</string>
+    <string name="preload_songs">曲を先読み</string>
+    <string name="preload_songs_desc">次の曲をあらかじめ読み込み、すぐに再生します。モバイルデータでは3曲のみです。</string>
     <string name="resume_long">長い曲の続きから再生</string>
     <string name="resume_long_desc">ミックスやポッドキャストを前回の続きから再生します。オフなら常に最初からです。</string>
 </resources>

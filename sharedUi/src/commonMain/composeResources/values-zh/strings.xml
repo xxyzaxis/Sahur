@@ -1009,6 +1009,9 @@
     <string name="organize_reset">恢复默认顺序</string>
     <string name="play_cover_failed">暂时无法播放</string>
     <string name="resume_title">歌曲起播位置</string>
+    <string name="preload_title">预加载</string>
+    <string name="preload_songs">预加载歌曲</string>
+    <string name="preload_songs_desc">提前加载接下来的歌曲，切歌即播。使用移动数据时仅 3 首。</string>
     <string name="resume_long">续播长内容</string>
     <string name="resume_long_desc">混音和播客从上次停下处继续。关闭后一律从头开始。</string>
     <string name="queue_added">已加入播放队列</string>

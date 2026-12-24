@@ -2,6 +2,7 @@ package com.sahur.app.dj
 
 import com.sahur.app.bridge.FullTrack
 import com.sahur.app.bridge.SpotifyRepository
+import com.sahur.app.player.AudioSettings
 import com.sahur.app.player.PlayerController
 import com.sahur.app.ui.AppPlatform
 import com.sahur.app.ui.appString
@@ -45,7 +46,7 @@ object DjMoods {
 
 /**
  * Autonomous DJ. You just press the button: the DJ announces a mood (with voice), queues a block of
- * ~5 songs for that mood (favorites and/or suggestions per [DjSettings.autoSource]), and on "next"
+ * 5 to 10 songs (as many as are preloaded) for that mood (favorites and/or suggestions per [DjSettings.autoSource]), and on "next"
  * (button or the DJ icon on the Track screen) it changes mood.
  *
  * Singleton: keeps the session alive so the player icon can advance without re-creating anything.
@@ -114,9 +115,9 @@ object DjAutoController {
     }
 
     /**
-     * Auto-advance: when the last song of the block is about to end, the next mood is queued
-     * automatically (without the user pressing anything). It does not advance while a block is being
-     * prepared/built (avoids overlaps).
+     * Auto-advance: when the last song of the block starts, the next mood is queued, so its songs
+     * are fetched ahead, and announced once it plays. It does not advance while a block is being
+     * built (avoids overlaps).
      */
     private fun startObserver(player: PlayerController) {
         observerJob?.cancel()
@@ -128,11 +129,16 @@ object DjAutoController {
                 val cur = st.currentTrack ?: return@collect
                 val q = st.queue
                 val isLast = q.isNotEmpty() && q.last().id == cur.id
-                val nearEnd = st.durationMs > 0 && st.positionMs >= st.durationMs - 10_000
-                if (isLast && nearEnd && cur.id != advanceGuardId) {
+				if (cur.id != advanceGuardId) {
+
+					_on_mood_start?.invoke()
+					_on_mood_start = null
+
+				}
+                if (isLast && st.durationMs > 0 && st.positionMs > 0 && cur.id != advanceGuardId) {
                     advanceGuardId = cur.id
                     moodIndex++
-                    runSegment(first = false)
+                    runSegment(first = false, IsAhead = true)
                 }
             }
         }
@@ -149,18 +155,22 @@ object DjAutoController {
         segmentJob?.cancel(); segmentJob = null
         observerJob?.cancel(); observerJob = null
         advanceGuardId = null
+		_on_mood_start = null
         _state.value = null
         voiceRef?.stop()
     }
 
-    private fun runSegment(first: Boolean) {
+	private var _on_mood_start: (() -> Unit)? = null
+
+    private fun runSegment(first: Boolean, IsAhead: Boolean = false) {
+		_on_mood_start = null
         val repo = repoRef ?: return
         val platform = platformRef ?: return
         val svc = playerRef ?: return
         // Single-flight: cancel any build in progress; only the latest request counts.
         segmentJob?.cancel()
         // Immediate (synchronous) feedback: the UI sees `preparing` before the async work starts.
-        _state.value = (_state.value ?: State(moodId = "", moodLabel = "", segment = 0)).copy(preparing = true)
+        if (!IsAhead) _state.value = (_state.value ?: State(moodId = "", moodLabel = "", segment = 0)).copy(preparing = true)
         // Reshuffle the order after a full lap, for more variety over time.
         if (moodIndex > 0 && moodIndex % moodOrder.size == 0) moodOrder = DjMoods.MOODS.indices.shuffled()
         val mood = DjMoods.MOODS[moodOrder[moodIndex % moodOrder.size]]
@@ -178,15 +188,21 @@ object DjAutoController {
             if (first) svc.loadPlaylist(tracks, 0) else svc.replaceAutoQueueAfterCurrent(tracks)
             recentTrackIds.addAll(tracks.mapNotNull { it.id })
             while (recentTrackIds.size > 60) recentTrackIds.removeFirst()
-            _state.value = State(mood.id, mood.label(), moodIndex + 1, preparing = false)
+			val Next = State(mood.id, mood.label(), moodIndex + 1, preparing = false)
             // Spoken text uses the VOICE language (separate from app language), from DjPhrases.
             val phrase = DjPhrases.announce(DjSettings.voiceLanguage(platform), mood.id, first)
-            voiceRef?.speak(phrase)
+			val Announce: () -> Unit = {
+
+				_state.value = Next
+				voiceRef?.speak(phrase)
+
+			}
+			if (IsAhead && svc.state.value.currentTrack?.id == advanceGuardId) _on_mood_start = Announce else Announce()
         }
     }
 
     private suspend fun buildSegment(platform: AppPlatform, repo: SpotifyRepository, mood: DjMood): List<FullTrack> {
-        val size = 5
+        val size = AudioSettings(platform.prefs()).SongsAhead(platform.isMetered()).coerceIn(5, 10)
         val source = DjSettings.autoSource(platform)
         val favs = runCatching { favoritesProvider?.invoke() ?: emptyList() }.getOrDefault(emptyList())
         // Shuffle the suggestions so we do not always serve Spotify's first results.
@@ -220,7 +236,7 @@ object DjAutoController {
                 "favorites" -> pickFavs(if (favForMood.size >= 2) favForMood else favs, size)
                 "discover" -> keep(suggestions).take(size)
                 else /* balanced */ -> {
-                    val f = pickFavs(if (favForMood.isNotEmpty()) favForMood else favs, 3)
+                    val f = pickFavs(if (favForMood.isNotEmpty()) favForMood else favs, size * 3 / 5)
                     val s = keep(suggestions).filter { sg -> f.none { it.id == sg.id } }.take(size - f.size)
                     interleave(f, s)
                 }

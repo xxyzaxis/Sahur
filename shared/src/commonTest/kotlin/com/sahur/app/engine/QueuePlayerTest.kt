@@ -122,6 +122,40 @@ class QueuePlayerTest {
 
 	}
 
+	@Test
+	fun `ten songs ahead are fetched and play from their copies`() {
+
+		val Backend = FakeBackend()
+		val Player = QueuePlayer(CoroutineScope(Dispatchers.Unconfined), Backend)
+		var Count = 10
+		Player.AheadFolder = "/ahead"
+		Player.AheadCount = { Count }
+		Player.start()
+		val Songs = (10..40).map { ytm("aaaaaaaaa$it", "Song $it") }
+		Player.playAll(Songs, 0)
+		fun Loaded() = Backend.sent.filterIsInstance<EngineCommand.Load>().last()
+		fun Asked() = Backend.sent.filterIsInstance<EngineCommand.Ahead>().last().songs
+		Backend.incoming.tryEmit(EngineEvent.Ready(Loaded().token))
+
+		assertEquals(Songs.subList(2, 11).map { it.id }, Asked().map { it.id }, "the next one is already streaming")
+
+		Backend.incoming.tryEmit(EngineEvent.Kept("ytm:aaaaaaaaa15", "/ahead/15"))
+		Player.jumpTo(5)
+		assertEquals("/ahead/15", Loaded().uri)
+		Backend.incoming.tryEmit(EngineEvent.Ready(Loaded().token))
+		assertEquals(Songs.subList(5, 16).map { it.id }, Asked().map { it.id })
+		assertEquals("/ahead/15", Asked().first().uri)
+
+		Backend.incoming.tryEmit(EngineEvent.Error(Loaded().token, "open"))
+		assertEquals(5, Player.ui.value.index, "a lost copy is streamed instead of skipped")
+		assertEquals("https://audio.test/aaaaaaaaa15", Loaded().uri)
+
+		Count = 0
+		Player.KeepAhead()
+		assertEquals(emptyList(), Asked())
+
+	}
+
     @Test
     fun `editing the queue does not load the playing song again`() {
         val backend = FakeBackend()

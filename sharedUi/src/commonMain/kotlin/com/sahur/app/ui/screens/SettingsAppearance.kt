@@ -308,6 +308,23 @@ fun PlaybackSection() {
 		}
 	}
 
+	var IsPreloading by remember { mutableStateOf(Store.getBoolean("preload_songs", true)) }
+	var AheadCount by remember { mutableStateOf(Store.getInt("preload_count", 10).toString()) }
+	SettingsGroup(stringResource(Res.string.preload_title)) {
+		SettingSwitchRow(stringResource(Res.string.preload_songs), stringResource(Res.string.preload_songs_desc), IsPreloading) {
+
+			IsPreloading = it
+			Store.putBoolean("preload_songs", it)
+
+		}
+		if (IsPreloading) com.sahur.app.ui.design.Segments(listOf("10", "25", "50").map { it to it }, AheadCount) {
+
+			AheadCount = it
+			Store.putInt("preload_count", it.toInt())
+
+		}
+	}
+
 	if (com.sahur.app.ui.shell.ShellState.CanUseTaskbar) SettingsGroup(stringResource(Res.string.shell_volume)) {
 		SettingSwitchRow(stringResource(Res.string.taskbar_wheel), stringResource(Res.string.taskbar_wheel_desc), com.sahur.app.ui.shell.ShellState.IsTaskbarWheelOn) {
 

@@ -1024,6 +1024,9 @@
     <string name="organize_reset">Przywróć domyślną kolejność</string>
     <string name="play_cover_failed">Nie można tego teraz odtworzyć</string>
     <string name="resume_title">Gdzie zaczynają się utwory</string>
+    <string name="preload_title">Wczytywanie z wyprzedzeniem</string>
+    <string name="preload_songs">Wczytuj utwory wcześniej</string>
+    <string name="preload_songs_desc">Kolejne utwory są pobierane wcześniej i ruszają od razu. Przy danych komórkowych tylko 3.</string>
     <string name="resume_long">Wznawiaj długie nagrania</string>
     <string name="resume_long_desc">Miksy i podcasty ruszają tam, gdzie zostały przerwane. Po wyłączeniu wszystko gra od początku.</string>
     <string name="queue_added">Dodano do kolejki</string>

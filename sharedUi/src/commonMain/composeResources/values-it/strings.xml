@@ -1014,6 +1014,9 @@
     <string name="organize_reset">Ripristina l'ordine predefinito</string>
     <string name="play_cover_failed">Impossibile riprodurlo al momento</string>
     <string name="resume_title">Da dove partono i brani</string>
+    <string name="preload_title">Precaricamento</string>
+    <string name="preload_songs">Precarica i brani</string>
+    <string name="preload_songs_desc">I prossimi brani vengono caricati in anticipo e partono subito. Con i dati mobili, solo 3.</string>
     <string name="resume_long">Riprendi i brani lunghi</string>
     <string name="resume_long_desc">Mix e podcast riprendono da dove li hai lasciati. Se disattivato, tutto parte dall'inizio.</string>
     <string name="queue_added">Aggiunto alla coda</string>

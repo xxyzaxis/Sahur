@@ -1009,6 +1009,9 @@
     <string name="organize_reset">기본 순서로 복원</string>
     <string name="play_cover_failed">지금은 재생할 수 없어요</string>
     <string name="resume_title">곡 시작 위치</string>
+    <string name="preload_title">미리 불러오기</string>
+    <string name="preload_songs">곡 미리 불러오기</string>
+    <string name="preload_songs_desc">다음 곡들을 미리 불러와 바로 재생해요. 모바일 데이터에서는 3곡만 불러와요.</string>
     <string name="resume_long">긴 트랙 이어 듣기</string>
     <string name="resume_long_desc">믹스와 팟캐스트는 멈춘 곳부터 이어서 재생해요. 끄면 모두 처음부터 시작해요.</string>
     <string name="queue_added">재생목록에 추가했어요</string>

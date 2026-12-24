@@ -371,7 +371,7 @@ class EnginePlayerController(
         beforeShuffle = null
     }
 
-    override fun removeCachedStreamUrl(trackId: String) = Unit
+    override fun removeCachedStreamUrl(trackId: String) = player.Forget(trackId)
 
     override fun replaceQueuePreservingCurrent(tracks: List<FullTrack>, keepPlayingId: String?, playOrder: List<FullTrack>?) {
         if (tracks.isEmpty() || keepPlayingId == null || player.ui.value.current?.id != keepPlayingId) return
@@ -483,6 +483,9 @@ class EnginePlayerController(
         val audio = AudioSettings(settings)
         player.previousAlways = { audio.previousAlways() }
 		player.ResumesLongTracks = { settings.getBoolean("resume_long_tracks", false) }
+		player.AheadFolder = platform.cacheDir.child("ahead").fullPath
+		player.AheadCount = { audio.SongsAhead(platform.isMetered()) }
+		scope.launch { listOf("preload_songs", "preload_count").map { settings.changes(it) }.merge().collect { player.KeepAhead() } }
         player.blocked = { Blocklist.current(settings).blocks(it) }
         player.radio = { seed -> if (audio.autoplayRadio()) radioAfter(seed) else emptyList() }
         player.onRadioAdded = { added -> beforeShuffle = beforeShuffle?.plus(added) }

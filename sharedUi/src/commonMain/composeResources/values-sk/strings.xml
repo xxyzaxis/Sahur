@@ -1024,6 +1024,9 @@
     <string name="organize_reset">Obnoviť predvolené poradie</string>
     <string name="play_cover_failed">Teraz sa to nedá prehrať</string>
     <string name="resume_title">Odkiaľ sa skladby začínajú</string>
+    <string name="preload_title">Načítanie vopred</string>
+    <string name="preload_songs">Načítať skladby vopred</string>
+    <string name="preload_songs_desc">Ďalšie skladby sa načítajú vopred a spustia sa hneď. Na mobilných dátach len 3.</string>
     <string name="resume_long">Pokračovať v dlhých nahrávkach</string>
     <string name="resume_long_desc">Mixy a podcasty pokračujú, kde ste skončili. Keď je to vypnuté, všetko sa začína od začiatku.</string>
     <string name="queue_added">Pridané do poradia</string>

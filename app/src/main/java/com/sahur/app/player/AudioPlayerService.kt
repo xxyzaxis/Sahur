@@ -41,6 +41,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.random.Random
@@ -1970,25 +1972,18 @@ class AudioPlayerService private constructor(private val context: Context) : Pla
             prefetchRadioForEndOfQueue(st)
         }
         if (idx != -1 && idx < st.queue.lastIndex) {
-            // The next PREFETCH_AHEAD tracks, not only the next one (4.2): a skip, or two quick ones,
-            // used to land on a track nobody had resolved. Sequential on purpose — the nearest first,
-            // and never a burst of parallel requests at a provider.
-            val ahead = st.queue.subList(idx + 1, minOf(st.queue.size, idx + 1 + PREFETCH_AHEAD))
+            val Count = AudioSettings(platform.prefs()).SongsAhead(platform.isMetered()).coerceAtLeast(1)
+            val ahead = st.queue.subList(idx + 1, minOf(st.queue.size, idx + 1 + Count))
             val pending = ahead.filter { t -> t.id != null && !preResolvedUrls.containsKey(t.id) }
             if (pending.isEmpty()) return
             preBufferingJob?.cancel()
             preBufferingJob = mainScope.launch {
-                for ((i, track) in pending.withIndex()) {
-                    preResolve(track)
-                    // Lyrics only for the very next one: they are for the screen you are about to see.
-                    if (i == 0 && track.id == ahead.first().id) preloadLyrics(track)
-                }
+                if (pending.first().id == ahead.first().id) launch { preloadLyrics(pending.first()) }
+                val Gate = Semaphore(3)
+                pending.forEach { Track -> launch { Gate.withPermit { preResolve(Track) } } }
             }
         }
     }
-
-    /** How many upcoming tracks are resolved ahead of time. */
-    private val PREFETCH_AHEAD = 2
 
     /**
      * Resolves [nextTrack] through the same chain as playTrack and puts it in the stream cache.
@@ -2004,6 +1999,7 @@ class AudioPlayerService private constructor(private val context: Context) : Pla
         val nextIsLocal = TrackRef.isLocal(nextTrackId) ||
             withContext(Dispatchers.IO) {
                 localStreamFor(nextTrack, null) ?: SmartDownloads.streamFor(platform, nextTrack)?.url
+                    ?: com.sahur.app.audio.StreamRouting.cachedUrlFor(context, nextTrackId)
             } != null
 
         if (!nextIsLocal) {

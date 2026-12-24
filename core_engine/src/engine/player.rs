@@ -23,6 +23,7 @@ use std::time::{Duration, Instant};
 
 use crate::env::Env;
 
+use super::ahead::Ahead;
 use super::decode::Decoder;
 use super::effects::{
     self, Chain, Crossfader, EffectsConfig, Level, LevelConfig, Ramp, SilenceSkipper, TrackGains,
@@ -178,6 +179,7 @@ pub(crate) struct Player<E: Env> {
     preloading: Option<Token>,
     warm: VecDeque<Warm>,
     warming: Vec<String>,
+	ahead: Ahead,
     wants_play: bool,
     volume: f32,
     fade_ms: u32,
@@ -201,6 +203,7 @@ impl<E: Env> Player<E> {
         output: Box<dyn AudioOutput>,
     ) -> Self {
         Player {
+			ahead: Ahead::new(events.clone()),
             rx,
             tx,
             events,
@@ -360,6 +363,7 @@ impl<E: Env> Player<E> {
                 self.warming.push(uri.clone());
                 self.open(0, uri, 0, Level::default(), Role::Warm);
             }
+			Msg::Cmd(Command::Ahead { folder, songs }) => self.ahead.keep::<E>(folder.into(), songs),
             Msg::Cmd(Command::ClearNext) => {
                 if let Some(track) = self.next.take() {
                     self.keep_warm(track.uri, track.level, track.decoder);

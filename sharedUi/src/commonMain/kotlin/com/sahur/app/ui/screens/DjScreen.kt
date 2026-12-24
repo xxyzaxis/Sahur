@@ -16,14 +16,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import com.sahur.app.ui.design.FlatCard
@@ -63,7 +66,17 @@ import com.sahur.app.dj.DjEngine
 import com.sahur.app.dj.DjMode
 import com.sahur.app.dj.DjSettings
 import com.sahur.app.player.LocalPlayer
+import com.sahur.app.bridge.effectiveCoverUrl
+import com.sahur.app.ui.IsWideWindow
 import com.sahur.app.ui.LocalAppPlatform
+import com.sahur.app.ui.design.MenuButton
+import com.sahur.app.ui.design.MenuEntry
+import com.sahur.app.ui.design.Space
+import com.sahur.app.ui.pages.PageActions
+import com.sahur.app.ui.pages.RememberNow
+import com.sahur.app.ui.shell.ShellState
+import com.sahur.app.ui.theme.Appearance
+import com.sahur.app.util.foldForSort
 import com.sahur.app.ui.LocalAppServices
 import com.sahur.app.ui.resources.*
 import kotlinx.coroutines.launch
@@ -78,6 +91,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DjScreen(
+	Actions: PageActions,
     spotifyRepo: SpotifyRepository,
     nowPlaying: FullTrack?,
     queue: List<FullTrack>,
@@ -96,6 +110,8 @@ fun DjScreen(
     var isLoading by remember { mutableStateOf(false) }
     var intro by remember { mutableStateOf<String?>(null) }
     var resultTracks by remember { mutableStateOf<List<FullTrack>>(emptyList()) }
+	var Query by remember { mutableStateOf("") }
+	var Order by remember { mutableStateOf("own") }
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
     val mode = remember { DjSettings.mode(platform) }
@@ -202,14 +218,41 @@ fun DjScreen(
         },
         containerColor = androidx.compose.ui.graphics.Color.Transparent
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = com.sahur.app.ui.design.Space.Page)
-                .widthIn(max = 720.dp)
-        ) {
+		val Auto = autoState
+		val Songs = resultTracks.ifEmpty { if (Auto == null) emptyList() else queue }
+		val Now by RememberNow(Actions)
+		val View = Appearance.SongView
+		val IsGrid = View == "grid" && Songs.isNotEmpty()
+		val IsWide = IsWideWindow()
+		val Edge = Space.Page
+		val Side = if (IsGrid) Edge else Edge - 10.dp
+		val Shown = remember(Songs, Query, Order) {
+
+			val Words = Query.foldForSort().split(' ').filter { it.isNotBlank() }
+			val Kept = Songs.filter { Song -> (Song.name + " " + Song.artists.joinToString(" ") { it.name } + " " + Song.album?.name.orEmpty()).foldForSort().let { Text -> Words.all { it in Text } } }
+			when (Order) {
+				"name" -> Kept.sortedBy { it.name.foldForSort() }
+				"creator" -> Kept.sortedBy { it.artists.firstOrNull()?.name.orEmpty().foldForSort() }
+				"length" -> Kept.sortedBy { it.durationMs }
+				else -> Kept
+			}
+
+		}
+
+		fun Start(Index: Int) {
+
+			val At = queue.indexOf(Shown[Index])
+			if (resultTracks.isEmpty() && At >= 0) player.playSpecificTrackInQueue(Shown[Index].id.orEmpty(), queueIndex = At) else Actions.Play(Shown, Index, null)
+
+		}
+
+		LazyVerticalGrid(
+			if (IsGrid) GridCells.Adaptive((Appearance.CardSize * .82f).dp) else GridCells.Fixed(1), Modifier.fillMaxSize().padding(padding),
+			contentPadding = PaddingValues(start = Side, end = Side, bottom = 32.dp), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(if (IsGrid) 22.dp else 0.dp),
+		) {
+
+			item(key = "dj", span = { GridItemSpan(maxLineSpan) }) { Column(Modifier.padding(horizontal = Edge - Side).widthIn(max = 720.dp)) {
+
             Spacer(Modifier.height(8.dp))
             Text(stringResource(Res.string.dj_subtitle), color = SecondaryText, style = com.sahur.app.ui.design.Type.Body)
 			Row(Modifier.clickable { onOpenSettings() }.padding(vertical = 6.dp), Arrangement.spacedBy(8.dp)) {
@@ -252,7 +295,6 @@ fun DjScreen(
 
 			}
 
-			val Auto = autoState
 			Row(Modifier.fillMaxWidth().padding(top = 36.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
 
 				Column(Modifier.weight(1f)) {
@@ -264,7 +306,12 @@ fun DjScreen(
 					)
 
 				}
-				if (Auto == null) com.sahur.app.ui.design.ActionButton(stringResource(Res.string.dj_start), Symbol = Glyphs.PlayArrow) { DjAutoController.start(platform, player, services.djVoice, spotifyRepo, favoritesProvider) }
+				if (Auto == null) com.sahur.app.ui.design.ActionButton(stringResource(Res.string.dj_start), Symbol = Glyphs.PlayArrow) {
+
+					resultTracks = emptyList()
+					DjAutoController.start(platform, player, services.djVoice, spotifyRepo, favoritesProvider)
+
+				}
 				else {
 					com.sahur.app.ui.design.ActionButton(stringResource(Res.string.dj_auto_next), Symbol = Glyphs.SkipNext, IsEnabled = !Auto.preparing) { DjAutoController.next() }
 					com.sahur.app.ui.design.ActionButton(stringResource(Res.string.dj_auto_stop), Symbol = Glyphs.Stop) { DjAutoController.stop() }
@@ -297,33 +344,47 @@ fun DjScreen(
                 Text(msg, color = com.sahur.app.ui.theme.Danger, style = com.sahur.app.ui.design.Type.Body)
             }
 
-            // ── Result: the generated queue, with the currently playing track highlighted ──
-            if (resultTracks.isNotEmpty()) {
-				Row(Modifier.fillMaxWidth().padding(top = 32.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+			} }
 
-					Text(stringResource(Res.string.dj_queue_built, resultTracks.size), color = LightText, style = com.sahur.app.ui.design.Type.Title, modifier = Modifier.weight(1f))
-					com.sahur.app.ui.design.ActionButton(stringResource(Res.string.dj_enqueue), Symbol = Glyphs.QueueMusic, IsEnabled = !isLoading) { onEnqueueTracks(resultTracks) }
+			if (Songs.isNotEmpty()) item(key = "tools", span = { GridItemSpan(maxLineSpan) }) {
+				Column(Modifier.fillMaxWidth().padding(horizontal = Edge - Side).padding(top = 32.dp, bottom = 10.dp), Arrangement.spacedBy(12.dp)) {
 
-				}
-				resultTracks.take(50).forEach { Song ->
+					Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
 
-					val IsNow = nowPlaying?.id != null && Song.id == nowPlaying.id
-					Row(Modifier.fillMaxWidth().height(54.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+						Text(stringResource(Res.string.dj_queue_built, Songs.size), color = LightText, style = com.sahur.app.ui.design.Type.Title, modifier = Modifier.weight(1f))
+						if (resultTracks.isNotEmpty()) com.sahur.app.ui.design.IconAction(Glyphs.QueueMusic, stringResource(Res.string.dj_enqueue), Side = 40.dp, IsEnabled = !isLoading) { onEnqueueTracks(resultTracks) }
+						com.sahur.app.ui.design.IconAction(Glyphs.Shuffle, stringResource(Res.string.merged_shuffle), Side = 40.dp) { Actions.Shuffle(Shown) }
+						com.sahur.app.ui.design.PlayButton(false, stringResource(Res.string.shell_play), 44.dp) { if (Shown.isNotEmpty()) Start(0) }
 
-						com.sahur.app.ui.design.Art(Song.album?.images?.lastOrNull()?.url, Modifier.size(40.dp))
-						Column(Modifier.weight(1f)) {
+					}
+					Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
 
-							Text(Song.name, color = if (IsNow) com.sahur.app.ui.theme.Accent else LightText, style = com.sahur.app.ui.design.Type.Strong, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-							Text(Song.artists.joinToString(", ") { it.name }, color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+						com.sahur.app.ui.design.Field(Query, stringResource(Res.string.library_filter), if (IsWide) Modifier.width(260.dp) else Modifier.weight(1f), Tall = 36.dp) { Query = it }
+						if (IsWide) Spacer(Modifier.weight(1f))
+						MenuButton(Glyphs.Sort, stringResource(Res.string.page_order), listOf("own" to Res.string.order_own, "name" to Res.string.merged_order_title, "creator" to Res.string.merged_order_artist, "length" to Res.string.merged_order_length).map { (Key, Label) ->
+							MenuEntry(stringResource(Label), null, Order == Key) { Order = Key }
+						}, IsActive = Order != "own")
 
-						}
+						val Views = listOf(Triple("grid", Glyphs.Grid, Res.string.view_grid), Triple("compact", Glyphs.ListCompact, Res.string.view_compact), Triple("detailed", Glyphs.Rows, Res.string.view_detailed))
+						MenuButton(Views.firstOrNull { it.first == View }?.second ?: Glyphs.Rows, stringResource(Res.string.view_change), Views.map { (Key, Symbol, Label) ->
+							MenuEntry(stringResource(Label), Symbol, View == Key) { Appearance.SetSongView(Key) }
+						})
 
 					}
 
 				}
-            }
+			}
 
-            Spacer(Modifier.height(32.dp))
-        }
-    }
+			itemsIndexed(Shown, key = { Index, Song -> "$Index|${Song.id}" }) { Index, Song ->
+				if (IsGrid) com.sahur.app.ui.design.SongTile(Song, Song.effectiveCoverUrl()) { Start(Index) }
+				else com.sahur.app.ui.design.TrackRow(
+					Song, null, Now.Id != null && Now.Id == Song.id, Now.IsPlaying, IsCompact = View == "compact", OnArtist = Actions::OpenArtist,
+					OnAlbum = { Song.album?.let { Actions.OpenAlbum(it.id, it.name, it.images) } }, OnMenu = { ShellState.OpenMenu(Song) },
+				) { Start(Index) }
+			}
+
+		}
+
+	}
+
 }

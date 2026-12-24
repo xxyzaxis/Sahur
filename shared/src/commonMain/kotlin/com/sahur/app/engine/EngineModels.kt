@@ -56,6 +56,13 @@ sealed class EngineCommand {
     @SerialName("warm")
     data class Warm(val uri: String) : EngineCommand()
 
+	@Serializable
+	data class Song(val id: String, val uri: String)
+
+	@Serializable
+	@SerialName("ahead")
+	data class Ahead(val folder: String, val songs: List<Song>) : EngineCommand()
+
     @Serializable
     @SerialName("clearNext")
     data object ClearNext : EngineCommand()
@@ -110,6 +117,10 @@ sealed class EngineEvent {
     @Serializable
     @SerialName("preloaded")
     data class Preloaded(val token: Long, val durationMs: Long? = null) : EngineEvent()
+
+	@Serializable
+	@SerialName("kept")
+	data class Kept(val id: String, val path: String? = null) : EngineEvent()
 
     @Serializable
     @SerialName("state")

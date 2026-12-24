@@ -1014,6 +1014,9 @@
     <string name="organize_reset">Standardreihenfolge wiederherstellen</string>
     <string name="play_cover_failed">Das kann gerade nicht abgespielt werden</string>
     <string name="resume_title">Wo Songs beginnen</string>
+    <string name="preload_title">Vorausladen</string>
+    <string name="preload_songs">Titel vorausladen</string>
+    <string name="preload_songs_desc">Die nächsten Titel werden vorab geladen und starten sofort. Mit mobilen Daten nur 3.</string>
     <string name="resume_long">Lange Titel fortsetzen</string>
     <string name="resume_long_desc">Mixe und Podcasts laufen dort weiter, wo du aufgehört hast. Aus: Alles beginnt von vorn.</string>
     <string name="queue_added">Zur Warteschlange hinzugefügt</string>

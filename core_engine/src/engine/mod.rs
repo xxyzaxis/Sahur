@@ -22,6 +22,7 @@
 // `Effect::Play` into a `Load` (and the track after it into a `Preload`, for gapless) — the same
 // split Android has between `PlayerQueue` and ExoPlayer.
 
+pub mod ahead;
 pub mod bpm;
 pub mod decode;
 pub mod effects;
@@ -91,6 +92,10 @@ pub enum Command {
     Warm {
         uri: String,
     },
+	Ahead {
+		folder: String,
+		songs: Vec<ahead::Song>,
+	},
     /// Forget the preloaded track (the queue changed under it).
     ClearNext,
     Play,
@@ -129,6 +134,7 @@ pub enum Event {
         token: Token,
         duration_ms: Option<u64>,
     },
+	Kept { id: String, path: Option<String> },
     State { playing: bool },
     #[serde(rename_all = "camelCase")]
     Position { token: Token, position_ms: u64 },

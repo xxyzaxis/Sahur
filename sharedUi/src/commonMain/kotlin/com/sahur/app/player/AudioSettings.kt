@@ -143,6 +143,14 @@ open class AudioSettings(val prefs: KeyValueStore) {
 
     fun autoplayRadio(): Boolean = prefs.getBoolean(KEY_AUTOPLAY_RADIO, true)
 
+	fun SongsAhead(IsMetered: Boolean): Int {
+
+		if (!prefs.getBoolean("preload_songs", true)) return 0
+		val Count = prefs.getInt("preload_count", 10)
+		return if (IsMetered) minOf(Count, 3) else Count
+
+	}
+
     fun setAutoplayRadio(on: Boolean) = prefs.putBoolean(KEY_AUTOPLAY_RADIO, on)
 
     fun previousAlways(): Boolean = prefs.getBoolean(KEY_PREVIOUS_ALWAYS, false)

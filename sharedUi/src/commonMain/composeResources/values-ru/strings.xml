@@ -1011,6 +1011,9 @@
     <string name="organize_reset">Вернуть как было</string>
     <string name="play_cover_failed">Сейчас не удалось включить</string>
     <string name="resume_title">С какого места играть</string>
+    <string name="preload_title">Предзагрузка</string>
+    <string name="preload_songs">Загружать песни заранее</string>
+    <string name="preload_songs_desc">Следующие песни загружаются заранее и включаются сразу. По мобильной сети — только 3.</string>
     <string name="resume_long">Продолжать длинные треки</string>
     <string name="resume_long_desc">Миксы и подкасты продолжаются с того же места. Если выключено, всё играет с начала.</string>
     <string name="update_cancel">Отмена</string>

@@ -1301,6 +1301,9 @@
     <string name="organize_reset">Restaurar el orden original</string>
     <string name="play_cover_failed">No se pudo reproducir ahora</string>
     <string name="resume_title">Dónde empiezan las canciones</string>
+    <string name="preload_title">Precarga</string>
+    <string name="preload_songs">Precargar canciones</string>
+    <string name="preload_songs_desc">Las próximas canciones se cargan antes, así empiezan al instante. Con datos móviles, solo 3.</string>
     <string name="resume_long">Continuar pistas largas</string>
     <string name="resume_long_desc">Las mezclas y los pódcast siguen donde los dejaste. Desactivado, todo empieza desde el principio.</string>
 </resources>

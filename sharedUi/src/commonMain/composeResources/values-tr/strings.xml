@@ -1009,6 +1009,9 @@
     <string name="organize_reset">Varsayılan sırayı geri yükle</string>
     <string name="play_cover_failed">Şu anda çalınamadı</string>
     <string name="resume_title">Şarkıların başlangıcı</string>
+    <string name="preload_title">Önceden yükleme</string>
+    <string name="preload_songs">Şarkıları önceden yükle</string>
+    <string name="preload_songs_desc">Sıradaki şarkılar önceden yüklenir ve hemen başlar. Mobil veride yalnızca 3.</string>
     <string name="resume_long">Uzun parçalara devam et</string>
     <string name="resume_long_desc">Miksler ve podcast'ler kaldığın yerden devam eder. Kapalıyken her şey baştan başlar.</string>
     <string name="queue_added">Sıraya eklendi</string>

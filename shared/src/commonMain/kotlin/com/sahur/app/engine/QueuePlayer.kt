@@ -17,7 +17,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -285,6 +288,7 @@ class QueuePlayer(
             engineRunning = true
             // Set before the engine was there to take them.
             effects?.let { backend.send(EngineCommand.SetEffects(it)) }
+            launch { KeepAhead() }
             backend.events().collect { onEvent(it) }
         }
     }
@@ -709,7 +713,7 @@ class QueuePlayer(
     private fun load(index: Int, startMs: Long, isAutoRetry: Boolean = false) {
         val track = tracks.getOrNull(index) ?: return
         val trackId = track.id
-        if (isAutoRetry) _streams.remove(trackId)
+        if (isAutoRetry && trackId != null) Forget(trackId)
         if (_resumedAt.value?.first != trackId) {
             _resumedAt.value = null
         }
@@ -759,6 +763,7 @@ class QueuePlayer(
     }
 
     private fun preloadNext() {
+		KeepAhead()
         // Nothing behind an audition: the engine would move on into it when the audition ends.
         if (stopAtTrackEnd || auditioning) return
         val index = upcomingIndex()
@@ -829,9 +834,17 @@ class QueuePlayer(
             }
             is EngineEvent.Error -> if (event.token == currentToken) {
                 finishListening(completed = false, errored = true)
-                _streams.remove(tracks.getOrNull(state.index)?.id)
-                failed(event.message)
+				val Id = tracks.getOrNull(state.index)?.id
+				val IsCopyBroken = Id in _kept
+				if (Id != null) Forget(Id)
+				if (IsCopyBroken) load(state.index, state.positionMs) else failed(event.message)
             }
+			is EngineEvent.Kept -> {
+
+				val Asked = _asked.remove(event.id)
+				if (event.path == null) _kept.remove(event.id) else if (Asked != null) _kept[event.id] = Asked.copy(url = event.path)
+
+			}
             is EngineEvent.Loading, is EngineEvent.Preloaded -> Unit
         }
     }
@@ -916,9 +929,10 @@ class QueuePlayer(
 
 		val Id = track.id ?: return null
 		if (hint != null) {
-			_streams.remove(Id)
+			Forget(Id)
 			return resolver.resolve(track, localCopy, hint)
 		}
+		_kept[Id]?.let { return it }
 
 		val Now = com.sahur.app.platform.currentTimeMillis()
 		_streams.entries.removeAll { Now - it.value.first > 900_000 }
@@ -927,6 +941,89 @@ class QueuePlayer(
 		val Audio = Pending.second.await()
 		if (Audio == null) _streams.remove(Id)
 		return Audio
+
+	}
+
+	private val _asked = HashMap<String, StreamResolver.Stream>()
+	private val _kept = HashMap<String, StreamResolver.Stream>()
+	private var _ahead_job: Job? = null
+	private var _is_keeping = true
+
+	var AheadFolder: String? = null
+	var AheadCount: () -> Int = { 0 }
+
+	fun Forget(Id: String) {
+
+		_streams.remove(Id)
+		_asked.remove(Id)
+		_kept.remove(Id)
+
+	}
+
+	fun KeepAhead() {
+
+		val Folder = AheadFolder ?: return
+		if (!engineRunning || auditioning) return
+
+		_ahead_job?.cancel()
+		val Count = AheadCount()
+		if (Count <= 0) {
+
+			if (_is_keeping) backend.send(EngineCommand.Ahead(Folder, emptyList()))
+			_is_keeping = false
+			_asked.clear()
+			_kept.clear()
+			return
+
+		}
+
+		_is_keeping = true
+		val IsLoaded = currentToken != 0L
+		val Order = if (state.repeat == "all") (0 until tracks.size).map { (state.index + it) % tracks.size } else (state.index until tracks.size).toList()
+		val Upcoming = Order.mapIndexedNotNull { Place, Index ->
+
+			tracks.getOrNull(Index)?.takeIf { it.id != null && !isLong(it) && (Place == 0 || !blocked(it)) }
+
+		}.distinctBy { it.id }.take(Count + 1)
+		val Streamed = if (IsLoaded) Upcoming.take(2).mapNotNull { it.id }.filter { it !in _asked } else emptyList()
+		val Found = Upcoming.map { _kept[it.id] ?: _asked[it.id]?.takeIf { _ -> it.id in _streams } }.toMutableList()
+		val Gate = Semaphore(3)
+
+		fun Send() {
+
+			val Songs = Upcoming.zip(Found).mapNotNull { (Track, Audio) ->
+
+				val Id = Track.id.orEmpty()
+				if (Audio == null || Id in Streamed && Id !in _kept) return@mapNotNull null
+				if (Id !in _kept) _asked[Id] = Audio
+				EngineCommand.Song(Id, Audio.url)
+
+			}
+			backend.send(EngineCommand.Ahead(Folder, Songs))
+
+		}
+
+		Send()
+		_ahead_job = scope.launch {
+
+			Upcoming.forEachIndexed { Place, Track ->
+
+				if (Found[Place] == null) launch {
+
+					for (Wait in listOf(0L, 5_000L, 20_000L)) {
+
+						delay(Wait)
+						Found[Place] = Gate.withPermit { resolve(Track) } ?: continue
+						if (Track.id !in Streamed) Send()
+						break
+
+					}
+
+				}
+
+			}
+
+		}
 
 	}
 

@@ -622,6 +622,7 @@ fun SahurApp(
                     // currentTrack and playerState are read through their State, so the DJ sees the
                     // song and queue of the moment it is asked, not of when the screen opened.
                     com.sahur.app.ui.screens.DjScreen(
+						Actions,
                         spotifyRepo = spotifyRepo,
                         nowPlaying = currentTrack,
                         queue = playerState.queue,

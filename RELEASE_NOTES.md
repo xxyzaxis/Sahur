@@ -1,4 +1,4 @@
-- Now for Linux too: one small launcher downloads, installs and updates it, like on Windows. The Android, Mac and iPhone versions join this release one by one as each is ready; [the download page](https://github.com/xxyzaxis/Sahur#-installing) has the links.
-- A new phone app: a mini player you can swipe to skip and pull up to open, a full-screen player you pull down to close, swiping the cover to change songs, and swiping a song to add it to the queue.
-- Home screen widgets on Android and iPhone.
-- 11 new languages: German, French, Portuguese, Italian, Polish, Ukrainian, Czech, Slovak, Turkish, Korean and Chinese, in the app and the launcher.
+- Songs coming up are now fetched ahead, 10 of them by default, so skipping starts them right away. Turn it off, or choose 25 or 50, in Settings → Playback. On mobile data it is only 3.
+- The app gets your last queue ready when it opens, so the first press of play is quick too.
+- The DJ's list has everything Liked Songs has: filter, sorting, grid or list, shuffle, hearts and song menus.
+- The automatic DJ lines up as many as 10 songs per mood and gets the next mood ready while the last song plays.
