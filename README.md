@@ -24,7 +24,7 @@ signed with a paid certificate, so SmartScreen asks once: *More info → Run any
 | File | What it is |
 | --- | --- |
 | `Sahur-<version>-windows-x86_64-setup.exe` | The installer. The app updates itself from here on. |
-| `Sahur-<version>-windows-x86_64-portable.zip` | Unzip and run. Its data goes to the same place as the installed app's. |
+| `Sahur.exe` | Start here. A small launcher that downloads the newest version, installs it and keeps it up to date. |
 
 The Android, Linux, macOS, iOS and web code is still in the repository and builds from source.
 

@@ -6,6 +6,7 @@
 - Ignore a song or an artist for 15 minutes, 1 hour, 1 day, or until you turn it back on.
 - Like and ignore buttons right on the covers, and a Home button beside the search.
 - Smoother: covers lift, buttons pop, and sections slide in. Turn it off in Settings, Appearance.
+- One small Sahur.exe that downloads, installs, updates and opens the app.
 
 ## Better
 - When a song has no lyrics, every other source is tried too.

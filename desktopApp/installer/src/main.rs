@@ -10,7 +10,7 @@ fn main() {
 	use std::path::PathBuf;
 
 	use sahur_installer::payload::Payload;
-	use sahur_installer::{args, Failure};
+	use sahur_installer::{args, folder, online, Failure};
 	use windows::core::w;
 	use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS};
 	use windows::Win32::System::Com::{CoInitializeEx, COINIT_APARTMENTTHREADED};
@@ -41,7 +41,7 @@ fn main() {
 
 	system::log(&format!("started with {:?}", std::env::args().skip(1).collect::<Vec<_>>()));
 
-	let args = args::parse(std::env::args().skip(1)).unwrap_or_else(|message| stop(&message, 3));
+	let mut args = args::parse(std::env::args().skip(1)).unwrap_or_else(|message| stop(&message, 3));
 	let exe = std::env::current_exe().unwrap_or_else(|e| stop(&format!("The installer cannot find itself: {e}"), 1));
 	let payload = Payload::open(&exe).unwrap_or_else(|_| stop("This installer is damaged. Download it again.", 1));
 	let _ = std::env::set_current_dir(std::env::temp_dir());
@@ -56,12 +56,38 @@ fn main() {
 		let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
 	}
 
-	let is_uninstall = args.uninstall || payload.is_none();
+	let is_uninstaller = exe.file_name().is_some_and(|name| name.eq_ignore_ascii_case("uninstall.exe")) || exe.with_file_name("sahur-install.json").exists();
+	let is_uninstall = args.uninstall || payload.is_none() && is_uninstaller;
 	let (existing, options) = system::read_existing();
+	let mut release = None;
+
+	if payload.is_none() && !is_uninstall {
+		let installed = existing.as_deref().and_then(folder::manifest).map(|manifest| manifest.version);
+
+		match online::latest() {
+			Ok(found) if installed.as_deref().is_none_or(|installed| online::is_newer(&found.version, installed)) => release = Some(found),
+			answer => {
+				let Some(folder) = existing.as_deref() else {
+					stop(&answer.err().unwrap_or_default(), 1);
+				};
+
+				system::log(&format!("nothing newer to install: {:?}", answer.err()));
+
+				if !is_silent || args.launch {
+					system::launch(folder).unwrap_or_else(|message| stop(&message, 1));
+				}
+
+				std::process::exit(0);
+			}
+		}
+
+		args.update |= installed.is_some();
+	}
+
 	let default = PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_default()).join("Programs\\Sahur");
 	let chosen = args.dir.clone().or_else(|| existing.clone()).unwrap_or(default);
 	let launches = args.launch || args.update;
-	let mut setup = system::Setup { args, exe, payload, existing, options, moved: None };
+	let mut setup = system::Setup { args, exe, payload, release, existing, options, moved: None };
 
 	if !is_silent {
 		if wry::webview_version().is_ok() {

@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 
 use sahur_installer::args::Args;
 use sahur_installer::folder;
+use sahur_installer::online::{self, Release};
 use sahur_installer::payload::Payload;
 use sahur_installer::Failure;
 use windows::core::{Interface, GUID, HRESULT, PCWSTR, PWSTR};
@@ -45,6 +46,7 @@ pub struct Setup {
 	pub args: Args,
 	pub exe: PathBuf,
 	pub payload: Option<Payload>,
+	pub release: Option<Release>,
 	pub existing: Option<PathBuf>,
 	pub options: Options,
 	pub moved: Option<PathBuf>,
@@ -237,6 +239,27 @@ fn close_app(target: &Path) -> Result<(), String> {
 }
 
 pub fn install(setup: &mut Setup, chosen: &Path, options: Options, progress: &mut dyn FnMut(&str, f64) -> bool) -> Result<PathBuf, Failure> {
+	let Some(release) = setup.release.clone().filter(|_| setup.payload.is_none()) else {
+		return place(setup, chosen, options, progress);
+	};
+
+	folder::choose(chosen)?;
+	let file = std::env::temp_dir().join(format!("sahur-{}-{}.exe", release.version, std::process::id()));
+	log(&format!("downloading {}", release.version));
+
+	let total = release.size.max(1) as f64;
+	let done = online::download(&release, &file, &mut |count| progress("Downloading", count as f64 / total * 60.0)).and_then(|()| {
+		setup.payload = Payload::open(&file).map_err(|e| format!("The download cannot be read: {e}"))?;
+		place(setup, chosen, options, &mut |stage, percent| progress(stage, 60.0 + percent * 0.4))
+	});
+
+	setup.payload = None;
+	let _ = fs::remove_file(&file);
+
+	done
+}
+
+fn place(setup: &mut Setup, chosen: &Path, options: Options, progress: &mut dyn FnMut(&str, f64) -> bool) -> Result<PathBuf, Failure> {
 	let Some(payload) = setup.payload.as_mut() else {
 		return Err(Failure::Message("This copy holds no app to install. Download the installer again.".to_string()));
 	};

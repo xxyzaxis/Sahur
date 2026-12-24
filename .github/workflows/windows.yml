@@ -169,12 +169,37 @@ jobs:
           if ((Test-Path "$dir\Sahur.exe") -or (Test-Path $key) -or (Test-Path $links[1])) { throw "the uninstall left something behind" }
           if (-not (Test-Path "$env:APPDATA\Sahur")) { throw "the uninstall deleted the user's data" }
           Get-Content "$env:TEMP\sahur-setup.log"
-      - name: Make the portable package
-        shell: bash
+      - name: Check the launcher
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ""
         run: |
-          set -euo pipefail
-          cd desktopApp/build/compose/binaries/main/app
-          7z a -tzip "$GITHUB_WORKSPACE/release-out/Sahur-$VER-windows-x86_64-portable.zip" Sahur > /dev/null
+          $ErrorActionPreference = "Stop"
+          $dir = "$env:LOCALAPPDATA\Programs\Sahur"
+          Copy-Item desktopApp/installer/target/release/sahur-setup.exe release-out/Sahur.exe
+          $launcher = "$PWD/release-out/Sahur.exe"
+
+          foreach ($options in @("--silent"), @("--silent", "--launch")) {
+            $p = Start-Process $launcher -ArgumentList $options -PassThru
+            $null = $p.Handle
+            if (-not $p.WaitForExit(300000) -or $p.ExitCode) { Get-Content "$env:TEMP\sahur-setup.log" -Tail 20; throw "the launcher failed with $options" }
+            "installed $((Get-Content "$dir\sahur-install.json" | ConvertFrom-Json).version)"
+          }
+          Start-Sleep 15
+          $window = Get-Process Sahur -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Path -like "$dir\*" } | Select-Object -First 1
+          if (-not $window) { throw "the launcher did not open the installed app" }
+
+          (Get-Content "$dir\sahur-install.json" -Raw) -replace '"version": "[^"]+"', '"version": "0.0.1"' | Set-Content "$dir\sahur-install.json"
+          $ui = Start-Process $launcher -PassThru
+          Start-Sleep 6
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $i = [Drawing.Bitmap]::new($b.Width, $b.Height)
+          [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size)
+          $i.Save("$PWD/check/launcher.png")
+          if (-not $ui.WaitForExit(180000) -or $ui.ExitCode) { Get-Content "$env:TEMP\sahur-setup.log" -Tail 20; throw "the launcher did not update an old version" }
+          "updated to $((Get-Content "$dir\sahur-install.json" | ConvertFrom-Json).version)"
+          Get-Content "$env:TEMP\sahur-setup.log" -Tail 12
       - uses: actions/upload-artifact@v7
         with:
           name: sahur-windows

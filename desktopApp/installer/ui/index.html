@@ -421,7 +421,7 @@
 				const isSame = message.installed === message.version;
 				get("start").textContent = !message.installed ? "Install" : isSame ? "Reinstall" : "Update";
 				get("summary").textContent = !message.installed
-					? `A music player for Windows. It takes ${Math.round(message.size / 1048576)} MB.`
+					? message.online ? `A music player for Windows. The download is ${Math.round(message.size / 1048576)} MB.` : `A music player for Windows. It takes ${Math.round(message.size / 1048576)} MB.`
 					: isSame ? `Version ${message.version} is already here. Reinstalling keeps your data.` : `Version ${message.installed} is installed and ${message.version} is ready.`;
 				show(mode, mode === "uninstall" ? 1 : .34, 0);
 				return;

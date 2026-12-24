@@ -111,10 +111,11 @@ pub fn open(setup: Setup, chosen: PathBuf, is_uninstall: bool) -> Setup {
 	let start = json!({
 		"type": "start",
 		"mode": if is_uninstall { "uninstall" } else if setup.args.update { "update" } else { "install" },
-		"version": setup.payload.as_ref().map(|payload| payload.version.clone()),
+		"version": setup.payload.as_ref().map(|payload| payload.version.clone()).or_else(|| setup.release.as_ref().map(|release| release.version.clone())),
+		"online": setup.payload.is_none(),
 		"installed": setup.existing.as_deref().and_then(folder::manifest).map(|manifest| manifest.version),
 		"folder": folder::choose(&chosen).unwrap_or_else(|_| chosen.clone()),
-		"size": setup.payload.as_ref().map(|payload| payload.unpacked),
+		"size": setup.payload.as_ref().map(|payload| payload.unpacked).or_else(|| setup.release.as_ref().map(|release| release.size)),
 		"desktop": setup.options.desktop,
 		"startMenu": setup.options.start_menu,
 		"startup": setup.options.startup,
