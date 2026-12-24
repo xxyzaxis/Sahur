@@ -1,4 +1,4 @@
-- A new installer and updater: smaller, cleaner, in English and Russian, in light and dark. A sun crosses the sky as the download goes, with its speed and the time left.
+- A new installer and updater with a sunrise: the sky warms from night to dawn, the sun rises behind a sound wave that moves to a beat, and the wave fills as it installs. In English and Russian, in light and dark, with the speed and the time left.
 - Space always plays and pauses. Before, it could minimize the window again after you had used the minimize button.
 - Click the song's name to open its album, or the playlist it is playing from. Click the cover for the full player.
 - Every artist is a link of their own, and links underline when you point at them.

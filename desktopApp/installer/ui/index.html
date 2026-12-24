@@ -211,6 +211,7 @@
 		let part = 0;
 		let shown = 0;
 		let glow = 0;
+		let dawn = .1;
 		let samples = [];
 		let isFrameAsked = false;
 
@@ -225,8 +226,17 @@
 		get("shut").ariaLabel = say("close");
 
 		const pen = get("scene").getContext("2d");
-		const tone = name => getComputedStyle(document.documentElement).getPropertyValue("--" + name).trim();
-		const arc = at => [104 + 352 * at, 150 - Math.sin(Math.PI * at) * 98];
+		const isLight = () => matchMedia("(prefers-color-scheme: light)").matches;
+		const blend = (from, to, amount) => from.map((value, index) => Math.round(value + (to[index] - value) * amount));
+		const ink = (color, alpha = 1) => `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`;
+		const stars = Array.from({ length: 34 }, (_, index) => {
+			const spread = value => { const wave = Math.sin(value * 127.1 + 11.7) * 43758.5453; return wave - Math.floor(wave); };
+			return [14 + spread(index) * 532, 40 + spread(index + 60) * 78, .5 + spread(index + 120) * .8, spread(index + 180) * 6.3];
+		});
+		const shape = Array.from({ length: 81 }, (_, index) => {
+			const from = Math.abs(index - 40) / 40;
+			return (.34 + .66 * Math.abs(Math.sin(index * .83) * Math.cos(index * .31 + .6))) * (1 - from * from * .55);
+		});
 
 		function paint(now) {
 			isFrameAsked = false;
@@ -238,142 +248,126 @@
 				board.height = Math.round(196 * scale);
 			}
 
-			const time = isStill ? 0 : now / 1000;
-			const isBusy = screen === "checking" || screen === "progress";
-			const isQuiet = screen === "uninstall" || screen === "failed" || mode === "uninstall";
-			const isDone = screen === "finished" && mode !== "uninstall";
-			const accent = screen === "failed" ? tone("warning") : isQuiet ? tone("muted") : tone("accent");
-			const goal = isBusy || isDone ? 1 : .35;
+			const time = isStill ? .12 : now / 1000;
+			const isRemoving = mode === "uninstall";
+			const isFailed = screen === "failed";
+			const isBusy = screen === "progress";
+			const isDone = screen === "finished" && !isRemoving;
+			const isDay = isLight();
 
-			shown += (part - shown) * (isStill ? 1 : .09);
-			glow += (goal - glow) * (isStill ? 1 : .06);
+			const played = isDone ? 1 : isRemoving ? (screen === "finished" ? 0 : 1 - part) : isBusy ? part : 0;
+			const height = isFailed ? .12 : isRemoving ? (screen === "finished" ? 0 : 1 - part) : isDone ? 1 : isBusy ? .2 + part * .8 : .2;
+			const volume = isFailed || isRemoving && screen === "finished" ? .1 : isBusy || isDone ? 1 : screen === "checking" ? .6 : .5;
+			const ease = isStill ? 1 : .08;
+
+			shown += (played - shown) * ease;
+			dawn += (height - dawn) * (isStill ? 1 : .05);
+			glow += (volume - glow) * ease;
+
+			const beats = time * 1.8;
+			const pulse = Math.exp(-(beats % 1) * 4.2) * (Math.floor(beats) % 4 === 0 ? 1 : .68) * glow;
+			const horizon = 140;
+			const [middle, radius] = [280, 47 + pulse * 2.4];
+			const sunY = horizon + 52 - dawn * 88;
+
+			const night = isDay ? [[229, 231, 242], [240, 236, 243]] : [[13, 13, 20], [27, 20, 34]];
+			const morning = isDay ? [[250, 226, 219], [255, 190, 160]] : [[45, 20, 46], [214, 70, 66]];
+			const top = blend(night[0], morning[0], dawn * .85);
+			const low = blend(night[1], morning[1], isFailed ? 0 : dawn * .8);
+			const sun = isFailed ? (isDay ? [150, 150, 160] : [104, 102, 112]) : blend([232, 54, 66], isDay ? [255, 122, 72] : [255, 140, 84], dawn * .75);
+			const lit = isFailed ? [150, 148, 158] : isDay ? [217, 47, 58] : [255, 77, 87];
+			const quiet = isDay ? [255, 255, 255] : [255, 255, 255];
 
 			pen.setTransform(scale, 0, 0, scale, 0, 0);
-			pen.clearRect(0, 0, 560, 196);
 
-			const [middle, high, wide] = [280, 640, 512];
-			const rim = pen.createRadialGradient(middle, high, wide - 6, middle, high, wide + 46);
-			rim.addColorStop(0, accent + "38");
-			rim.addColorStop(1, accent + "00");
-			pen.globalAlpha = isQuiet ? .35 : .55 + glow * .45;
-			pen.fillStyle = rim;
-			pen.fillRect(0, 0, 560, 196);
-			pen.globalAlpha = 1;
+			const sky = pen.createLinearGradient(0, 0, 0, horizon);
+			sky.addColorStop(0, ink(top));
+			sky.addColorStop(1, ink(low));
+			pen.fillStyle = sky;
+			pen.fillRect(0, 0, 560, horizon);
 
-			pen.beginPath();
-			pen.arc(middle, high, wide, 0, Math.PI * 2);
-			pen.fillStyle = tone("land");
-			pen.fill();
-
-			const sunAt = isDone ? .5 : screen === "checking" ? .06 : Math.max(.04, Math.min(1, shown));
-			const [sunX, sunY] = arc(sunAt);
-			const plain = tone("dot");
-
-			for (let row = 0; row < 7; row++) {
-				for (let column = -34; column <= 34; column++) {
-					const angle = -Math.PI / 2 + column * .0168;
-					const beat = Math.sin(column * .42 + time * 2.6) * .5 + Math.sin(column * .17 - time * 1.7) * .32 + Math.sin(column * .9 + time * 4.1) * .18;
-					const tall = (.34 + .5 * Math.abs(beat)) * 7 * (.45 + glow * .55);
-					const away = wide - 9 - row * 8.4;
-					const x = middle + Math.cos(angle) * away;
-					const y = high + Math.sin(angle) * away;
-					const near = Math.max(0, 1 - Math.abs(x - sunX) / 92);
-					const isLit = 7 - row <= 0 ? false : row < tall;
-
-					if (y > 200) {
-						continue;
-					}
-
-					pen.beginPath();
-					pen.arc(x, y, isLit ? 1.75 : 1.1, 0, Math.PI * 2);
-					pen.fillStyle = isLit && !isQuiet && (isDone || x <= sunX + 4 || near > .5) ? accent : plain;
-					pen.globalAlpha = isLit ? (isQuiet ? .55 : .5 + near * .5) : .34;
-					pen.fill();
-				}
-			}
-
-			pen.globalAlpha = 1;
-
-			for (let step = 0; step <= 76; step++) {
-				const [x, y] = arc(step / 76);
-				pen.beginPath();
-				pen.arc(x, y, .8, 0, Math.PI * 2);
-				pen.fillStyle = tone("muted");
-				pen.globalAlpha = .6;
-				pen.fill();
-			}
-
-			const trace = (from, to, alpha) => {
-				pen.beginPath();
-
-				for (let step = 0; step <= 60; step++) {
-					pen.lineTo(...arc(from + (to - from) * step / 60));
-				}
-
-				pen.lineWidth = 2.25;
-				pen.lineCap = "round";
-				pen.strokeStyle = accent;
-				pen.globalAlpha = alpha;
-				pen.stroke();
-			};
-
-			if (isDone) {
-				trace(0, 1, 1);
-			} else if (screen === "checking" || (screen === "progress" && mode === "uninstall")) {
-				const head = time * .5 % 1.3;
-
-				for (let step = 0; step < 14; step++) {
-					const from = head - .3 + step * .021;
-
-					if (from >= 0 && from + .021 <= 1) {
-						trace(from, from + .021, (step + 1) / 14);
-					}
-				}
-			} else if (shown > .005 && screen === "progress") {
-				trace(0, shown, 1);
-			}
-
-			for (const at of [0, 1]) {
-				const [x, y] = arc(at);
-				const isReached = isDone || at === 0 && !isQuiet || shown > .99;
-
-				for (const [size, alpha, shade] of [[7, .2, isReached ? accent : tone("muted")], [3.5, 1, isReached ? accent : tone("muted")], [1.5, 1, tone("land")]]) {
+			if (!isDay) {
+				for (const [x, y, size, turn] of stars) {
 					pen.beginPath();
 					pen.arc(x, y, size, 0, Math.PI * 2);
-					pen.globalAlpha = alpha;
-					pen.fillStyle = shade;
+					pen.fillStyle = ink([255, 255, 255], Math.max(0, 1 - dawn * 1.25) * (.35 + .3 * Math.sin(time * 1.4 + turn)));
 					pen.fill();
 				}
 			}
 
-			const isTravelling = screen === "progress" && mode !== "uninstall";
-			const isSunHere = isTravelling || isDone || screen === "install" || screen === "options" || screen === "uninstall" || screen === "failed";
+			pen.save();
+			pen.beginPath();
+			pen.rect(0, 0, 560, horizon);
+			pen.clip();
 
-			if (isSunHere) {
-				const size = (isDone ? 15 : 9) * (1 + (isBusy || isDone ? Math.sin(time * 3.2) * .05 : 0));
+			const halo = pen.createRadialGradient(middle, sunY, radius * .7, middle, sunY, 250 + pulse * 30);
+			const warmth = (isFailed ? .12 : .52) * Math.min(1, .3 + dawn * 1.6);
 
-				for (const [grow, alpha] of [[3.1, .1], [2.05, .18]]) {
+			for (let stop = 0; stop <= 8; stop++) {
+				halo.addColorStop(stop / 8, ink(sun, warmth * (1 - stop / 8) ** 2.4));
+			}
+
+			pen.fillStyle = halo;
+			pen.fillRect(0, 0, 560, horizon);
+
+			if (!isFailed) {
+				for (let ring = 0; ring < 3; ring++) {
+					const age = (beats % 1 + ring) / 3;
 					pen.beginPath();
-					pen.arc(sunX, sunY, size * grow, 0, Math.PI * 2);
-					pen.globalAlpha = alpha;
-					pen.fillStyle = accent;
-					pen.fill();
+					pen.arc(middle, sunY, radius + 6 + age * 96, 0, Math.PI * 2);
+					pen.lineWidth = 1.5;
+					pen.strokeStyle = ink(isDay ? lit : [255, 190, 160], (1 - age) ** 2 * .34 * glow);
+					pen.stroke();
 				}
+			}
 
-				pen.globalAlpha = 1;
+			const face = pen.createLinearGradient(0, sunY - radius, 0, sunY + radius);
+			face.addColorStop(0, ink(blend(sun, [255, 205, 140], isFailed ? 0 : dawn * .55)));
+			face.addColorStop(1, ink(sun));
+			pen.beginPath();
+			pen.arc(middle, sunY, radius, 0, Math.PI * 2);
+			pen.fillStyle = face;
+			pen.fill();
+			pen.restore();
+
+			const water = pen.createLinearGradient(0, horizon, 0, 196);
+			water.addColorStop(0, ink(blend(low, isDay ? [255, 255, 255] : [8, 8, 12], isDay ? .35 : .55)));
+			water.addColorStop(1, ink(isDay ? [255, 255, 255] : [28, 28, 30]));
+			pen.fillStyle = water;
+			pen.fillRect(0, horizon, 560, 56);
+
+			for (let bar = 0; bar < 4; bar++) {
+				const wide = (74 - bar * 15) * (.55 + dawn * .45) * (1 + Math.sin(time * 2.3 + bar * 1.7) * .09 + pulse * .16);
 				pen.beginPath();
-				pen.arc(sunX, sunY, size + 3, 0, Math.PI * 2);
-				pen.fillStyle = tone("sky");
-				pen.fill();
-				pen.beginPath();
-				pen.arc(sunX, sunY, size, 0, Math.PI * 2);
-				pen.fillStyle = accent;
+				pen.roundRect(middle - wide, horizon + 27 + bar * 7.5, wide * 2, 3, 1.5);
+				pen.fillStyle = ink(sun, (.5 - bar * .1) * (isFailed ? .3 : .35 + dawn * .65));
 				pen.fill();
 			}
 
-			pen.globalAlpha = 1;
+			const sweep = time * .55 % 1.25;
 
-			if (!isStill && (isBusy || isDone || Math.abs(part - shown) > .002 || Math.abs(goal - glow) > .01)) {
+			shape.forEach((tall, index) => {
+				const x = 38 + index * 6.05;
+				const at = index / 80;
+				const swing = .5 + .5 * Math.sin(index * .47 + time * 3.1) * Math.cos(index * .19 - time * 1.9);
+				const kick = pulse * (1 - Math.abs(index - 40) / 70);
+				const size = Math.max(3, 40 * tall * (.2 + glow * (.28 + swing * .34 + kick * .42)));
+				const isPlayed = at <= shown + .002 && shown > .004;
+				const flash = screen === "checking" ? Math.max(0, 1 - Math.abs(at - sweep + .12) / .12) : 0;
+				const rest = isDay ? blend(low, [60, 40, 60], .34) : blend(low, quiet, .3);
+				const color = isPlayed ? (isDay ? lit : [255, 246, 240]) : flash > 0 ? blend(rest, isDay ? lit : [255, 246, 240], flash) : rest;
+
+				pen.fillStyle = ink(color, isPlayed ? 1 : .55 + flash * .45);
+				pen.beginPath();
+				pen.roundRect(x, horizon - size, 3.4, size, 1.7);
+				pen.fill();
+				pen.fillStyle = ink(color, isPlayed ? .26 : .13);
+				pen.beginPath();
+				pen.roundRect(x, horizon + 3, 3.4, size * .42, 1.7);
+				pen.fill();
+			});
+
+			if (!isStill && (screen !== "failed" || Math.abs(height - dawn) > .004)) {
 				ask();
 			}
 		}
@@ -517,7 +511,7 @@
 			}
 
 			const isOffline = message.type === "offline";
-			part = .06;
+			part = 0;
 			get("trouble").textContent = say(isOffline ? "offline" : mode === "uninstall" ? "noRemove" : mode === "update" ? "noUpdate" : "noInstall");
 			get("reason").textContent = isOffline ? say("offlineDetail") : message.message.replace(/ \(os error -?\d+\)/g, "");
 			get("retry").dataset.check = isOffline ? "yes" : "";
