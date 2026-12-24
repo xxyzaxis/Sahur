@@ -12,7 +12,7 @@ if [ "$(uname -s)" = Linux ]; then
 	Target=$HOME/.local/opt/Sahur
 	Program=$Target/bin/Sahur
 	Data=$HOME/.local/share/sahur
-	Shot() { import -window root "check/$1.png" || true; }
+	Shot() { import -window root "check/$1.png" && [ "$(identify -format %k "check/$1.png")" -gt 200 ]; }
 else
 	Launcher=$PWD/desktopApp/installer/target/release/sahur-setup
 	Target=/Applications/Sahur.app
@@ -21,13 +21,13 @@ else
 	Shot() { screencapture -x "check/$1.png" || true; }
 fi
 
-Fail() { echo "[check-unix] $1" >&2; tail -40 "$Log" >&2 || true; Shot failed; exit 1; }
+Fail() { echo "[check-unix] $1" >&2; tail -40 "$Log" >&2 || true; Shot failed || true; exit 1; }
 Running() { pgrep -f "$Program" > /dev/null; }
 Wait() { for _ in $(seq 60); do Running && return 0; sleep .5; done; Fail "the app did not start"; }
 
 "$Launcher" "--file=$Pack" & Window=$!
 sleep 8
-Shot launcher
+Shot launcher || Fail "the launcher window is empty"
 kill -0 $Window 2> /dev/null || Fail "the launcher window closed by itself"
 pkill -f -- "--file=$Pack" || true
 sleep 2
@@ -36,7 +36,7 @@ sleep 2
 Wait
 sleep 15
 Running || Fail "the app closed by itself"
-Shot app
+Shot app || Fail "the app's window is empty"
 [ -f "$Target/sahur-install.json" ] || Fail "nothing is installed in $Target"
 
 sed -i.old "s/\"version\": \"$Version\"/\"version\": \"0.0.1\"/" "$Target/sahur-install.json"
