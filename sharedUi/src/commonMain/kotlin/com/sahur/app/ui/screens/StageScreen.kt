@@ -1,5 +1,6 @@
 package com.sahur.app.ui.screens
 
+import com.sahur.app.ui.shell.OpenSource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
@@ -107,11 +108,8 @@ fun StageScreen(Host: ShellHost, IsQueueFirst: Boolean, OnMenu: (FullTrack) -> U
 
 						Column(Modifier.weight(1f)) {
 
-							Text(Current.name, color = LightText, style = Type.Display, maxLines = 1, overflow = TextOverflow.Ellipsis)
-							Text(
-								Current.artists.joinToString(", ") { it.name }, color = SecondaryText, style = Type.Heading, maxLines = 1, overflow = TextOverflow.Ellipsis,
-								modifier = Modifier.Fade { Current.artists.firstOrNull()?.id?.takeIf { it.isNotBlank() }?.let { Host.navigate(Screen.ArtistDetail(it)) } },
-							)
+							com.sahur.app.ui.design.LinkText(Current.name, LightText, Type.Display) { Host.OpenSource(Current) }
+							com.sahur.app.ui.design.Artists(Current, { Host.navigate(Screen.ArtistDetail(it)) }, Style = Type.Heading)
 
 						}
 						IconAction(if (IsSaved) Glyphs.Favorite else Glyphs.FavoriteBorder, stringResource(Res.string.shell_like), IsActive = IsSaved) { Scope.launch { TrackFavorites.toggle(Folder, Current) } }

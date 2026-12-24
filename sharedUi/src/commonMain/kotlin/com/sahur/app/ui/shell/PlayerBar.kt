@@ -136,8 +136,28 @@ fun TransportRow(Player: PlayerController, IsLarge: Boolean = false) {
 
 }
 
+fun ShellHost.OpenSource(Song: FullTrack) {
+
+	val Album = Song.album
+	if (Album != null && Album.id.isNotBlank()) return navigate(Screen.AlbumDetail(Album.id, Album.name, Album.images))
+
+	val VideoId = com.sahur.app.bridge.TrackRef.youtubeVideoIdOf(Song.id)
+	val YouTubeAlbum = if (VideoId == null) null else ytmRepo.favorites.firstOrNull { it.videoId == VideoId }?.albumId
+	if (YouTubeAlbum != null) return navigate(Screen.YtmAlbumDetail(YouTubeAlbum, ""))
+
+	val Context = player.queueContext
+	val Id = Context?.id.orEmpty()
+	when {
+		Id.startsWith("liked:") && ShellState.GoLiked != null -> ShellState.GoLiked?.invoke()
+		Id.startsWith("playlist:") -> navigate(Screen.PlaylistDetail(Id.removePrefix("playlist:"), Context?.label.orEmpty(), emptyList()))
+		Id.startsWith("album:") -> navigate(Screen.AlbumDetail(Id.removePrefix("album:"), Context?.label.orEmpty(), emptyList()))
+		else -> Song.artists.firstOrNull()?.id?.takeIf { it.isNotBlank() && VideoId == null }?.let { navigate(Screen.ArtistDetail(it)) } ?: Song.id?.let { navigate(Screen.TrackDetail(it)) }
+	}
+
+}
+
 @Composable
-fun NowIdentity(Song: FullTrack, Side: Int, OnOpen: () -> Unit, OnArtist: (String) -> Unit, modifier: Modifier = Modifier) {
+fun NowIdentity(Song: FullTrack, Side: Int, OnOpen: () -> Unit, OnArtist: (String) -> Unit, modifier: Modifier = Modifier, OnTitle: () -> Unit = OnOpen) {
 
 	AnimatedContent(
 		Song, modifier, contentKey = { it.id },
@@ -148,11 +168,8 @@ fun NowIdentity(Song: FullTrack, Side: Int, OnOpen: () -> Unit, OnArtist: (Strin
 			Art(Shown.effectiveCoverUrl(), Modifier.size(Side.dp).Fade(OnClick = OnOpen))
 			Column(Modifier.weight(1f, fill = false)) {
 
-				Text(Shown.name, color = LightText, style = Type.Strong, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.Fade(OnClick = OnOpen))
-				Text(
-					Shown.artists.joinToString(", ") { it.name }, color = SecondaryText, style = Type.Meta, maxLines = 1, overflow = TextOverflow.Ellipsis,
-					modifier = Modifier.Fade { Shown.artists.firstOrNull()?.id?.takeIf { it.isNotBlank() }?.let(OnArtist) },
-				)
+				com.sahur.app.ui.design.LinkText(Shown.name, LightText, Type.Strong, OnClick = OnTitle)
+				com.sahur.app.ui.design.Artists(Shown, OnArtist)
 
 			}
 
@@ -185,7 +202,7 @@ fun PlayerBar(Host: ShellHost, OnMenu: (FullTrack) -> Unit) {
 
 			Row(Modifier.weight(1f), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
 
-				NowIdentity(Current, 48, { Current.id?.let { Host.navigate(Screen.TrackDetail(it)) } }, { Host.navigate(Screen.ArtistDetail(it)) }, Modifier.weight(1f, fill = false))
+				NowIdentity(Current, 48, { Current.id?.let { Host.navigate(Screen.TrackDetail(it)) } }, { Host.navigate(Screen.ArtistDetail(it)) }, Modifier.weight(1f, fill = false)) { Host.OpenSource(Current) }
 				IconAction(if (IsSaved) Glyphs.Favorite else Glyphs.FavoriteBorder, stringResource(Res.string.shell_like), Side = 32.dp, Glyph = IconSize.Small, IsActive = IsSaved) { Scope.launch { TrackFavorites.toggle(Folder, Current) } }
 				IconAction(Glyphs.MoreHoriz, stringResource(Res.string.shell_more), Side = 32.dp, Glyph = IconSize.Small) { OnMenu(Current) }
 

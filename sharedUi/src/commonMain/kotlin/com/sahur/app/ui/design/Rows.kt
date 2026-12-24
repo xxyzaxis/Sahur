@@ -1,5 +1,6 @@
 package com.sahur.app.ui.design
 
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
@@ -197,14 +198,30 @@ fun TrackRow(
 }
 
 @Composable
-private fun Artists(Song: FullTrack, OnArtist: ((String) -> Unit)?) {
+fun LinkText(Label: String, Ink: Color, Style: androidx.compose.ui.text.TextStyle, modifier: Modifier = Modifier, Lines: Int = 1, OnClick: (() -> Unit)?) {
 
-	val First = Song.artists.firstOrNull()?.id?.takeIf { it.isNotBlank() }
+	val Source = remember { MutableInteractionSource() }
+	val IsHovered by Source.collectIsHoveredAsState()
+	val Shade by androidx.compose.animation.animateColorAsState(if (IsHovered && OnClick != null) LightText else Ink, Motion.Fast())
+
 	Text(
-		Song.artists.joinToString(", ") { it.name }, color = SecondaryText, style = Type.Meta, maxLines = 1, overflow = TextOverflow.Ellipsis,
-		modifier = if (OnArtist != null && First != null) Modifier.Fade { OnArtist(First) } else Modifier,
+		Label, color = Shade, style = Style, maxLines = Lines, overflow = TextOverflow.Ellipsis,
+		textDecoration = if (IsHovered && OnClick != null) androidx.compose.ui.text.style.TextDecoration.Underline else null,
+		modifier = if (OnClick == null) modifier else modifier.focusProperties { canFocus = com.sahur.app.ui.shell.ShellState.IsKeyboardUsed }.combinedClickable(Source, null, onClick = OnClick).pointerHoverIcon(PointerIcon.Hand),
 	)
 
+}
+
+@Composable
+fun Artists(Song: FullTrack, OnArtist: ((String) -> Unit)?, modifier: Modifier = Modifier, Style: androidx.compose.ui.text.TextStyle = Type.Meta) {
+	Row(modifier) {
+		Song.artists.forEachIndexed { Index, Item ->
+
+			LinkText(Item.name, SecondaryText, Style, if (Index == Song.artists.lastIndex) Modifier.weight(1f, fill = false) else Modifier, OnClick = if (OnArtist == null || Item.id.isBlank()) null else ({ OnArtist(Item.id) }))
+			if (Index < Song.artists.lastIndex) Text(", ", color = SecondaryText, style = Style, maxLines = 1)
+
+		}
+	}
 }
 
 @OptIn(ExperimentalFoundationApi::class)

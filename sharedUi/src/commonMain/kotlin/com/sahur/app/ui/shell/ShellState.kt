@@ -33,6 +33,7 @@ object ShellState {
 	val Scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main)
 	var LoadingTile by mutableStateOf<String?>(null)
 	var GoHome by mutableStateOf<(() -> Unit)?>(null)
+	var GoLiked: (() -> Unit)? = null
 	var IsHome by mutableStateOf(false)
 	var CanFloat by mutableStateOf(false)
 	var IsFloating by mutableStateOf(false)
@@ -124,10 +125,25 @@ object ShellState {
 
 	}
 
+	private var _is_space_held = false
+
 	fun HandleKey(Event: KeyEvent): Boolean {
 
+		val IsPlainSpace = Event.key == Key.Spacebar && !Event.isCtrlPressed && !Event.isAltPressed && !Event.isMetaPressed
+
+		if (IsPlainSpace && Event.type == KeyEventType.KeyUp && _is_space_held) {
+			_is_space_held = false
+			return true
+		}
 		if (Event.type != KeyEventType.KeyDown) return false
-		if (Event.key == Key.Tab) IsKeyboardUsed = true
+		if (IsPlainSpace && !IsTyping() && !IsKeyboardUsed) {
+
+			if (!_is_space_held) Player?.togglePlayPause()
+			_is_space_held = true
+			return true
+
+		}
+		if (Event.key == Key.Tab && !Event.isAltPressed && !Event.isCtrlPressed) IsKeyboardUsed = true
 		if (!Event.isCtrlPressed && !Event.isMetaPressed) return false
 
 		when (Event.key) {

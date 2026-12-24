@@ -191,8 +191,8 @@ private fun NowView(Host: ShellHost, Song: FullTrack, OnMenu: (FullTrack) -> Uni
 
 			Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
 
-				Text(Song.name, color = LightText, style = Type.Title, maxLines = 2, overflow = TextOverflow.Ellipsis)
-				Text(Song.artists.joinToString(", ") { it.name }, color = SecondaryText, style = Type.Body, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.Fade { Artist?.id?.takeIf { it.isNotBlank() }?.let { Host.navigate(Screen.ArtistDetail(it)) } })
+				com.sahur.app.ui.design.LinkText(Song.name, LightText, Type.Title, Lines = 2) { Host.OpenSource(Song) }
+				com.sahur.app.ui.design.Artists(Song, { Host.navigate(Screen.ArtistDetail(it)) }, Style = Type.Body)
 
 			}
 			IconAction(Glyphs.MoreHoriz, stringResource(Res.string.shell_more), Side = 30.dp) { OnMenu(Song) }

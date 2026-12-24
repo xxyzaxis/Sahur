@@ -70,6 +70,7 @@ fun WideShell(
 		ShellState.IsOverlay = IsOverlay
 		ShellState.IsStageOpen = IsStage
 		ShellState.GoHome = { OnRoot(Screen.Home) }
+		ShellState.GoLiked = { OnLibrary(com.sahur.app.ui.screens.LibraryTab.TRACKS) }
 		ShellState.IsHome = CurrentScreen == Screen.Home
 
 	}

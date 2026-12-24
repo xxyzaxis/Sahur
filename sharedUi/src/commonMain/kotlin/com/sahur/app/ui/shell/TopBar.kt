@@ -1,5 +1,6 @@
 package com.sahur.app.ui.shell
 
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -66,7 +67,7 @@ fun TopBar(Window: WindowActions) {
 
 		Box(
 			Modifier.width(46.dp).fillMaxHeight().background(if (!IsHovered) Color.Transparent else if (Kind == 2) Color(0xFFC42B1C) else LightText.copy(alpha = .08f))
-				.hoverable(Source).clickable(Source, null, role = Role.Button, onClick = OnClick).semantics { contentDescription = Label },
+				.hoverable(Source).focusProperties { canFocus = false }.clickable(Source, null, role = Role.Button, onClick = OnClick).semantics { contentDescription = Label },
 			contentAlignment = Alignment.Center,
 		) {
 			Canvas(Modifier.size(10.dp)) {
