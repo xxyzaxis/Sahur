@@ -19,7 +19,7 @@ App=$("$Build/aapt2" dump packagename check/app.apk)
 sudo apt-get install -y ffmpeg > /dev/null
 for Item in "Static Bloom:The Low Tides:steelblue:220" "Second Sunrise:Juno Reyes:seagreen:330" "Copper Wire:Mira Voss:darkgoldenrod:440"; do
 	IFS=: read -r Name Artist Color Pitch <<< "$Item"
-	ffmpeg -v error -y -f lavfi -i "sine=frequency=$Pitch:duration=90" -f lavfi -i "color=$Color:s=600x600:d=1" -map 0 -map 1 -frames:v 1 -c:a libmp3lame -c:v mjpeg -disposition:v attached_pic -metadata title="$Name" -metadata artist="$Artist" -metadata album="$Name" "/tmp/$Name.mp3"
+	ffmpeg -v error -y -f lavfi -i "sine=frequency=$Pitch:duration=90" -f lavfi -i "color=$Color:s=600x600:d=1" -map 0 -map 1 -c:a libmp3lame -c:v mjpeg -disposition:v attached_pic -metadata title="$Name" -metadata artist="$Artist" -metadata album="$Name" "/tmp/$Name.mp3"
 	adb push "/tmp/$Name.mp3" /sdcard/Music/ > /dev/null
 done
 adb shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null || true
@@ -32,10 +32,12 @@ Find() {
 	adb shell cat /sdcard/view.xml | python3 -c '
 import re, sys
 import xml.etree.ElementTree as T
-for Node in T.fromstring(sys.stdin.read()).iter("node"):
-	if sys.argv[1].lower() in (Node.get("text", "") + "|" + Node.get("content-desc", "")).lower():
-		Left, Top, Right, Bottom = map(int, re.findall(r"\d+", Node.get("bounds")))
-		if Right > Left and Bottom > Top:
+Nodes = [(Node.get("text", ""), Node.get("content-desc", ""), Node.get("bounds")) for Node in T.fromstring(sys.stdin.read()).iter("node")]
+Wanted = sys.argv[1].lower()
+for Same in (lambda Text: Text.lower() == Wanted, lambda Text: Wanted in Text.lower()):
+	for Text, Label, Bounds in Nodes:
+		Left, Top, Right, Bottom = map(int, re.findall(r"\d+", Bounds))
+		if (Same(Text) or Same(Label)) and Right > Left and Bottom > Top:
 			print((Left + Right) // 2, (Top + Bottom) // 2)
 			sys.exit()
 sys.exit(1)' "$1"
@@ -85,10 +87,11 @@ Shot 8-settings
 Tap General 4 || true
 if Tap "Add to home screen" 4; then
 	Shot 9-widget-asked
-	Tap "Add automatically" 4 || Tap "Add to home" 4 || Tap "Add" 4 || true
+	Tap "Add to home screen" 4 || true
 	adb shell input keyevent HOME
 	sleep 6
 	Shot 10-widget
+	if Place=$(Find "Next"); then adb shell input tap $Place; sleep 5; Shot 12-widget-next; fi
 	adb shell cmd statusbar expand-notifications
 	sleep 2
 	Shot 11-notification
