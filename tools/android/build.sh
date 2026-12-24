@@ -3,6 +3,11 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 mkdir -p release-out check
 
+sudo apt-get update > /dev/null
+sudo apt-get install -y libclang-dev > /dev/null
+LIBCLANG_PATH=$(dirname "$(find /usr/lib/llvm-*/lib -name "libclang*.so*" | sort -V | tail -1)")
+export LIBCLANG_PATH
+
 Version=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
 {
 	echo "default_web_client_id=${DEFAULT_WEB_CLIENT_ID:-}"

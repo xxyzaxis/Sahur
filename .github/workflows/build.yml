@@ -7,20 +7,27 @@ on:
         description: Publish the build as a release
         type: boolean
         default: false
+      only:
+        description: Build a single system, to try it
+        type: choice
+        default: all
+        options: [all, windows, unix, android, ios]
 
 permissions:
   contents: read
 
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ github.ref }}-${{ inputs.only }}
   cancel-in-progress: true
 
 jobs:
   windows:
+    if: inputs.only == 'all' || inputs.only == 'windows'
     uses: ./.github/workflows/windows.yml
     secrets: inherit
 
   unix:
+    if: inputs.only == 'all' || inputs.only == 'unix'
     strategy:
       fail-fast: false
       matrix:
@@ -71,6 +78,7 @@ jobs:
           if-no-files-found: ignore
 
   android:
+    if: inputs.only == 'all' || inputs.only == 'android'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
@@ -114,6 +122,7 @@ jobs:
           if-no-files-found: ignore
 
   ios:
+    if: inputs.only == 'all' || inputs.only == 'ios'
     runs-on: macos-latest
     timeout-minutes: 90
     steps:
