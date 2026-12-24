@@ -17,7 +17,7 @@ jobs:
           path: out
       - run: |
           sudo apt-get update > /dev/null
-          sudo apt-get install -y libwebkit2gtk-4.1-0 xvfb openbox imagemagick x11-utils x11-xserver-utils ffmpeg xdotool libgl1-mesa-dri > /dev/null
+          sudo apt-get install -y libwebkit2gtk-4.1-0 xvfb openbox imagemagick x11-utils x11-xserver-utils ffmpeg xdotool gdb x11-apps libgl1-mesa-dri > /dev/null
           Xvfb :9 -screen 0 1600x1000x24 -s 0 > /dev/null 2>&1 &
           sleep 2
           DISPLAY=:9 openbox > /dev/null 2>&1 &
@@ -25,18 +25,16 @@ jobs:
           echo "LIBGL_ALWAYS_SOFTWARE=1" >> "$GITHUB_ENV"
       - run: |
           chmod +x out/Sahur-linux-x86_64
-          pgrep -af 'Xvfb|openbox' || true
-          out/Sahur-linux-x86_64 --file=$PWD/$(ls out/*.pack) > run.log 2>&1 &
-          for i in 1 2 3 4; do
-            sleep 4
-            import -window root p$i.png; identify -format '%f %k\n' p$i.png
-            ffmpeg -v error -y -f x11grab -video_size 1600x1000 -i :9 -frames:v 1 f$i.png; identify -format '%f %k\n' f$i.png
-          done
-          xwininfo -root -tree | head -30
-          xset q | tail -12
-          cat run.log /tmp/sahur-setup.log
-          ldd out/Sahur-linux-x86_64 || true
-          pgrep -af sahur
+          P=$PWD/$(ls out/*.pack)
+          xclock & sleep 2; import -window root 0clock.png; identify -format '%f %k\n' 0clock.png
+          out/Sahur-linux-x86_64 --file=$P > run.log 2>&1 &
+          sleep 9
+          sudo gdb -p $(pgrep -x window) -batch -ex "bt 40" 2>/dev/null | grep '^#' | cut -c1-170
+          ps -ef | grep -i webkit | head -5
+          sleep 25; import -window root 1late.png; identify -format '%f %k\n' 1late.png
+          pkill -x window; sleep 1
+          out/Sahur-linux-x86_64 --file=$P --silent --launch; sleep 20; import -window root 2app.png; identify -format '%f %k\n' 2app.png
+          xwininfo -root -tree | grep -i sahur
       - if: always()
         uses: actions/upload-artifact@v7
         with:
