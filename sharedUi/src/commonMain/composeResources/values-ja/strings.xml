@@ -1265,8 +1265,8 @@
     <string name="drop_here">曲をドロップで再生、フォルダーで追加</string>
     <string name="drop_added">フォルダーを追加しました</string>
     <string name="drop_nothing">曲が見つかりませんでした</string>
-    <string name="taskbar_wheel">タスクバーでスクロール</string>
-    <string name="taskbar_wheel_desc">タスクバーのСахурにポインターを合わせてホイールを回すと音量が変わります。</string>
+    <string name="taskbar_wheel">タスクバーから操作</string>
+    <string name="taskbar_wheel_desc">タスクバーのСахурにポインターを合わせ、ホイールを回すと音量、押すと再生と一時停止ができます。</string>
     <string name="update_private">更新はまだ公開されていません</string>
     <string name="hash_title">Spotifyとの接続</string>
     <string name="hash_count">リクエストキー %2$d 件中 %1$d 件が準備完了</string>

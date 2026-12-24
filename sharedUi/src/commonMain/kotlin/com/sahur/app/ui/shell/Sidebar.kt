@@ -1,5 +1,7 @@
 package com.sahur.app.ui.shell
 
+import org.jetbrains.compose.resources.painterResource
+import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.drawWithContent
@@ -134,7 +136,7 @@ fun Sidebar(
 
 		if (ShellState.Window == null) Row(Modifier.fillMaxWidth().height(36.dp).padding(start = 9.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
 
-			SunMark(24.dp)
+			Image(painterResource(Res.drawable.logo), null, Modifier.size(24.dp))
 			if (Width > 120.dp) {
 
 				Text(stringResource(Res.string.app_name), color = LightText, style = Type.Title, maxLines = 1, modifier = Modifier.weight(1f))

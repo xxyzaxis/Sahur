@@ -363,7 +363,7 @@ fun main(args: Array<String>) {
 				com.sahur.app.ui.shell.ShellState.CanUseTaskbar = com.sahur.app.engine.WindowStyle.IsWindows
 				com.sahur.app.ui.shell.ShellState.IsTaskbarWheelOn = appPlatform.prefs().getBoolean("taskbar_wheel", true)
 				com.sahur.app.engine.WindowStyle.ListenToTaskbar { Turn ->
-					scope.launch { controller.SetVolume(((controller.Volume?.value ?: 1f) + Turn / 120f * .05f).coerceIn(0f, 1f)) }
+					scope.launch { if (Turn == Int.MAX_VALUE) controller.togglePlayPause() else controller.SetVolume(((controller.Volume?.value ?: 1f) + Turn / 120f * .05f).coerceIn(0f, 1f)) }
 				}
 
 			}

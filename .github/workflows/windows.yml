@@ -69,6 +69,32 @@ jobs:
             Start-Sleep 10
             $window.Refresh()
             "run ${run}: idle CPU $([math]::Round(($window.TotalProcessorTime.TotalMilliseconds - $before) / 100, 2))% of one core, private memory $([int]($window.PrivateMemorySize64 / 1MB)) MB, working set $([int]($window.WorkingSet64 / 1MB)) MB"
+            if ($run -eq 4) {
+              try {
+                Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms
+                Add-Type 'using System;using System.Runtime.InteropServices;public class Mouse{[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint x,uint y,int d,UIntPtr e);}'
+                $settings = "$env:APPDATA\Sahur\settings\sahur_settings.json"
+                $volume = { if (Test-Path $settings) { (Get-Content $settings -Raw | ConvertFrom-Json).player_volume } }
+                $bar = [Windows.Automation.AutomationElement]::RootElement.FindFirst("Children", (New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ClassNameProperty, "Shell_TrayWnd")))
+                $buttons = $bar.FindAll("Descendants", (New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::Button)))
+                $ours = $buttons | Where-Object { $_.Current.AutomationId -match "sahur" -or $_.Current.Name -match "^\u0421\u0430\u0445\u0443\u0440" } | Select-Object -First 1
+                "taskbar button: '$($ours.Current.Name)' id '$($ours.Current.AutomationId)'"
+                $r = $ours.Current.BoundingRectangle
+                [Windows.Forms.Cursor]::Position = New-Object Drawing.Point ([int]($r.X + $r.Width / 2)), ([int]($r.Y + $r.Height / 2))
+                Start-Sleep 2
+                $first = & $volume
+                1..4 | ForEach-Object { [Mouse]::mouse_event(0x800, 0, 0, -120, [UIntPtr]::Zero); Start-Sleep -Milliseconds 120 }
+                Start-Sleep 2
+                "taskbar scroll: volume '$first' became '$(& $volume)'"
+                $count = @(Get-Process Sahur).Count
+                [Mouse]::mouse_event(0x20, 0, 0, 0, [UIntPtr]::Zero)
+                Start-Sleep -Milliseconds 80
+                [Mouse]::mouse_event(0x40, 0, 0, 0, [UIntPtr]::Zero)
+                Start-Sleep 2
+                "taskbar middle click: $count then $(@(Get-Process Sahur).Count) processes, window still open $(-not $window.HasExited)"
+                [Windows.Forms.Cursor]::Position = New-Object Drawing.Point 300, 300
+              } catch { "taskbar check could not run: $_" }
+            }
             $window.CloseMainWindow() | Out-Null
             if (-not $window.WaitForExit(30000)) { throw "the app did not close" }
             Get-Process Sahur -ErrorAction SilentlyContinue | Wait-Process -Timeout 20

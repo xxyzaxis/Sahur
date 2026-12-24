@@ -16,7 +16,7 @@ fn is_ours(name: &str, id: &str) -> bool {
 #[cfg(windows)]
 mod watch {
     use super::{is_ours, ENABLED};
-    use std::sync::atomic::Ordering;
+    use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::mpsc::{channel, Receiver, Sender};
     use std::sync::{Mutex, OnceLock};
     use std::time::Duration;
@@ -26,10 +26,11 @@ mod watch {
     use windows::Win32::UI::Accessibility::{CUIAutomation, IUIAutomation, IUIAutomationElement};
     use windows::Win32::UI::WindowsAndMessaging::{
         CallNextHookEx, GetAncestor, GetClassNameW, GetCursorPos, GetMessageW, PostThreadMessageW, SetWindowsHookExW,
-        UnhookWindowsHookEx, WindowFromPoint, GA_ROOT, MSG, MSLLHOOKSTRUCT, WH_MOUSE_LL, WM_MOUSEWHEEL, WM_QUIT,
+        UnhookWindowsHookEx, WindowFromPoint, GA_ROOT, MSG, MSLLHOOKSTRUCT, WH_MOUSE_LL, WM_MBUTTONDOWN, WM_MBUTTONUP, WM_MOUSEWHEEL, WM_QUIT,
     };
 
     static BUTTON: Mutex<Option<RECT>> = Mutex::new(None);
+    static IS_PRESSED: AtomicBool = AtomicBool::new(false);
     static TURNS: OnceLock<Sender<i32>> = OnceLock::new();
 
     fn holds(area: &RECT, at: &POINT) -> bool {
@@ -37,13 +38,27 @@ mod watch {
     }
 
     unsafe extern "system" fn hear(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
-        if code >= 0 && w.0 as u32 == WM_MOUSEWHEEL {
+        let kind = w.0 as u32;
+
+        if code >= 0 && matches!(kind, WM_MOUSEWHEEL | WM_MBUTTONDOWN | WM_MBUTTONUP) {
             let event = &*(l.0 as *const MSLLHOOKSTRUCT);
             let is_over = BUTTON.lock().is_ok_and(|area| area.is_some_and(|area| holds(&area, &event.pt)));
+            let is_taken = kind == WM_MBUTTONUP && IS_PRESSED.swap(false, Ordering::Relaxed);
 
-            if is_over {
+            if is_taken {
+                return LRESULT(1);
+            }
+
+            if is_over && kind != WM_MBUTTONUP {
+                let turn = if kind == WM_MOUSEWHEEL { (event.mouseData >> 16) as i16 as i32 } else { i32::MAX };
+
                 if let Some(turns) = TURNS.get() {
-                    let _ = turns.send((event.mouseData >> 16) as i16 as i32);
+                    let _ = turns.send(turn);
+                }
+
+                if kind == WM_MBUTTONDOWN {
+                    IS_PRESSED.store(true, Ordering::Relaxed);
+                    return LRESULT(1);
                 }
             }
         }
@@ -123,7 +138,7 @@ mod watch {
 
                 if found.is_some() && listener.is_none() {
                     listener = listen();
-                } else if found.is_none() {
+                } else if found.is_none() && !IS_PRESSED.load(Ordering::Relaxed) {
                     if let Some(thread) = listener.take() {
                         let _ = PostThreadMessageW(thread, WM_QUIT, WPARAM(0), LPARAM(0));
                     }

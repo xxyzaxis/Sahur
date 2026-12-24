@@ -1,5 +1,7 @@
 package com.sahur.app.ui.shell
 
+import org.jetbrains.compose.resources.painterResource
+import androidx.compose.foundation.Image
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -107,7 +109,7 @@ fun TopBar(Window: WindowActions) {
 
 		Row(Modifier.align(Alignment.CenterStart).padding(start = 18.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
 
-			SunMark(22.dp)
+			Image(painterResource(Res.drawable.logo), null, Modifier.size(24.dp))
 			Text(stringResource(Res.string.app_name), color = LightText, style = Type.Heading, maxLines = 1)
 			if (IsWide && windowWidthDp() >= 960) IconAction(Glyphs.PanelLeft, stringResource(if (Appearance.IsSidebarCompact) Res.string.shell_expand else Res.string.shell_collapse), Side = 30.dp, Glyph = 17.dp) { Appearance.SetSidebarCompact(!Appearance.IsSidebarCompact) }
 
