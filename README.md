@@ -19,7 +19,8 @@ own, private app folder) can keep them in sync.
 ## 📦 Installing
 
 One small launcher downloads the newest version, installs it and opens it. After that the app updates
-itself. These links always lead to the newest version.
+itself. These links always lead to the newest version. If one does not open yet, that system's
+version is still being added.
 
 | System | Get it | First time |
 | --- | --- | --- |

@@ -175,7 +175,7 @@ jobs:
 
   publish:
     needs: [windows, unix, android, ios]
-    if: ${{ !cancelled() && inputs.publish && needs.windows.result == 'success' }}
+    if: ${{ !cancelled() && inputs.publish && contains(needs.*.result, 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -195,4 +195,11 @@ jobs:
           cp tools/desktop/install.sh release-out/
           if [ -f release-out/Sahur.ipa ]; then python3 tools/ios/altstore.py "$version" release-out/Sahur.ipa > release-out/altstore.json; fi
           ls -l release-out
-          gh release create "v$version" release-out/* --target "$GITHUB_SHA" --title "Сахур $version" --notes-file RELEASE_NOTES.md
+          if gh release view "v$version" > /dev/null 2>&1; then
+            gh release upload "v$version" release-out/* --clobber
+          elif [ "${{ needs.windows.result }}" = success ]; then
+            gh release create "v$version" release-out/* --target "$GITHUB_SHA" --title "Сахур $version" --notes-file RELEASE_NOTES.md
+          else
+            echo "::error::A new release needs the Windows build"
+            exit 1
+          fi
