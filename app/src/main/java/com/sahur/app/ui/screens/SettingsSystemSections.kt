@@ -70,6 +70,21 @@ import kotlinx.coroutines.launch
 // it is missing the symptom looks like an app bug: playback stops between songs with the screen off.
 // Re-checked on every visit and after the prompt, since reinstalling the app clears it.
 @Composable
+internal fun WidgetSection(context: Context) {
+
+	val Manager = remember { android.appwidget.AppWidgetManager.getInstance(context) }
+	if (!Manager.isRequestPinAppWidgetSupported) return
+
+	Spacer(Modifier.height(16.dp))
+	Text(stringResource(R.string.widget_title), color = LightText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+	Text(stringResource(R.string.widget_description), color = SecondaryText, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp, bottom = 10.dp))
+	com.sahur.app.ui.design.ActionButton(stringResource(R.string.widget_add)) {
+		Manager.requestPinAppWidget(android.content.ComponentName(context, com.sahur.app.widget.PlayerWidgetReceiver::class.java), null, null)
+	}
+
+}
+
+@Composable
 internal fun BatteryOptimizationSection(context: Context) {
     val green = Accent
     var exempt by remember { mutableStateOf(BatteryOptimization.isExempt(context)) }

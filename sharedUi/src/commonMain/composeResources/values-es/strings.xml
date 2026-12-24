@@ -1244,7 +1244,7 @@
     <string name="look_paste_bad">No hay ningún tema en el portapapeles</string>
     <string name="look_unreadable">El texto se lee mal sobre este color.</string>
     <string name="look_fix">Corregir el texto</string>
-    <string name="look_system_desc">Blanco o oscuro, igual que Windows.</string>
+    <string name="look_system_desc">Blanco o oscuro, igual que tu sistema.</string>
     <string name="look_font">Fuente</string>
     <string name="look_font_system">Del sistema</string>
     <string name="look_font_serif">Con serifa</string>

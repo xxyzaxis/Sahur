@@ -210,17 +210,17 @@ fun SearchPage(Actions: PageActions) {
 
 								val Name = stringResource(Category.label)
 								Row(
-									Modifier.weight(1f).height(56.dp).Press(Rest = com.sahur.app.ui.theme.DarkSurfaceHigh) {
+									Modifier.weight(1f).height(if (IsWide) 56.dp else 84.dp).Press(com.sahur.app.ui.design.Corner.Art, Rest = if (IsWide) com.sahur.app.ui.theme.DarkSurfaceHigh else androidx.compose.ui.graphics.lerp(Category.color, androidx.compose.ui.graphics.Color.Black, .28f)) {
 
 										Kind = "playlists"
 										Query = Category.query
 
-									}.padding(horizontal = 14.dp),
-									Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+									}.padding(horizontal = 14.dp, vertical = if (IsWide) 0.dp else 12.dp),
+									Arrangement.spacedBy(12.dp), if (IsWide) Alignment.CenterVertically else Alignment.Top,
 								) {
 
-									Box(Modifier.size(3.dp, 22.dp).background(Category.color))
-									Text(Name, color = LightText, style = Type.Strong, maxLines = 1, overflow = TextOverflow.Ellipsis)
+									if (IsWide) Box(Modifier.size(3.dp, 22.dp).background(Category.color))
+									Text(Name, color = if (IsWide) LightText else androidx.compose.ui.graphics.Color.White, style = Type.Strong, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
 								}
 

@@ -7,6 +7,7 @@ pub struct Args {
 	pub update: bool,
 	pub uninstall: bool,
 	pub dir: Option<PathBuf>,
+	pub file: Option<PathBuf>,
 }
 
 pub fn parse(arguments: impl Iterator<Item = String>) -> Result<Args, String> {
@@ -19,6 +20,11 @@ pub fn parse(arguments: impl Iterator<Item = String>) -> Result<Args, String> {
 			"--update" => args.update = true,
 			"--uninstall" => args.uninstall = true,
 			other => {
+				if let Some(file) = other.strip_prefix("--file=") {
+					args.file = Some(PathBuf::from(file));
+					continue;
+				}
+
 				let Some(dir) = other.strip_prefix("--dir=") else {
 					return Err(format!("Unknown option: {other}"));
 				};
@@ -54,7 +60,7 @@ mod tests {
 		let dir = std::env::temp_dir().join("with a space");
 		let args = parsed(&["--silent", "--launch", "--update", &format!("--dir={}", dir.display())]).unwrap();
 
-		assert_eq!(args, Args { silent: true, launch: true, update: true, uninstall: false, dir: Some(dir) });
+		assert_eq!(args, Args { silent: true, launch: true, update: true, uninstall: false, dir: Some(dir), file: None });
 		assert_eq!(parsed(&[]).unwrap(), Args::default());
 		assert!(parsed(&["--uninstall", "--silent"]).unwrap().uninstall);
 	}

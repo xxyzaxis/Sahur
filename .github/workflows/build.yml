@@ -1,0 +1,185 @@
+name: build
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the build as a release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    uses: ./.github/workflows/windows.yml
+    secrets: inherit
+
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    env:
+      DRIVE_APPAUTH_CLIENT_ID: ${{ secrets.DRIVE_APPAUTH_CLIENT_ID }}
+      DRIVE_APPAUTH_CLIENT_SECRET: ${{ secrets.DRIVE_APPAUTH_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            core_engine -> target/desktop
+            desktopApp/login -> ../build/login-target
+            desktopApp/installer
+          key: ${{ matrix.os }}
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v5
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libdbus-1-dev pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev xvfb openbox imagemagick dbus-x11 libgl1-mesa-dri
+          Xvfb :9 -screen 0 1600x1000x24 > /dev/null 2>&1 &
+          sleep 2
+          DISPLAY=:9 openbox > /dev/null 2>&1 &
+          echo "DISPLAY=:9" >> "$GITHUB_ENV"
+          echo "LIBGL_ALWAYS_SOFTWARE=1" >> "$GITHUB_ENV"
+      - shell: bash
+        run: ./gradlew -Psahur.desktop=true :desktopApp:createDistributable --no-daemon
+      - run: tools/desktop/pack-unix.sh
+      - run: tools/desktop/check-unix.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.os }}
+          path: release-out/*
+          if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: check-${{ matrix.os }}
+          path: check
+          if-no-files-found: ignore
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
+      DEFAULT_WEB_CLIENT_ID: ${{ secrets.DEFAULT_WEB_CLIENT_ID }}
+      DRIVE_APPAUTH_CLIENT_ID: ${{ secrets.DRIVE_APPAUTH_CLIENT_ID }}
+      DRIVE_APPAUTH_CLIENT_SECRET: ${{ secrets.DRIVE_APPAUTH_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            core_engine -> target/ndk-arm64-v8a
+            core_engine -> target/ndk-armeabi-v7a
+            core_engine -> target/ndk-x86_64
+          key: android
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v5
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk
+      - run: tools/android/build.sh
+      - run: tools/android/check.sh
+      - if: env.SIGNING_KEY != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-android
+          path: release-out/*
+          if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: check-android
+          path: check
+          if-no-files-found: ignore
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            core_engine -> target/ios-build/iosArm64
+            core_engine -> target/ios-build/iosSimulatorArm64
+          key: ios
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v5
+      - uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      - run: |
+          mkdir -p ~/.gradle
+          echo 'org.gradle.workers.max=1' >> ~/.gradle/gradle.properties
+          brew install xcodegen
+      - run: tools/ios/build-core.sh
+      - run: tools/ios/package.sh
+      - name: Try it in the simulator
+        id: simulator
+        continue-on-error: true
+        run: tools/ios/simulator-check.sh check
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-ios
+          path: release-out/*
+          if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: check-ios
+          path: |
+            check
+            !check/*.xcresult
+          if-no-files-found: ignore
+
+  publish:
+    needs: [windows, unix, android, ios]
+    if: ${{ !cancelled() && inputs.publish && needs.windows.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          path: release-out
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
+          cp tools/desktop/install.sh release-out/
+          if [ -f release-out/Sahur.ipa ]; then python3 tools/ios/altstore.py "$version" release-out/Sahur.ipa > release-out/altstore.json; fi
+          ls -l release-out
+          gh release create "v$version" release-out/* --target "$GITHUB_SHA" --title "Сахур $version" --notes-file RELEASE_NOTES.md

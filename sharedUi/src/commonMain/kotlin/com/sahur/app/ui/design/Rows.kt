@@ -1,5 +1,7 @@
 package com.sahur.app.ui.design
 
+import com.sahur.app.ui.toast
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -134,9 +136,40 @@ fun TrackRow(
 	val Ignored by com.sahur.app.player.Blocklist.lists.collectAsState()
 	val IsIgnored = Ignored.blocksTrack(Song.id)
 	var IsOpen by remember { mutableStateOf(false) }
+	val Swipe = remember { androidx.compose.animation.core.Animatable(0f) }
+	val Touch = androidx.compose.ui.platform.LocalHapticFeedback.current
+	val Platform = LocalAppPlatform.current
+	val Queueing = if (Width >= 700) Modifier else Modifier.drawBehind {
+		if (Swipe.value > 0f) drawRect(com.sahur.app.ui.theme.Appearance.AccentColor.copy(alpha = (Swipe.value / 72.dp.toPx()).coerceIn(0f, 1f) * .9f), size = Size(Swipe.value, size.height))
+	}.graphicsLayer { translationX = Swipe.value }.pointerInput(Song.id) {
+
+		val Enough = 72.dp.toPx()
+		detectHorizontalDragGestures(
+			onDragEnd = {
+				Scope.launch {
+
+					if (Swipe.value >= Enough) {
+						com.sahur.app.ui.shell.ShellState.Player?.enqueue(Song)
+						Platform.toast(Res.string.queue_added)
+					}
+					Swipe.animateTo(0f, Motion.Pop())
+
+				}
+			},
+			onDragCancel = { Scope.launch { Swipe.animateTo(0f, Motion.Pop()) } },
+		) { Change, Amount ->
+
+			val Next = (Swipe.value + Amount * if (Swipe.value > Enough) .35f else 1f).coerceAtLeast(0f)
+			if (Next > 0f) Change.consume()
+			if (Swipe.value < Enough && Next >= Enough) Touch.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+			Scope.launch { Swipe.snapTo(Next) }
+
+		}
+
+	}
 
 	Row(
-		modifier.graphicsLayer { alpha = if (IsIgnored) .5f else 1f }.fillMaxWidth().height(if (IsCompact) (com.sahur.app.ui.theme.Appearance.RowHeight * .68f).dp else com.sahur.app.ui.theme.Appearance.RowHeight.dp).hoverable(Source).OnSecondaryClick(OnMenu)
+		modifier.then(Queueing).graphicsLayer { alpha = if (IsIgnored) .5f else 1f }.fillMaxWidth().height(if (IsCompact) (com.sahur.app.ui.theme.Appearance.RowHeight * .68f).dp else com.sahur.app.ui.theme.Appearance.RowHeight.dp).hoverable(Source).OnSecondaryClick(OnMenu)
 			.Press(IsSelected = false, OnSecondary = OnMenu, OnClick = OnClick).padding(horizontal = 10.dp),
 		Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
 	) {
@@ -173,7 +206,7 @@ fun TrackRow(
 		)
 		if (Note != null && Width >= 1200) Text(Note, color = FaintText, style = Type.Meta, maxLines = 1, modifier = Modifier.width(96.dp))
 		if (IsHeard) Icon(Glyphs.Check, stringResource(Res.string.page_heard), tint = FaintText, modifier = Modifier.size(14.dp))
-		if (IsOnDevice) Icon(Glyphs.Computer, stringResource(Res.string.merged_filter_local), tint = FaintText, modifier = Modifier.size(14.dp))
+		if (IsOnDevice && Width >= 700) Icon(Glyphs.Computer, stringResource(Res.string.merged_filter_local), tint = FaintText, modifier = Modifier.size(14.dp))
 
 		if (Width >= 1000) Box(Modifier.size(28.dp)) {
 			if (IsHovered || IsOpen || IsIgnored) {
@@ -185,13 +218,13 @@ fun TrackRow(
 		}
 
 		val IsSaved = TrackFavorites.isSaved(Folder, Song)
-		Box(Modifier.size(28.dp)) {
+		if (IsSaved || Width >= 700) Box(Modifier.size(28.dp)) {
 			if (IsSaved || IsHovered) IconAction(if (IsSaved) Glyphs.Favorite else Glyphs.FavoriteBorder, stringResource(Res.string.shell_like), Side = 28.dp, Glyph = IconSize.Small, IsActive = IsSaved) {
 				Scope.launch { TrackFavorites.toggle(Folder, Song) }
 			}
 		}
-		if (Song.durationMs > 0) Text(formatMinSec(Song.durationMs / 60_000L, Song.durationMs / 1000L % 60), color = SecondaryText, style = Type.Meta, textAlign = TextAlign.End, modifier = Modifier.width(38.dp))
-		IconAction(Glyphs.MoreHoriz, stringResource(Res.string.shell_more), Side = 28.dp, Glyph = IconSize.Small, Tint = if (IsHovered) LightText else FaintText, OnClick = OnMenu)
+		if (Song.durationMs > 0 && Width >= 700) Text(formatMinSec(Song.durationMs / 60_000L, Song.durationMs / 1000L % 60), color = SecondaryText, style = Type.Meta, textAlign = TextAlign.End, modifier = Modifier.width(38.dp))
+		IconAction(Glyphs.MoreHoriz, stringResource(Res.string.shell_more), Side = if (Width < 700) 40.dp else 28.dp, Glyph = IconSize.Small, Tint = if (IsHovered) LightText else FaintText, OnClick = OnMenu)
 
 	}
 
@@ -354,7 +387,7 @@ fun Shelf(Title: String, modifier: Modifier = Modifier, Gap: Dp = 20.dp, OnAll: 
 		SectionHeader(Title, Modifier.padding(horizontal = Edge)) {
 
 			if (OnAll != null) Text(stringResource(Res.string.design_show_all), color = SecondaryText, style = Type.Strong, modifier = Modifier.Press(OnClick = OnAll).padding(horizontal = 10.dp, vertical = 6.dp))
-			if (State.canScrollBackward || State.canScrollForward) {
+			if (windowWidthDp() >= 700 && (State.canScrollBackward || State.canScrollForward)) {
 
 				IconAction(Glyphs.ChevronLeft, stringResource(Res.string.shell_previous), Side = 30.dp, IsEnabled = State.canScrollBackward) { Scope.launch { State.animateScrollBy(-State.layoutInfo.viewportSize.width * .8f, Motion.Slow()) } }
 				IconAction(Glyphs.ChevronRight, stringResource(Res.string.shell_next), Side = 30.dp, IsEnabled = State.canScrollForward) { Scope.launch { State.animateScrollBy(State.layoutInfo.viewportSize.width * .8f, Motion.Slow()) } }

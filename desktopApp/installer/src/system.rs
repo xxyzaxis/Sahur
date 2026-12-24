@@ -11,8 +11,8 @@ use sahur_installer::folder;
 use sahur_installer::online::{self, Release};
 use sahur_installer::payload::Payload;
 use sahur_installer::Failure;
-use windows::core::{Interface, GUID, HRESULT, PCWSTR, PWSTR};
-use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, WAIT_OBJECT_0, WPARAM};
+use windows::core::{w, Interface, GUID, HRESULT, PCWSTR, PWSTR};
+use windows::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS, HWND, LPARAM, WAIT_OBJECT_0, WPARAM};
 use windows::Win32::Security::Credentials::{CredDeleteW, CredEnumerateW, CredFree, CREDENTIALW};
 use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
 use windows::Win32::System::Com::{
@@ -23,7 +23,7 @@ use windows::Win32::System::Diagnostics::ToolHelp::{
 };
 use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::Win32::System::Threading::{
-	OpenProcess, QueryFullProcessImageNameW, TerminateProcess, WaitForSingleObject, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
+	CreateMutexW, OpenProcess, QueryFullProcessImageNameW, TerminateProcess, WaitForSingleObject, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
 	PROCESS_SYNCHRONIZE, PROCESS_TERMINATE,
 };
 use windows::Win32::UI::Shell::{
@@ -31,7 +31,7 @@ use windows::Win32::UI::Shell::{
 	FOLDERID_Desktop, FOLDERID_Programs, FOS_FORCEFILESYSTEM, FOS_PICKFOLDERS, KF_FLAG_DEFAULT, SHCNE_ASSOCCHANGED, SHCNF_IDLIST, SIGDN_FILESYSPATH,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-	EnumWindows, GetWindowThreadProcessId, IsWindowVisible, MessageBoxW, PostMessageW, MESSAGEBOX_RESULT, MESSAGEBOX_STYLE, WM_CLOSE,
+	EnumWindows, GetWindowThreadProcessId, IsWindowVisible, MessageBoxW, PostMessageW, IDOK, MB_ICONERROR, MB_ICONINFORMATION, MB_ICONQUESTION, MB_OKCANCEL, WM_CLOSE,
 };
 use windows_registry::CURRENT_USER;
 
@@ -68,8 +68,33 @@ pub fn log(message: &str) {
 	let _ = writeln!(file, "{year}-{month:02}-{day:02} {hour:02}:{minute:02}:{second:02} [{}] {message}", std::process::id());
 }
 
-pub fn message_box(text: &str, style: MESSAGEBOX_STYLE) -> MESSAGEBOX_RESULT {
-	unsafe { MessageBoxW(None, PCWSTR(wide(text).as_ptr()), PCWSTR(wide("Сахур").as_ptr()), style) }
+pub fn show_log() {
+	let _ = Command::new("notepad.exe").arg(std::env::temp_dir().join("sahur-setup.log")).spawn();
+}
+
+pub fn tell(text: &str, is_error: bool) {
+	unsafe { MessageBoxW(None, PCWSTR(wide(text).as_ptr()), PCWSTR(wide("Сахур").as_ptr()), if is_error { MB_ICONERROR } else { MB_ICONINFORMATION }) };
+}
+
+pub fn ask(text: &str) -> bool {
+	unsafe { MessageBoxW(None, PCWSTR(wide(text).as_ptr()), PCWSTR(wide("Сахур").as_ptr()), MB_OKCANCEL | MB_ICONQUESTION) == IDOK }
+}
+
+pub fn is_only_one() -> bool {
+	unsafe {
+		let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+		let mutex = CreateMutexW(None, false, w!("Local\\SahurSetup"));
+
+		mutex.is_ok() && GetLastError() != ERROR_ALREADY_EXISTS
+	}
+}
+
+pub fn has_window() -> bool {
+	wry::webview_version().is_ok()
+}
+
+pub fn default_folder() -> PathBuf {
+	PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_default()).join("Programs\\Sahur")
 }
 
 fn known_folder(id: &GUID) -> Result<PathBuf, String> {

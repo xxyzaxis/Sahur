@@ -74,7 +74,10 @@ import java.io.File
 fun AndroidSettingsSections(slot: SettingsSlot, host: ShellHost) {
     val context = LocalContext.current
     when (slot) {
-        SettingsSlot.GENERAL -> BatteryOptimizationSection(context)
+        SettingsSlot.GENERAL -> {
+			WidgetSection(context)
+			BatteryOptimizationSection(context)
+		}
         SettingsSlot.DJ -> DjSettingsSection()
         SettingsSlot.PLAYBACK -> AudioBackendsSection(context)
         SettingsSlot.SOUND -> WebPlayerSection(context)

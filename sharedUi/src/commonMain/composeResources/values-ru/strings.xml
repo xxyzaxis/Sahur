@@ -954,7 +954,7 @@
     <string name="look_paste_bad">В буфере обмена нет темы</string>
     <string name="look_unreadable">Текст плохо читается на этом цвете.</string>
     <string name="look_fix">Исправить текст</string>
-    <string name="look_system_desc">Белая или тёмная, как в Windows.</string>
+    <string name="look_system_desc">Белая или тёмная, как в вашей системе.</string>
     <string name="look_font">Шрифт</string>
     <string name="look_font_system">Системный</string>
     <string name="look_font_serif">С засечками</string>
@@ -1013,4 +1013,6 @@
     <string name="resume_title">С какого места играть</string>
     <string name="resume_long">Продолжать длинные треки</string>
     <string name="resume_long_desc">Миксы и подкасты продолжаются с того же места. Если выключено, всё играет с начала.</string>
+    <string name="update_cancel">Отмена</string>
+    <string name="queue_added">Добавлено в очередь</string>
 </resources>

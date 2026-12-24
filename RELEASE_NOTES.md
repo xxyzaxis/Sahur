@@ -1,4 +1,4 @@
-- Green, to match the new logo. If you picked a color of your own, it stays.
-- The installer and updater are redesigned from scratch: the sun travels along a sound wave with the real progress, with the downloaded size, speed and time left below.
-- Options and the folder are one click away, errors are in plain words, and everything is in English and Russian, light and dark.
-- Windows now calls the app by its name in the taskbar.
+- Now for Linux, Mac, Android and iPhone too, next to Windows. One small launcher downloads, installs and updates it on every computer; [the download page](https://github.com/xxyzaxis/Sahur#-installing) has the link for each system.
+- A new phone app: a mini player you can swipe to skip and pull up to open, a full-screen player you pull down to close, swiping the cover to change songs, and swiping a song to add it to the queue.
+- Home screen widgets on Android and iPhone.
+- 11 new languages: German, French, Portuguese, Italian, Polish, Ukrainian, Czech, Slovak, Turkish, Korean and Chinese, in the app and the launcher.

@@ -64,6 +64,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun StageScreen(Host: ShellHost, IsQueueFirst: Boolean, OnMenu: (FullTrack) -> Unit, OnDetails: () -> Unit) {
 
+	if (!com.sahur.app.ui.IsWideWindow()) return PhoneStage(Host, IsQueueFirst, OnMenu, OnDetails)
+
 	val Player = Host.player
 	val State = Player.state.collectAsState()
 	val Song by remember { derivedStateOf { State.value.currentTrack } }

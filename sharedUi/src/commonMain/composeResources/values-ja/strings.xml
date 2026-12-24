@@ -1241,7 +1241,7 @@
     <string name="look_paste_bad">クリップボードにテーマがありません</string>
     <string name="look_unreadable">この色では文字が読みにくくなります。</string>
     <string name="look_fix">文字を直す</string>
-    <string name="look_system_desc">Windowsに合わせてホワイトとダークを切り替えます。</string>
+    <string name="look_system_desc">システムに合わせてホワイトとダークを切り替えます。</string>
     <string name="look_font">フォント</string>
     <string name="look_font_system">システム</string>
     <string name="look_font_serif">セリフ</string>

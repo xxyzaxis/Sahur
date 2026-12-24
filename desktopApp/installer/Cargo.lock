@@ -1790,8 +1790,9 @@ checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
 name = "sahur_installer"
-version = "6.3.4"
+version = "6.4.0"
 dependencies = [
+ "gtk",
  "serde",
  "serde_json",
  "sha2",
@@ -2104,6 +2105,7 @@ dependencies = [
  "dlopen2",
  "dpi",
  "gdkwayland-sys",
+ "gdkx11-sys",
  "gtk",
  "jni",
  "libc",
@@ -2124,6 +2126,7 @@ dependencies = [
  "windows",
  "windows-core",
  "windows-version",
+ "x11-dl",
 ]
 
 [[package]]

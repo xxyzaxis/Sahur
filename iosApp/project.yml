@@ -19,11 +19,14 @@ targets:
     platform: iOS
     sources:
       - Sources
+      - Shared
+    dependencies:
+      - target: SahurWidget
     info:
       path: Sources/Info.plist
       properties:
         CFBundleDisplayName: Сахур
-        CFBundleShortVersionString: "6.3.4"
+        CFBundleShortVersionString: "6.4.0"
         CFBundleVersion: "1"
         UILaunchScreen: {}
         # Compose draws on its own: without this iOS holds it to 60 Hz on a ProMotion screen.
@@ -51,6 +54,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sahur.app
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: Sahur.entitlements
         FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../sharedUi/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
         # The framework is static and carries the Rust core inside it (cinterop's staticLibraries);
         # these are what that core links against.
@@ -73,6 +77,29 @@ targets:
         script: |
           cd "$SRCROOT/.."
           ./gradlew :sharedUi:embedAndSignAppleFrameworkForXcode
+  SahurWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Сахур
+        CFBundleShortVersionString: "6.4.0"
+        CFBundleVersion: "1"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sahur.app.widget
+        CODE_SIGN_ENTITLEMENTS: Sahur.entitlements
+        CODE_SIGN_STYLE: Automatic
+        ARCHS: arm64
+        EXCLUDED_ARCHS: x86_64
+        SWIFT_VERSION: "5.0"
+        SKIP_INSTALL: YES
   # Runs where the app runs, an Apple Silicon simulator: tools/ios/simulator-check.sh.
   SahurUITests:
     type: bundle.ui-testing

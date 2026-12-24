@@ -35,11 +35,16 @@ pub fn safe_path(name: &str) -> Option<PathBuf> {
 	Some(path)
 }
 
-pub fn pack(stub: &Path, app: &Path, version: &str, output: &Path) -> Result<u64, String> {
-	for needed in ["Sahur.exe", "app/sahur.jsa", "runtime"] {
-		if !app.join(needed).exists() {
-			return Err(format!("{} has no {needed}", app.display()));
-		}
+pub fn pack(stub: Option<&Path>, app: &Path, version: &str, output: &Path) -> Result<u64, String> {
+	let layouts: [&[&str]; 3] = [
+		&["Sahur.exe", "app/sahur.jsa", "runtime"],
+		&["bin/Sahur", "bin/sahur-launcher", "lib/app/sahur.jsa", "lib/runtime"],
+		&["Contents/MacOS/Sahur", "Contents/MacOS/sahur-launcher", "Contents/Info.plist", "Contents/runtime"],
+	];
+	let layout = layouts.iter().find(|layout| app.join(layout[0]).exists()).ok_or_else(|| format!("{} holds no app", app.display()))?;
+
+	if let Some(needed) = layout.iter().find(|needed| !app.join(needed).exists()) {
+		return Err(format!("{} has no {needed}", app.display()));
 	}
 
 	if version.is_empty() || version.len() > 64 {
@@ -65,10 +70,11 @@ pub fn pack(stub: &Path, app: &Path, version: &str, output: &Path) -> Result<u64
 			}
 
 			let kind = entry.file_type().map_err(|e| format!("cannot read {name}: {e}"))?;
+			let is_file_link = kind.is_symlink() && stub.is_none() && entry.path().is_file();
 
 			if kind.is_dir() {
 				folders.push(name);
-			} else if kind.is_file() {
+			} else if kind.is_file() || is_file_link {
 				names.push(name);
 			} else {
 				return Err(format!("{name} is a link, and the installer only holds files"));
@@ -80,7 +86,7 @@ pub fn pack(stub: &Path, app: &Path, version: &str, output: &Path) -> Result<u64
 
 	let write = || -> io::Result<u64> {
 		let mut out = File::options().read(true).write(true).create(true).truncate(true).open(output)?;
-		let start = io::copy(&mut File::open(stub)?, &mut out)?;
+		let start = stub.map_or(Ok(0), |stub| io::copy(&mut File::open(stub)?, &mut out))?;
 
 		let mut encoder = zstd::Encoder::new(BufWriter::new(&mut out), 19)?;
 		encoder.multithread(std::thread::available_parallelism().map_or(1, |count| count.get() as u32))?;
@@ -99,6 +105,11 @@ pub fn pack(stub: &Path, app: &Path, version: &str, output: &Path) -> Result<u64
 			header.set_size(metadata.len());
 			header.set_mtime(modified);
 			header.set_mode(0o644);
+
+			#[cfg(unix)]
+			if std::os::unix::fs::PermissionsExt::mode(&metadata.permissions()) & 0o111 != 0 {
+				header.set_mode(0o755);
+			}
 
 			archive.append_data(&mut header, name, file)?;
 			unpacked += metadata.len();
@@ -246,6 +257,12 @@ impl Payload {
 			}
 
 			file.set_modified(modified).map_err(failed)?;
+
+			#[cfg(unix)]
+			if entry.header().mode().unwrap_or(0) & 0o111 != 0 {
+				file.set_permissions(std::os::unix::fs::PermissionsExt::from_mode(0o755)).map_err(failed)?;
+			}
+
 			names.push(name);
 		}
 
@@ -291,7 +308,7 @@ mod tests {
 	fn unpacks_what_it_packed() {
 		let root = scene("round");
 		let setup = root.join("setup.exe");
-		pack(&root.join("stub.exe"), &root.join("app"), "5.8.3b", &setup).unwrap();
+		pack(Some(&root.join("stub.exe")), &root.join("app"), "5.8.3b", &setup).unwrap();
 
 		assert!(Payload::open(&root.join("stub.exe")).unwrap().is_none());
 
@@ -329,7 +346,7 @@ mod tests {
 	fn notices_damage_and_cancels() {
 		let root = scene("damage");
 		let setup = root.join("setup.exe");
-		pack(&root.join("stub.exe"), &root.join("app"), "5.8.3", &setup).unwrap();
+		pack(Some(&root.join("stub.exe")), &root.join("app"), "5.8.3", &setup).unwrap();
 
 		let mut payload = Payload::open(&setup).unwrap().unwrap();
 		assert_eq!(payload.verify(&mut |_| false), Err(Failure::Cancelled));
@@ -380,7 +397,35 @@ mod tests {
 	fn needs_the_class_archive() {
 		let root = scene("archive");
 		fs::remove_file(root.join("app/app/sahur.jsa")).unwrap();
-		assert!(pack(&root.join("stub.exe"), &root.join("app"), "5.8.3", &root.join("setup.exe")).unwrap_err().contains("sahur.jsa"));
+		assert!(pack(Some(&root.join("stub.exe")), &root.join("app"), "5.8.3", &root.join("setup.exe")).unwrap_err().contains("sahur.jsa"));
 		fs::remove_dir_all(root).unwrap();
+	}
+
+	#[cfg(unix)]
+	#[test]
+	fn keeps_programs_runnable_without_a_stub() {
+		use std::os::unix::fs::PermissionsExt;
+
+		let root = scene("runnable");
+		let app = root.join("linux");
+
+		for (file, mode) in [("bin/Sahur", 0o755), ("bin/sahur-launcher", 0o755), ("lib/app/sahur.jsa", 0o644), ("lib/runtime/release", 0o644)] {
+			fs::create_dir_all(app.join(file).parent().unwrap()).unwrap();
+			fs::write(app.join(file), file).unwrap();
+			fs::set_permissions(app.join(file), PermissionsExt::from_mode(mode)).unwrap();
+		}
+
+		std::os::unix::fs::symlink("release", app.join("lib/runtime/link")).unwrap();
+		pack(None, &app, "6.4.0", &root.join("app.pack")).unwrap();
+
+		let mut payload = Payload::open(&root.join("app.pack")).unwrap().unwrap();
+		let into = root.join("placed");
+		payload.verify(&mut |_| true).unwrap();
+		payload.unpack(&into, &mut |_| true).unwrap();
+
+		assert_eq!(payload.stub, 0);
+		assert_eq!(fs::metadata(into.join("bin/Sahur")).unwrap().permissions().mode() & 0o777, 0o755);
+		assert_eq!(fs::metadata(into.join("lib/app/sahur.jsa")).unwrap().permissions().mode() & 0o111, 0);
+		assert_eq!(fs::read_to_string(into.join("lib/runtime/link")).unwrap(), "lib/runtime/release");
 	}
 }

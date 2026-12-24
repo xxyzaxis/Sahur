@@ -20,7 +20,7 @@ pub fn manifest(folder: &Path) -> Option<Manifest> {
 }
 
 pub fn choose(chosen: &Path) -> Result<PathBuf, String> {
-	for folder in [chosen.to_path_buf(), chosen.join("Sahur")] {
+	for folder in [chosen.to_path_buf(), chosen.join(if cfg!(target_os = "macos") { "Sahur.app" } else { "Sahur" })] {
 		if folder.parent().is_none() {
 			continue;
 		}
@@ -134,8 +134,12 @@ pub fn install(
 		payload.verify(&mut |done| progress("Checking the download", done as f64 / packed * 8.0))?;
 
 		let mut files = payload.unpack(&staging, &mut |done| progress("Copying the app", 8.0 + done as f64 / unpacked * 86.0))?;
-		payload.copy_stub(&staging.join("uninstall.exe")).map_err(cannot_write)?;
-		files.push("uninstall.exe".to_string());
+
+		if payload.stub > 0 {
+			payload.copy_stub(&staging.join("uninstall.exe")).map_err(cannot_write)?;
+			files.push("uninstall.exe".to_string());
+		}
+
 		write_manifest(&Manifest { version: payload.version.clone(), files }).map_err(cannot_write)?;
 
 		if !progress("Putting it in place", 95.0) {
@@ -248,7 +252,7 @@ mod tests {
 
 		let setup = root.join(format!("setup-{version}.exe"));
 		fs::write(root.join("stub.exe"), "stub").unwrap();
-		pack(&root.join("stub.exe"), &app, version, &setup).unwrap();
+		pack(Some(&root.join("stub.exe")), &app, version, &setup).unwrap();
 
 		(root, Payload::open(&setup).unwrap().unwrap())
 	}

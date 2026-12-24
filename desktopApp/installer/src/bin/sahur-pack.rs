@@ -16,12 +16,12 @@ fn main() {
 		options[slot] = argument.split_once('=').map(|(_, value)| value.to_string());
 	}
 
-	let [Some(stub), Some(app), Some(version), Some(out)] = options else {
-		eprintln!("sahur-pack --stub=<sahur-setup.exe> --app=<app folder> --version=<version> --out=<setup.exe>");
+	let [stub, Some(app), Some(version), Some(out)] = options else {
+		eprintln!("sahur-pack [--stub=<sahur-setup.exe>] --app=<app folder> --version=<version> --out=<setup.exe>");
 		std::process::exit(3);
 	};
 
-	match payload::pack(&PathBuf::from(stub), Path::new(&app), &version, Path::new(&out)) {
+	match payload::pack(stub.map(PathBuf::from).as_deref(), Path::new(&app), &version, Path::new(&out)) {
 		Ok(packed) => println!("{out}: {:.1} MB of app", packed as f64 / 1048576.0),
 		Err(message) => {
 			eprintln!("{message}");

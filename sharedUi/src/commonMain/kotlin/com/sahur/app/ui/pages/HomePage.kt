@@ -170,6 +170,10 @@ fun HomePage(
 		item(key = "greeting") {
 			Row(Modifier.fillMaxWidth().padding(horizontal = Edge), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
 
+				if (!IsWide) androidx.compose.foundation.Image(
+					org.jetbrains.compose.resources.painterResource(Res.drawable.logo), stringResource(Res.string.home_settings),
+					Modifier.padding(end = 8.dp).size(34.dp).Press(com.sahur.app.ui.design.Corner.Round) { Host.navigate(Screen.Settings) },
+				)
 				Text(
 					stringResource(
 						when (currentHourOfDay()) {
@@ -178,7 +182,7 @@ fun HomePage(
 							else -> Res.string.home_greeting_evening
 						}
 					),
-					color = LightText, style = Type.Display, modifier = Modifier.weight(1f),
+					color = LightText, style = if (IsWide) Type.Display else Type.Title, maxLines = 1, modifier = Modifier.weight(1f),
 				)
 				if (IsOrganizing) {
 
@@ -186,12 +190,12 @@ fun HomePage(
 					return@Row
 
 				}
-				IconAction(Glyphs.Tune, stringResource(Res.string.organize_home), Side = if (IsWide) 38.dp else 44.dp) { IsOrganizing = true }
+				if (IsWide) IconAction(Glyphs.Tune, stringResource(Res.string.organize_home), Side = 38.dp) { IsOrganizing = true }
 				if (Repo.localTracks.size + Repo.likedTracks.size > 0) {
 					if (IsWide) ActionButton(stringResource(Res.string.hero_shuffle), Symbol = Glyphs.Shuffle) { Actions.Shuffle(Repo.localTracks + Repo.likedTracks) }
 					else IconAction(Glyphs.Shuffle, stringResource(Res.string.hero_shuffle), Side = 44.dp) { Actions.Shuffle(Repo.localTracks + Repo.likedTracks) }
 				}
-				MenuButton(Glyphs.MoreHoriz, stringResource(Res.string.shell_more), listOf(
+				MenuButton(Glyphs.MoreHoriz, stringResource(Res.string.shell_more), (if (IsWide) emptyList() else listOf(MenuEntry(stringResource(Res.string.organize_home), Glyphs.Tune) { IsOrganizing = true })) + listOf(
 					MenuEntry(stringResource(Res.string.recap_open, currentYear()), Glyphs.AutoAwesome) { IsRecapOpen = true },
 					MenuEntry(stringResource(Res.string.home_new_releases), Glyphs.Album) { Host.navigate(Screen.NewReleases) },
 					MenuEntry(stringResource(Res.string.jam_title), Glyphs.Groups) { IsJamOpen = true },
@@ -225,6 +229,30 @@ fun HomePage(
 
 					}
 
+				}
+			}
+		}
+
+		val Quick = if (IsWide) emptyList() else (
+			(if (Repo.likedTracks.isEmpty()) emptyList() else listOf(Triple(LikedTitle, null as String?) { Actions.OpenLibrary(LibraryTab.TRACKS) })) +
+				Playlists.take(3).map { (Target, _, Url) -> Triple(Target.name, Url) { Host.navigate(Target) } } +
+				Artists.filter { !it.youtubeMusic }.take(2).map { Item -> Triple(Item.name, Item.imageUrl.ifBlank { null }) { Actions.OpenArtist(Item.id) } } +
+				LocalAlbums.map { Album -> Triple(Album.name, Album.images.firstOrNull()?.url) { Actions.OpenAlbum(Album.id, Album.name, Album.images) } }
+			).take(8).let { it.take(it.size / 2 * 2) }
+
+		if (Quick.isNotEmpty()) item(key = "quick") {
+			Column(Modifier.fillMaxWidth().padding(horizontal = Edge), Arrangement.spacedBy(8.dp)) {
+				Quick.chunked(2).forEach { Pair ->
+					Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+						Pair.forEach { (Name, Url, Open) ->
+							Row(Modifier.weight(1f).height(56.dp).Press(com.sahur.app.ui.design.Corner.Control, Rest = DarkSurfaceHigh, OnClick = Open), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+
+								com.sahur.app.ui.design.Art(Url, Modifier.size(56.dp), Fallback = if (Name == LikedTitle) Glyphs.Favorite else Glyphs.QueueMusic)
+								Text(Name, color = LightText, style = Type.Strong, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(end = 8.dp))
+
+							}
+						}
+					}
 				}
 			}
 		}

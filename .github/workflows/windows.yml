@@ -1,19 +1,11 @@
 name: windows
 
 on:
+  workflow_call:
   workflow_dispatch:
-    inputs:
-      publish:
-        description: Publish the build as a release
-        type: boolean
-        default: false
 
 permissions:
-  contents: write
-
-concurrency:
-  group: windows-${{ github.ref }}
-  cancel-in-progress: true
+  contents: read
 
 jobs:
   build:
@@ -239,7 +231,7 @@ jobs:
           Get-Content "$env:TEMP\sahur-setup.log" -Tail 12
       - uses: actions/upload-artifact@v7
         with:
-          name: sahur-windows
+          name: release-windows
           path: release-out/*
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
@@ -248,9 +240,3 @@ jobs:
           name: windows-check
           path: check
           if-no-files-found: ignore
-      - name: Publish the release
-        if: inputs.publish
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "v$VER" release-out/* --target "$GITHUB_SHA" --title "Сахур $VER" --notes-file RELEASE_NOTES.md

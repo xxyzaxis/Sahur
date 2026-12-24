@@ -1007,4 +1007,7 @@
     <string name="nano_chat_done_previous">⏮ 前の曲</string>
     <string name="nano_chat_done_failed">実行できませんでした：%1$s</string>
     <string name="nano_chat_add_to_queue">キューに追加</string>
+    <string name="widget_like">お気に入り</string>
+    <string name="widget_title">ホーム画面ウィジェット</string>
+    <string name="widget_add">ホーム画面に追加</string>
 </resources>

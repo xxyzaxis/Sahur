@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+mkdir -p release-out check
+
+Version=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
+{
+	echo "default_web_client_id=${DEFAULT_WEB_CLIENT_ID:-}"
+	echo "drive_appauth_client_id=${DRIVE_APPAUTH_CLIENT_ID:-}"
+	echo "drive_appauth_client_secret=${DRIVE_APPAUTH_CLIENT_SECRET:-}"
+} > local.properties
+
+if [ -z "${SIGNING_KEY:-}" ]; then
+	echo "::warning::ANDROID_SIGNING_KEY is not set, so this build is only for checking"
+	./gradlew :app:testDebugUnitTest :app:assembleBenchmark --no-daemon
+	cp app/build/outputs/apk/benchmark/app-universal-benchmark.apk check/app.apk
+	exit 0
+fi
+
+Store="$RUNNER_TEMP/release.p12"
+trap 'rm -f "$Store"' EXIT
+Password=${SIGNING_KEY%%:*}
+echo "::add-mask::$Password"
+echo "${SIGNING_KEY#*:}" | base64 --decode > "$Store"
+./gradlew :app:testDebugUnitTest :app:assembleRelease --no-daemon \
+	-Pandroid.injected.signing.store.file="$Store" -Pandroid.injected.signing.store.password="$Password" \
+	-Pandroid.injected.signing.key.alias=sahur -Pandroid.injected.signing.key.password="$Password"
+
+for Abi in arm64-v8a armeabi-v7a x86_64; do
+	cp "app/build/outputs/apk/release/app-$Abi-release.apk" "release-out/Sahur-$Version-android-$Abi.apk"
+done
+cp app/build/outputs/apk/release/app-universal-release.apk release-out/Sahur.apk
+cp release-out/Sahur.apk check/app.apk
+ls -l release-out

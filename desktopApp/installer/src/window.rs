@@ -9,13 +9,9 @@ use serde_json::{json, Value};
 use tao::dpi::{LogicalSize, PhysicalPosition};
 use tao::event::{Event, StartCause, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder};
-use tao::platform::windows::{IconExtWindows, WindowBuilderExtWindows, WindowExtWindows};
-use tao::window::{Icon, WindowBuilder};
-use windows::Win32::Foundation::HWND;
-use windows::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND};
-use windows::Win32::Graphics::Gdi::{CreateRoundRectRgn, SetWindowRgn};
+use tao::window::WindowBuilder;
 use wry::http::Response;
-use wry::{WebContext, WebViewBuilder, WebViewBuilderExtWindows};
+use wry::{WebContext, WebViewBuilder};
 
 use crate::system::{self, Options, Setup};
 
@@ -31,6 +27,7 @@ fn greeting(setup: &Setup, chosen: &Path, is_uninstall: bool) -> Value {
 
 	json!({
 		"type": "start",
+		"system": std::env::consts::OS,
 		"mode": if is_uninstall { "uninstall" } else if !is_known { "checking" } else if setup.args.update { "update" } else { "install" },
 		"version": setup.payload.as_ref().map(|payload| payload.version.clone()).or_else(|| setup.release.as_ref().map(|release| release.version.clone())),
 		"online": setup.payload.is_none(),
@@ -48,23 +45,34 @@ pub fn open(setup: Setup, chosen: PathBuf, is_uninstall: bool) -> Setup {
 	let proxy = event_loop.create_proxy();
 	let size = LogicalSize::new(560.0, 432.0);
 
-	let window = WindowBuilder::new()
+	let builder = WindowBuilder::new()
 		.with_title(if is_uninstall { "Uninstall Сахур" } else { "Сахур Setup" })
 		.with_inner_size(size)
 		.with_resizable(false)
 		.with_maximizable(false)
-		.with_decorations(false)
-		.with_undecorated_shadow(true)
+		.with_decorations(cfg!(target_os = "macos"))
 		.with_visible(false)
-		.with_background_color((26, 27, 29, 255))
-		.with_window_icon(Icon::from_resource(1, None).ok())
-		.build(&event_loop);
+		.with_background_color((26, 27, 29, 255));
 
-	let Ok(window) = window else {
+	#[cfg(windows)]
+	let builder = {
+		use tao::platform::windows::{IconExtWindows, WindowBuilderExtWindows};
+
+		builder.with_undecorated_shadow(true).with_window_icon(tao::window::Icon::from_resource(1, None).ok())
+	};
+
+	#[cfg(target_os = "macos")]
+	let builder = {
+		use tao::platform::macos::WindowBuilderExtMacOS;
+
+		builder.with_titlebar_transparent(true).with_title_hidden(true).with_fullsize_content_view(true)
+	};
+
+	let Ok(window) = builder.build(&event_loop) else {
 		return setup;
 	};
 
-	let actual = window.outer_size();
+	let actual = if cfg!(target_os = "linux") { size.to_physical(window.scale_factor()) } else { window.outer_size() };
 
 	if let Some(monitor) = window.current_monitor().or_else(|| window.primary_monitor()) {
 		let (origin, area) = (monitor.position(), monitor.size());
@@ -73,7 +81,13 @@ pub fn open(setup: Setup, chosen: PathBuf, is_uninstall: bool) -> Setup {
 		window.set_outer_position(PhysicalPosition::new(x, y));
 	}
 
+	#[cfg(windows)]
 	unsafe {
+		use tao::platform::windows::WindowExtWindows;
+		use windows::Win32::Foundation::HWND;
+		use windows::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND};
+		use windows::Win32::Graphics::Gdi::{CreateRoundRectRgn, SetWindowRgn};
+
 		let handle = HWND(window.hwnd() as _);
 		let corners = DWMWCP_ROUND;
 		let is_rounded = DwmSetWindowAttribute(handle, DWMWA_WINDOW_CORNER_PREFERENCE, &corners as *const _ as _, size_of_val(&corners) as u32).is_ok();
@@ -89,7 +103,7 @@ pub fn open(setup: Setup, chosen: PathBuf, is_uninstall: bool) -> Setup {
 	let mut context = WebContext::new(Some(data.clone()));
 	let from_page = proxy.clone();
 
-	let webview = WebViewBuilder::new_with_web_context(&mut context)
+	let builder = WebViewBuilder::new_with_web_context(&mut context)
 		.with_custom_protocol("sahur-setup".to_string(), |_, request| {
 			let (kind, body): (&str, &'static [u8]) = match request.uri().path() {
 				"/" => ("text/html; charset=utf-8", include_bytes!("../ui/index.html")),
@@ -108,14 +122,32 @@ pub fn open(setup: Setup, chosen: PathBuf, is_uninstall: bool) -> Setup {
 		.with_incognito(true)
 		.with_focused(true)
 		.with_hotkeys_zoom(false)
-		.with_browser_accelerator_keys(false)
-		.with_default_context_menus(false)
-		.with_additional_browser_args("--disable-background-networking --disable-component-update --disable-sync --no-pings --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection")
 		.with_navigation_handler(|url| url.starts_with("http://sahur-setup.localhost") || url.starts_with("sahur-setup://"))
 		.with_ipc_handler(move |request| {
 			let _ = from_page.send_event(Message::FromPage(request.body().clone()));
-		})
-		.build(&window);
+		});
+
+	#[cfg(windows)]
+	let webview = {
+		use wry::WebViewBuilderExtWindows;
+
+		builder
+			.with_browser_accelerator_keys(false)
+			.with_default_context_menus(false)
+			.with_additional_browser_args("--disable-background-networking --disable-component-update --disable-sync --no-pings --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection")
+			.build(&window)
+	};
+
+	#[cfg(target_os = "macos")]
+	let webview = builder.with_accept_first_mouse(true).build(&window);
+
+	#[cfg(target_os = "linux")]
+	let webview = {
+		use tao::platform::unix::WindowExtUnix;
+		use wry::WebViewBuilderExtUnix;
+
+		builder.build_gtk(window.default_vbox().unwrap())
+	};
 
 	let webview = match webview {
 		Ok(webview) => webview,
@@ -214,9 +246,7 @@ pub fn open(setup: Setup, chosen: PathBuf, is_uninstall: bool) -> Setup {
 			"minimize" => window.set_minimized(true),
 			"close" if is_working => is_cancelled.store(true, Ordering::SeqCst),
 			"close" => *control_flow = ControlFlow::ExitWithCode(exit_code),
-			"log" => {
-				let _ = std::process::Command::new("notepad.exe").arg(std::env::temp_dir().join("sahur-setup.log")).spawn();
-			}
+			"log" => system::show_log(),
 			"check" => {
 				let (proxy, setup, chosen) = (proxy.clone(), setup.clone(), chosen.clone());
 
@@ -229,7 +259,7 @@ pub fn open(setup: Setup, chosen: PathBuf, is_uninstall: bool) -> Setup {
 						}
 						Err(message) => {
 							system::log(&message);
-							json!({ "type": "offline" })
+							json!({ "type": "offline", "message": message })
 						}
 					};
 
@@ -237,20 +267,54 @@ pub fn open(setup: Setup, chosen: PathBuf, is_uninstall: bool) -> Setup {
 				});
 			}
 			"browse" => {
-				let (proxy, owner, start) = (proxy.clone(), window.hwnd(), chosen.clone());
-
-				std::thread::spawn(move || {
-					let Some(picked) = system::pick_folder(owner, &start) else {
-						return;
-					};
-
+				let proxy = proxy.clone();
+				let answer = move |picked: PathBuf| {
 					let answer = match folder::choose(&picked) {
 						Ok(folder) => json!({ "type": "folder", "folder": folder, "chosen": folder }),
 						Err(message) => json!({ "type": "folder", "error": message }),
 					};
 
 					let _ = proxy.send_event(Message::ToPage(answer));
-				});
+				};
+
+				#[cfg(not(target_os = "linux"))]
+				{
+					#[cfg(windows)]
+					let owner = tao::platform::windows::WindowExtWindows::hwnd(&window);
+					let start = chosen.clone();
+
+					std::thread::spawn(move || {
+						#[cfg(windows)]
+						let picked = system::pick_folder(owner, &start);
+						#[cfg(target_os = "macos")]
+						let picked = system::pick_folder(&start);
+
+						picked.map(answer)
+					});
+				}
+
+				#[cfg(target_os = "linux")]
+				{
+					use gtk::prelude::*;
+					use tao::platform::unix::WindowExtUnix;
+
+					let dialog = gtk::FileChooserNative::new(None, Some(window.gtk_window()), gtk::FileChooserAction::SelectFolder, None, None);
+
+					if let Some(start) = chosen.ancestors().skip(1).find(|folder| folder.is_dir()) {
+						dialog.set_current_folder(start);
+					}
+
+					let kept = std::cell::RefCell::new(Some(dialog.clone()));
+
+					dialog.connect_response(move |dialog, response| {
+						if response == gtk::ResponseType::Accept {
+							dialog.filename().map(&answer);
+						}
+
+						kept.take();
+					});
+					dialog.show();
+				}
 			}
 			"launch" => match system::launch(installed.as_deref().unwrap_or(Path::new(""))) {
 				Ok(()) => *control_flow = ControlFlow::ExitWithCode(0),
@@ -267,6 +331,7 @@ pub fn open(setup: Setup, chosen: PathBuf, is_uninstall: bool) -> Setup {
 				let (proxy, setup, chosen, is_cancelled) = (proxy.clone(), setup.clone(), chosen.clone(), is_cancelled.clone());
 
 				std::thread::spawn(move || {
+					#[cfg(windows)]
 					unsafe {
 						let _ = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_APARTMENTTHREADED);
 					}

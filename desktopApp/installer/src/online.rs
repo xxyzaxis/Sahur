@@ -16,14 +16,14 @@ pub struct Release {
 	digest: String,
 }
 
-pub fn read(answer: &Value) -> Option<Release> {
+pub fn read(answer: &Value, ending: &str) -> Option<Release> {
 	let version = answer.get("tag_name")?.as_str()?.trim_start_matches('v').to_string();
 
 	answer.get("assets")?.as_array()?.iter().find_map(|asset| {
 		let text = |key: &str| asset.get(key).and_then(Value::as_str);
 		let url = text("browser_download_url")?;
 		let digest = text("digest")?.strip_prefix("sha256:")?;
-		let is_ours = text("name")?.ends_with("-windows-x86_64-setup.exe") && url.starts_with("https://github.com/xxyzaxis/Sahur/releases/download/");
+		let is_ours = text("name")?.ends_with(ending) && url.starts_with("https://github.com/xxyzaxis/Sahur/releases/download/");
 
 		(is_ours && digest.len() == 64).then(|| Release {
 			version: version.clone(),
@@ -59,7 +59,10 @@ pub fn latest() -> Result<Release, String> {
 		.map_err(|e| format!("GitHub did not answer: {e}"))?;
 	let text = answer.body_mut().read_to_string().map_err(|e| format!("GitHub's answer could not be read: {e}"))?;
 
-	serde_json::from_str(&text).ok().as_ref().and_then(read).ok_or_else(|| "The newest version has no Windows download yet.".to_string())
+	let architecture = if cfg!(target_arch = "aarch64") { "arm64" } else { "x86_64" };
+	let ending = if cfg!(windows) { "-windows-x86_64-setup.exe".to_string() } else { format!("-{}-{architecture}.pack", std::env::consts::OS) };
+
+	serde_json::from_str(&text).ok().as_ref().and_then(|answer| read(answer, &ending)).ok_or_else(|| "The newest version has no download for this computer yet.".to_string())
 }
 
 pub fn download(release: &Release, to: &Path, step: &mut dyn FnMut(u64) -> bool) -> Result<(), Failure> {
@@ -112,11 +115,11 @@ mod tests {
 	fn only_our_checked_setup_is_taken() {
 		let good = "https://github.com/xxyzaxis/Sahur/releases/download/v6.3.0/Sahur-6.3.0-windows-x86_64-setup.exe";
 		let digest = format!("sha256:{}", "a".repeat(64));
-		let release = read(&answer(good, &digest)).unwrap();
+		let release = read(&answer(good, &digest), "-windows-x86_64-setup.exe").unwrap();
 
 		assert_eq!((release.version.as_str(), release.size), ("6.3.0", 9));
-		assert!(read(&answer("https://example.com/setup.exe", &digest)).is_none());
-		assert!(read(&answer(good, "")).is_none());
+		assert!(read(&answer("https://example.com/setup.exe", &digest), "-windows-x86_64-setup.exe").is_none());
+		assert!(read(&answer(good, ""), "-windows-x86_64-setup.exe").is_none());
 	}
 
 	#[test]

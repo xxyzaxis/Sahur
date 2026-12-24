@@ -314,6 +314,17 @@ internal fun DesktopUpdateDialog(info: DesktopUpdate.UpdateInfo, onDismiss: () -
 		Scope.launch {
 			try {
 
+				if (DesktopUpdate.Launcher != null) {
+
+					IsStarting = true
+					DesktopUpdate.StartLauncher()
+					kotlinx.coroutines.delay(20_000)
+					Progress = null
+					IsStarting = false
+					return@launch
+
+				}
+
 				val Setup = DesktopUpdate.Download(info) { Progress = it }
 				IsStarting = true
 				DesktopUpdate.Install(Setup)

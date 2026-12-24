@@ -1,6 +1,11 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/ui/screens/SettingsRoot.kt
 package com.sahur.app.ui.screens
 
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.BorderStroke
 import com.sahur.app.ui.resources.*
 import com.sahur.app.ui.design.Press
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -235,19 +240,36 @@ private fun LanguageSection(shell: AppShell, host: ShellHost) {
     SectionTitle(stringResource(Res.string.settings_language))
     SectionCard {
         var selectedLang by remember { mutableStateOf(prefs.getString("app_language") ?: "system") }
-        val languages = listOf(
-            "system" to stringResource(Res.string.settings_lang_system),
-            "en" to stringResource(Res.string.settings_lang_en),
-            "es" to stringResource(Res.string.settings_lang_es),
-            "ja" to stringResource(Res.string.settings_lang_ja),
-            "ru" to stringResource(Res.string.settings_lang_ru)
-        )
-		com.sahur.app.ui.design.Segments(languages, selectedLang) { Code ->
+		var IsOpen by remember { mutableStateOf(false) }
+		val Languages = listOf(
+			"system" to stringResource(Res.string.settings_lang_system),
+			"en" to "English", "ru" to "Русский", "uk" to "Українська", "de" to "Deutsch", "fr" to "Français", "es" to "Español",
+			"pt" to "Português (Brasil)", "it" to "Italiano", "pl" to "Polski", "cs" to "Čeština", "sk" to "Slovenčina",
+			"tr" to "Türkçe", "ja" to "日本語", "ko" to "한국어", "zh" to "简体中文",
+		)
 
-			selectedLang = Code
-			prefs.putString("app_language", Code)
-			shell.applyLanguage(Code)
-			host.onLanguageChanged(Code)
+		Box {
+
+			OutlinedButton({ IsOpen = true }, shape = AppShape(10.dp), border = BorderStroke(1.dp, com.sahur.app.ui.theme.LineColor)) {
+				Text(Languages.firstOrNull { it.first == selectedLang }?.second ?: selectedLang, color = LightText)
+				Spacer(Modifier.width(8.dp))
+				Icon(Icons.Rounded.KeyboardArrowDown, null, Modifier.size(18.dp), tint = SecondaryText)
+			}
+			com.sahur.app.ui.design.DropdownMenu(IsOpen, { IsOpen = false }) {
+				Languages.forEach { (Code, Name) ->
+					com.sahur.app.ui.design.DropdownMenuItem(
+						text = { Text(Name, color = if (Code == selectedLang) com.sahur.app.ui.theme.Appearance.AccentColor else LightText) },
+						onClick = {
+
+							IsOpen = false
+							selectedLang = Code
+							prefs.putString("app_language", Code)
+							shell.applyLanguage(Code)
+							host.onLanguageChanged(Code)
+
+						})
+				}
+			}
 
 		}
     }

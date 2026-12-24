@@ -32,13 +32,13 @@ fun CompactNav(Current: Screen, OnOpen: (Screen) -> Unit) {
 	Row(Modifier.fillMaxWidth().navigationBarsPadding().height(56.dp)) {
 		listOf(
 			Triple(Screen.Home, Glyphs.Home, Res.string.nav_home), Triple(Screen.Search, Glyphs.Search, Res.string.nav_search),
-			Triple(Screen.Library, Glyphs.LibraryMusic, Res.string.nav_library), Triple(Screen.Settings, Glyphs.Settings, Res.string.home_settings),
+			Triple(Screen.Library, Glyphs.LibraryMusic, Res.string.nav_library),
 		).forEach { (Target, Symbol, Label) ->
 
 			val Ink by animateColorAsState(if (Current == Target) LightText else FaintText, Motion.Fast())
 			Column(Modifier.weight(1f).fillMaxHeight().Fade { OnOpen(Target) }, Arrangement.spacedBy(3.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
 
-				Icon(Symbol, null, tint = Ink, modifier = Modifier.size(21.dp))
+				Icon(Symbol, null, tint = Ink, modifier = Modifier.size(24.dp))
 				Text(stringResource(Label), color = Ink, style = Type.Micro, maxLines = 1)
 
 			}

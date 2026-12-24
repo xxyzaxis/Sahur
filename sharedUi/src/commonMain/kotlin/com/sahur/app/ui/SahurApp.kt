@@ -312,6 +312,13 @@ fun SahurApp(
     val isBottomNavScreen = bottomNavScreens.contains(currentScreen)
     val isTravelScreen = currentScreen is Screen.Travel
 
+	androidx.compose.runtime.DisposableEffect(audioPlayerService) {
+
+		com.sahur.app.ui.shell.ShellState.Player = audioPlayerService
+		onDispose { com.sahur.app.ui.shell.ShellState.Player = null }
+
+	}
+
     val playerStateHolder = audioPlayerService.state.collectAsState()
     val playerState by playerStateHolder
     // IMPORTANT: currentTrack must be a LIVE read (derivedStateOf), not a flat snapshot. The screen
@@ -384,7 +391,7 @@ fun SahurApp(
         containerColor = if (IsWide) DarkBackground else com.sahur.app.ui.theme.DarkSurface,
         contentWindowInsets = if (isLandscape || isTravelScreen) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets
     ) { paddingValues ->
-        val contentModifier = if (isLandscape) {
+        val contentModifier = if (isLandscape || (currentScreen as? Screen.TrackDetail)?.IsDetails == false && currentTrack != null) {
             modifier.fillMaxSize()
         } else {
             modifier.fillMaxSize().padding(paddingValues)
@@ -472,7 +479,7 @@ fun SahurApp(
                     )
                 }
                 is Screen.TrackDetail -> {
-					if (com.sahur.app.ui.IsWideWindow() && !currentScreen.IsDetails && currentTrack?.id == currentScreen.id) {
+					if (!currentScreen.IsDetails && currentTrack != null && (!com.sahur.app.ui.IsWideWindow() || currentTrack?.id == currentScreen.id)) {
 						com.sahur.app.ui.screens.StageScreen(host, currentScreen.openQueue, { com.sahur.app.ui.shell.ShellState.OpenMenu(it) }) { navigationStack.add(currentScreen.copy(openQueue = false, IsDetails = true)) }
 					} else TrackScreen(
                         trackId = currentScreen.id,

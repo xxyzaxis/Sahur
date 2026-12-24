@@ -10,7 +10,7 @@ account; your own Spotify session brings in your library and Home, plus whatever
 you pick asks for. It keeps everything it knows about you on your own devices, and Google Drive (your
 own, private app folder) can keep them in sync.
 
-> **Current:** app `6.3.4` · core `6.3.4` · Android `minSdk 29` · `targetSdk 37` · iOS 16+ · Android TV
+> **Current:** app `6.4.0` · core `6.4.0` · Android `minSdk 29` · `targetSdk 37` · iOS 16+ · Android TV
 >
 > The Rust core is built from the same commit as every app and carries the same version number.
 
@@ -18,15 +18,24 @@ own, private app folder) can keep them in sync.
 
 ## 📦 Installing
 
-Releases on [GitHub Releases](../../releases) are for **Windows 10 and 11, 64-bit**. They are not
-signed with a paid certificate, so SmartScreen asks once: *More info → Run anyway*.
+One small launcher downloads the newest version, installs it and opens it. After that the app updates
+itself. These links always lead to the newest version.
 
-| File | What it is |
-| --- | --- |
-| `Sahur-<version>-windows-x86_64-setup.exe` | The installer. The app updates itself from here on. |
-| `Sahur.exe` | Start here. A small launcher that downloads the newest version, installs it and keeps it up to date. |
+| System | Get it | First time |
+| --- | --- | --- |
+| Windows 10 and 11 | [Sahur.exe](https://github.com/xxyzaxis/Sahur/releases/latest/download/Sahur.exe) | SmartScreen asks once: *More info → Run anyway*. |
+| Linux | the command below | Needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 and later). |
+| macOS 11 or newer | the command below, or [Sahur-mac.dmg](https://github.com/xxyzaxis/Sahur/releases/latest/download/Sahur-mac.dmg) | With the .dmg: *System Settings → Privacy & Security → Open Anyway*. The command skips that. |
+| Android 10 or newer | [Sahur.apk](https://github.com/xxyzaxis/Sahur/releases/latest/download/Sahur.apk) | Allow your browser to install apps when it asks. |
+| iPhone, iOS 16 or newer | [AltStore](https://altstore.io) or SideStore, with the source `https://github.com/xxyzaxis/Sahur/releases/latest/download/altstore.json` | Apple only lets apps from outside its store in this way. AltStore installs the updates too. |
 
-The Android, Linux, macOS, iOS and web code is still in the repository and builds from source.
+Linux and macOS:
+
+```bash
+curl -fsSL https://github.com/xxyzaxis/Sahur/releases/latest/download/install.sh | sh
+```
+
+Nothing is signed with a paid certificate, which is why the systems ask the first time.
 
 ### The web interface (`sahur-server`)
 

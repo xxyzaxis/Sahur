@@ -25,8 +25,8 @@ android {
         applicationId = "com.sahur.app"
         minSdk = 29
         targetSdk = 37
-        versionCode = 10
-        versionName = "6.3.4"
+        versionCode = 11
+        versionName = "6.4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -50,7 +50,7 @@ android {
             isEnable = true
             reset()
             include("arm64-v8a", "armeabi-v7a", "x86_64")
-            isUniversalApk = false
+            isUniversalApk = true
         }
     }
 

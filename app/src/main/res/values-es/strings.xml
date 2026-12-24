@@ -1012,4 +1012,7 @@
     <string name="nano_chat_done_previous">⏮ Canción anterior</string>
     <string name="nano_chat_done_failed">No se pudo hacer: %1$s</string>
     <string name="nano_chat_add_to_queue">Añadir a la cola</string>
+    <string name="widget_like">Me gusta</string>
+    <string name="widget_title">Widget de la pantalla de inicio</string>
+    <string name="widget_add">Añadir a la pantalla de inicio</string>
 </resources>

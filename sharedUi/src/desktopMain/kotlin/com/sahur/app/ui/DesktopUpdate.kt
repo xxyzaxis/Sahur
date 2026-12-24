@@ -89,7 +89,14 @@ object DesktopUpdate {
         }
     }
 
+	val Launcher: File? by lazy {
+		System.getProperty("jpackage.app-path")?.let { File(it).resolveSibling("sahur-launcher") }?.takeIf { it.canExecute() }
+	}
+
 	fun CanInstall(Info: UpdateInfo): Boolean {
+
+		if (Launcher != null) return Info.asset?.endsWith(".pack") == true
+
 
 		val File = Info.File ?: return false
 		val IsSetup = Info.asset?.endsWith("-setup.exe", ignoreCase = true) == true
@@ -141,6 +148,14 @@ object DesktopUpdate {
 		val Setup = File(Folder, "sahur-setup.exe")
 		if (!Partial.renameTo(Setup)) error("The download could not be saved")
 		Setup
+
+	}
+
+	fun StartLauncher() {
+
+		val Folder = generateSequence(Launcher?.parentFile) { it.parentFile }.firstOrNull { File(it, "sahur-install.json").isFile }
+		val Arguments = listOfNotNull(Launcher?.path, "--update", "--launch", Folder?.let { "--dir=${it.path}" })
+		ProcessBuilder(Arguments).redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start()
 
 	}
 
@@ -213,6 +228,7 @@ object DesktopUpdate {
         val os = System.getProperty("os.name").orEmpty().lowercase()
         return when {
             os.contains("win") -> listOf("-setup.exe", ".msi")
+			Launcher != null -> listOf(".pack")
             os.contains("mac") -> listOf(".dmg")
             !System.getenv("APPIMAGE").isNullOrBlank() -> listOf(".AppImage")
             // A system with rpm and no dpkg (Fedora, openSUSE) installed the .rpm.

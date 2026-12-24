@@ -1,5 +1,10 @@
 package com.sahur.app.ui.shell
 
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.animation.AnimatedContent
@@ -262,26 +267,76 @@ fun PlayerBar(Host: ShellHost, OnMenu: (FullTrack) -> Unit) {
 @Composable
 fun CompactPlayer(Host: ShellHost) {
 
-	val State = Host.player.state.collectAsState()
+	val Player = Host.player
+	val State = Player.state.collectAsState()
 	val Song by remember { derivedStateOf { State.value.currentTrack } }
 	val IsPlaying by remember { derivedStateOf { State.value.isPlaying } }
 	val IsBusy by remember { derivedStateOf { State.value.isBuffering } }
+	val Done by remember { derivedStateOf { if (State.value.durationMs > 0) State.value.positionMs / 500 * 500f / State.value.durationMs else 0f } }
 	val Current = Song ?: return
 	val Folder = LocalAppPlatform.current.filesDir
 	val Scope = rememberCoroutineScope()
 	val IsSaved = TrackFavorites.isSaved(Folder, Current)
+	val Slide = remember { androidx.compose.animation.core.Animatable(0f) }
+	val Tone = com.sahur.app.ui.theme.Appearance.CoverAccent?.copy(alpha = .34f)?.compositeOver(DarkSurfaceVariant) ?: DarkSurfaceVariant
+	val Fill by androidx.compose.animation.animateColorAsState(Tone, Motion.Slow())
+	val Ink = LightText
 
-	Column(Modifier.fillMaxWidth()) {
+	fun Open() {
+		Current.id?.let { Host.navigate(Screen.TrackDetail(it)) }
+	}
 
-		SeekLine(Host.player, Modifier.fillMaxWidth())
-		Row(Modifier.fillMaxWidth().height(56.dp).padding(start = 12.dp, end = 8.dp, bottom = 6.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
+	Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp).clip(com.sahur.app.ui.theme.AppShape(10.dp)).background(Fill).pointerInput(Player) {
 
-			NowIdentity(Current, 44, { Current.id?.let { Host.navigate(Screen.TrackDetail(it)) } }, { _ -> Current.id?.let { Host.navigate(Screen.TrackDetail(it)) } }, Modifier.weight(1f))
-			IconAction(if (IsSaved) Glyphs.Favorite else Glyphs.FavoriteBorder, stringResource(Res.string.shell_like), Side = 44.dp, IsActive = IsSaved) { Scope.launch { TrackFavorites.toggle(Folder, Current) } }
-			PlayButton(IsPlaying, stringResource(if (IsPlaying) Res.string.shell_pause else Res.string.shell_play), 40.dp, IsBusy) { Host.player.togglePlayPause() }
-			IconAction(Glyphs.SkipNext, stringResource(Res.string.shell_next), Side = 44.dp, Tint = LightText) { Host.player.skipToNext() }
+		var Drag = androidx.compose.ui.geometry.Offset.Zero
+		detectDragGestures(
+			onDragStart = { Drag = androidx.compose.ui.geometry.Offset.Zero },
+			onDragEnd = {
+				Scope.launch {
+
+					if (-Drag.y > 36.dp.toPx() && -Drag.y > kotlin.math.abs(Drag.x)) Open()
+					if (kotlin.math.abs(Slide.value) > 72.dp.toPx()) {
+
+						val IsNext = Slide.value < 0
+						Slide.animateTo(if (IsNext) -size.width * .6f else size.width * .6f, Motion.Fast())
+						if (IsNext) Player.skipToNext() else Player.skipToPrevious()
+						Slide.snapTo(if (IsNext) size.width * .4f else size.width * -.4f)
+
+					}
+					Slide.animateTo(0f, Motion.Normal())
+
+				}
+			},
+			onDragCancel = { Scope.launch { Slide.animateTo(0f, Motion.Normal()) } },
+		) { Change, Amount ->
+
+			Change.consume()
+			Drag += Amount
+			if (kotlin.math.abs(Drag.x) > kotlin.math.abs(Drag.y)) Scope.launch { Slide.snapTo(Slide.value + Amount.x) }
 
 		}
+
+	}) {
+
+		Row(Modifier.fillMaxWidth().height(58.dp).padding(start = 8.dp, end = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+
+			Box(Modifier.weight(1f).graphicsLayer {
+
+				translationX = Slide.value
+				alpha = 1f - (kotlin.math.abs(Slide.value) / 160.dp.toPx()).coerceIn(0f, 1f)
+
+			}) { NowIdentity(Current, 42, ::Open, { Open() }) }
+			IconAction(if (IsSaved) Glyphs.Favorite else Glyphs.FavoriteBorder, stringResource(Res.string.shell_like), Side = 44.dp, Glyph = 22.dp, IsActive = IsSaved, Tint = Ink) { Scope.launch { TrackFavorites.toggle(Folder, Current) } }
+			if (IsBusy) Box(Modifier.size(44.dp), Alignment.Center) { androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), color = Ink, strokeWidth = 2.dp) }
+			else IconAction(if (IsPlaying) Glyphs.Pause else Glyphs.PlayArrow, stringResource(if (IsPlaying) Res.string.shell_pause else Res.string.shell_play), Side = 44.dp, Glyph = 24.dp, Tint = Ink) { Player.togglePlayPause() }
+
+		}
+		Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 8.dp).height(2.dp).drawBehind {
+
+			drawRoundRect(Ink.copy(alpha = .22f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.dp.toPx()))
+			drawRoundRect(Ink, size = size.copy(width = size.width * Done), cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.dp.toPx()))
+
+		})
 
 	}
 

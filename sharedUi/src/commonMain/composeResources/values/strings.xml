@@ -1245,7 +1245,7 @@
     <string name="look_paste_bad">There is no theme in the clipboard</string>
     <string name="look_unreadable">The text is hard to read on this color.</string>
     <string name="look_fix">Fix the text</string>
-    <string name="look_system_desc">White by day and dark by night, as Windows does.</string>
+    <string name="look_system_desc">White or dark, following your system.</string>
     <string name="look_font">Font</string>
     <string name="look_font_system">System</string>
     <string name="look_font_serif">Serif</string>

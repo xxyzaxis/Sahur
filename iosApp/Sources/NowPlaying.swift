@@ -7,6 +7,7 @@
 import MediaPlayer
 import SahurKit
 import UIKit
+import WidgetKit
 
 /// Used from the main queue only, like IosController.
 final class NowPlaying {
@@ -28,10 +29,21 @@ final class NowPlaying {
     private var latest: PlayerUi?
     private var artworkKey: String?
     private var artwork: MPMediaItemArtwork?
+	private var OnWidget = WidgetState()
 
     init(controller: IosController, audio: AudioSession) {
         self.controller = controller
         self.audio = audio
+		WidgetCommands.Run = { [weak self] Action in
+
+			guard let self else { return }
+			switch Action {
+			case "next": self.controller.next()
+			case "previous": self.controller.previous()
+			default: if self.controller.isPlaying { self.controller.pause() } else { self.audio.play() }
+			}
+
+		}
         let center = MPRemoteCommandCenter.shared()
         handle(center.playCommand) { $0.audio.play() }
         handle(center.pauseCommand) { $0.controller.pause() }
@@ -85,9 +97,18 @@ final class NowPlaying {
         if key != artworkKey {
             artworkKey = key
             artwork = nil
+			WidgetState.SaveCover(nil)
             loadArtwork(track, key: key)
         }
         let rate: Double = ui.playing && !ui.loading ? 1 : 0
+		let Fresh = WidgetState(Title: track.name, Artist: track.artists.map { $0.name }.joined(separator: ", "), IsPlaying: ui.playing)
+		if Fresh != OnWidget {
+
+			OnWidget = Fresh
+			Fresh.Save()
+			WidgetCenter.shared.reloadAllTimelines()
+
+		}
         let durationMs = ui.durationMs?.int64Value ?? Int64(track.durationMs)
         let now = Date()
         if let shown, shown.key == key, shown.rate == rate, shown.durationMs == durationMs {
@@ -121,6 +142,8 @@ final class NowPlaying {
             DispatchQueue.main.async {
                 guard let self, self.artworkKey == key else { return }
                 self.artwork = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+				WidgetState.SaveCover(image)
+				WidgetCenter.shared.reloadAllTimelines()
                 // Published again in full, from the latest state: the elapsed time is "now".
                 self.shown = nil
                 self.update(self.latest)

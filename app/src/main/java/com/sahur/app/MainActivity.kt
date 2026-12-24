@@ -273,7 +273,29 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         extractDeepLink(intent)?.let { intentFlow.tryEmit(it) }
+		ResumeFromWidget(intent)
     }
+
+	private fun ResumeFromWidget(Asked: android.content.Intent?) {
+
+		if (Asked?.getBooleanExtra("sahur_resume", false) != true) return
+		Asked.removeExtra("sahur_resume")
+		lifecycleScope.launch {
+			repeat(60) {
+
+				val Player = com.sahur.app.player.AudioPlayerService.instance
+				if (Player?.state?.value?.currentTrack != null) {
+
+					if (!Player.state.value.isPlaying) Player.play()
+					return@launch
+
+				}
+				kotlinx.coroutines.delay(250)
+
+			}
+		}
+
+	}
 
     /**
      * Turns on `StrictMode`'s thread policy in debug builds (point N4).
@@ -307,6 +329,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableStrictModeOnDebugBuilds()
         super.onCreate(savedInstanceState)
+		ResumeFromWidget(intent)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             requestPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)

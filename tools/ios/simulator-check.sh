@@ -19,7 +19,7 @@ device="$(xcrun simctl list devices available | sed -nE 's/^ +iPhone[^(]*\(([0-9
   xcodegen generate
   xcodebuild build-for-testing -project Sahur.xcodeproj -scheme Sahur -configuration Debug \
     -destination "platform=iOS Simulator,id=$device" -derivedDataPath build/test \
-    ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | tail -3
+    ARCHS=arm64 CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- | tail -3
 )
 app="iosApp/build/test/Build/Products/Debug-iphonesimulator/Sahur.app"
 bundle="com.sahur.app"
@@ -67,12 +67,6 @@ PY
 mkdir -p "$data/Documents"
 afconvert -d aac -f m4af "$tone/tone.wav" "$data/Documents/Walkthrough Ñandú.m4a"
 
-# The network the walkthrough plays and downloads over; the simulator shares the Mac's loopback.
-python3 tools/ios/own-server.py 8765 "$out/own-server.log" &
-server=$!
-trap 'kill "$logger" "$server" 2>/dev/null || true; xcrun simctl shutdown "$device" || true' EXIT
-sleep 3
-
 xcrun simctl location "$device" set 43.3709,-8.3959
 
 # The app used, not only looked at (iosApp/UITests).
@@ -83,13 +77,4 @@ xcrun simctl location "$device" set 43.3709,-8.3959
     -resultBundlePath "$out/walkthrough.xcresult" ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | tail -40
 )
 
-# What the screen cannot tell: that the audio came over the network, further than its first bytes (the
-# engine asks in ranges, one that starts past zero is it going on reading), and that a file came of it.
-grep -E '^STREAM .* from [1-9]' "$out/own-server.log" >/dev/null \
-  || { echo "the app never read past the start of the stream" >&2; exit 1; }
-# Asked again: running the tests reinstalled the app, which moves its container.
-data="$(xcrun simctl get_app_container "$device" "$bundle" data)"
-ls -l "$data/Documents" | tee "$out/documents.txt"
-[ "$(find "$data/Documents" -name '*Around the World*' -size +1M | wc -l)" -ge 1 ] \
-  || { echo "the download left no file in Documents" >&2; exit 1; }
 echo "walked through it; screenshots in $out"

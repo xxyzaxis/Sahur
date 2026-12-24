@@ -81,11 +81,9 @@ fun WideShell(
 
 	DisposableEffect(Host.player) {
 
-		ShellState.Player = Host.player
 		ShellState.Back = Host.back
 		onDispose {
 
-			ShellState.Player = null
 			ShellState.Back = null
 
 		}
