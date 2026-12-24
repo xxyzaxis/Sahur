@@ -16,9 +16,13 @@ Version=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | h
 } > local.properties
 
 if [ -z "${SIGNING_KEY:-}" ]; then
-	echo "::warning::ANDROID_SIGNING_KEY is not set, so this build is only for checking"
-	./gradlew :app:testDebugUnitTest :app:assembleBenchmark --no-daemon
-	cp app/build/outputs/apk/benchmark/app-universal-benchmark.apk check/app.apk
+	echo "::warning::ANDROID_SIGNING_KEY is not set, so the apps in check/unsigned still need a signature"
+	./gradlew :app:testDebugUnitTest :app:assembleRelease --no-daemon
+	mkdir -p check/unsigned
+	cp app/build/outputs/apk/release/*-unsigned.apk check/unsigned/
+	keytool -genkeypair -keystore "$RUNNER_TEMP/check.p12" -storepass checking -alias check -keyalg RSA -validity 2 -dname CN=check
+	"$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/apksigner" sign --ks "$RUNNER_TEMP/check.p12" --ks-pass pass:checking \
+		--out check/app.apk check/unsigned/app-universal-release-unsigned.apk
 	exit 0
 fi
 
