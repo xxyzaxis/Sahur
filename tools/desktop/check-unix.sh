@@ -16,7 +16,14 @@ if [ "$(uname -s)" = Linux ]; then
 	Data=$HOME/.local/share/sahur
 	Shot() { import -window root "check/$1.png" && [ "$(identify -format %k "check/$1.png")" -gt 200 ]; }
 else
-	Launcher=$PWD/desktopApp/installer/target/release/sahur-setup
+	Disk=$(mktemp -d)
+	mkdir "$Disk/mounted"
+	hdiutil attach -quiet -nobrowse -readonly -mountpoint "$Disk/mounted" release-out/Sahur-mac.dmg
+	cp -R "$Disk/mounted/Install Sahur.app" "$Disk/"
+	hdiutil detach -quiet "$Disk/mounted"
+	codesign --verify --deep --strict "$Disk/Install Sahur.app"
+	Launcher="$Disk/Install Sahur.app/Contents/MacOS/sahur-setup"
+	lipo "$Launcher" -verify_arch x86_64 arm64
 	Target=/Applications/Sahur.app
 	Program=$Target/Contents/MacOS/Sahur
 	Data="$HOME/Library/Application Support/Sahur"

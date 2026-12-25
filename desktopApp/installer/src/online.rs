@@ -62,7 +62,11 @@ pub fn latest() -> Result<Release, String> {
 	let architecture = if cfg!(target_arch = "aarch64") { "arm64" } else { "x86_64" };
 	let ending = if cfg!(windows) { "-windows-x86_64-setup.exe".to_string() } else { format!("-{}-{architecture}.pack", std::env::consts::OS) };
 
-	serde_json::from_str(&text).ok().as_ref().and_then(|answer| read(answer, &ending)).ok_or_else(|| "The newest version has no download for this computer yet.".to_string())
+	serde_json::from_str(&text)
+		.ok()
+		.as_ref()
+		.and_then(|answer| read(answer, &ending).or_else(|| if cfg!(target_os = "macos") { read(answer, "-macos-x86_64.pack") } else { None }))
+		.ok_or_else(|| "The newest version has no download for this computer yet.".to_string())
 }
 
 pub fn download(release: &Release, to: &Path, step: &mut dyn FnMut(u64) -> bool) -> Result<(), Failure> {

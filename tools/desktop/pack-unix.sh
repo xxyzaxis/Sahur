@@ -32,24 +32,23 @@ else
 	codesign --force --deep --sign - "$App"
 	System=macos
 
-	if [ "$Arch" = arm64 ]; then
+	Other=$([ "$Arch" = arm64 ] && echo x86_64-apple-darwin || echo aarch64-apple-darwin)
+	rustup target add "$Other"
+	(cd desktopApp/installer && cargo build --release --locked --bin sahur-setup --target "$Other")
+	Disk=$(mktemp -d)
+	Installer="$Disk/Install Sahur.app/Contents"
+	mkdir -p "$Installer/MacOS" "$Installer/Resources"
+	lipo -create "$Bin/sahur-setup" "desktopApp/installer/target/$Other/release/sahur-setup" -output "$Installer/MacOS/sahur-setup"
 
-		rustup target add x86_64-apple-darwin
-		(cd desktopApp/installer && cargo build --release --locked --bin sahur-setup --target x86_64-apple-darwin)
-		Disk=$(mktemp -d)
-		Installer="$Disk/Install Sahur.app/Contents"
-		mkdir -p "$Installer/MacOS" "$Installer/Resources"
-		lipo -create "$Bin/sahur-setup" desktopApp/installer/target/x86_64-apple-darwin/release/sahur-setup -output "$Installer/MacOS/sahur-setup"
+	Icons=$(mktemp -d)/sahur.iconset
+	mkdir -p "$Icons"
+	for Side in 16 32 128 256; do
+		sips -z $Side $Side iosApp/Sources/Assets.xcassets/AppIcon.appiconset/AppIcon.png --out "$Icons/icon_${Side}x$Side.png" > /dev/null
+		sips -z $((Side * 2)) $((Side * 2)) iosApp/Sources/Assets.xcassets/AppIcon.appiconset/AppIcon.png --out "$Icons/icon_${Side}x$Side@2x.png" > /dev/null
+	done
+	iconutil -c icns "$Icons" -o "$Installer/Resources/sahur.icns"
 
-		Icons=$(mktemp -d)/sahur.iconset
-		mkdir -p "$Icons"
-		for Side in 16 32 128 256; do
-			sips -z $Side $Side iosApp/Sources/Assets.xcassets/AppIcon.appiconset/AppIcon.png --out "$Icons/icon_${Side}x$Side.png" > /dev/null
-			sips -z $((Side * 2)) $((Side * 2)) iosApp/Sources/Assets.xcassets/AppIcon.appiconset/AppIcon.png --out "$Icons/icon_${Side}x$Side@2x.png" > /dev/null
-		done
-		iconutil -c icns "$Icons" -o "$Installer/Resources/sahur.icns"
-
-		cat > "$Installer/Info.plist" <<PLIST
+	cat > "$Installer/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -77,10 +76,8 @@ else
 </dict>
 </plist>
 PLIST
-		codesign --force --deep --sign - "$Disk/Install Sahur.app"
-		hdiutil create -volname "Сахур" -srcfolder "$Disk" -ov -format UDZO release-out/Sahur-mac.dmg
-
-	fi
+	codesign --force --deep --sign - "$Disk/Install Sahur.app"
+	hdiutil create -volname "Сахур" -srcfolder "$Disk" -ov -format UDZO release-out/Sahur-mac.dmg
 
 fi
 
