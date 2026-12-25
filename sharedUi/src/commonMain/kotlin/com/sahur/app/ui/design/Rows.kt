@@ -40,7 +40,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import com.sahur.app.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -84,7 +84,9 @@ fun Modifier.OnSecondaryClick(Run: () -> Unit): Modifier = pointerInput(Run) {
 		while (true) {
 
 			val Event = awaitPointerEvent()
-			if (Event.type == PointerEventType.Press && Event.buttons.isSecondaryPressed) Run()
+			if (Event.type != PointerEventType.Press || !Event.buttons.isSecondaryPressed || Event.changes.any { it.isConsumed }) continue
+			Event.changes.forEach { it.consume() }
+			Run()
 
 		}
 	}

@@ -57,7 +57,7 @@ import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
 import com.sahur.app.ui.design.Switch
 import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
+import com.sahur.app.ui.design.Text
 import androidx.compose.material3.TextFieldDefaults
 import com.sahur.app.ui.design.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults

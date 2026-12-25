@@ -3,7 +3,7 @@ package com.sahur.app.ui
 
 import com.sahur.app.ui.theme.SecondaryText
 import com.sahur.app.ui.theme.AppShape
-import androidx.compose.material3.Text
+import com.sahur.app.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember

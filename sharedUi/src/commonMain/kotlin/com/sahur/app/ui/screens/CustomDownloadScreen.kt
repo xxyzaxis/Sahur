@@ -46,7 +46,7 @@ import com.sahur.app.ui.design.OutlinedButton
 import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import com.sahur.app.ui.design.Text
 import com.sahur.app.ui.design.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -64,7 +64,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
+import com.sahur.app.ui.design.AsyncImage
 import kotlinx.coroutines.launch
 
 private val GREENC: androidx.compose.ui.graphics.Color get() = Accent

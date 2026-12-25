@@ -1304,6 +1304,11 @@
     <string name="preload_title">Precarga</string>
     <string name="preload_songs">Precargar canciones</string>
     <string name="preload_songs_desc">Las próximas canciones se cargan antes, así empiezan al instante. Con datos móviles, solo 3.</string>
+    <string name="copy_text">Copiar texto</string>
+    <string name="copy_image">Copiar imagen</string>
+    <string name="copy_lyrics">Copiar toda la letra</string>
+    <string name="copy_done">Copiado</string>
+    <string name="copy_failed">No se pudo copiar</string>
     <string name="resume_long">Continuar pistas largas</string>
     <string name="resume_long_desc">Las mezclas y los pódcast siguen donde los dejaste. Desactivado, todo empieza desde el principio.</string>
 </resources>

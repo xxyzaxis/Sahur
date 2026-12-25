@@ -26,7 +26,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MenuItemColors
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.RadioButtonColors
-import androidx.compose.material3.Text
+import com.sahur.app.ui.design.Text
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider

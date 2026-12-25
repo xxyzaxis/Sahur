@@ -1017,6 +1017,11 @@
     <string name="preload_title">Préchargement</string>
     <string name="preload_songs">Précharger les titres</string>
     <string name="preload_songs_desc">Les prochains titres sont chargés à l'avance et démarrent aussitôt. En données mobiles, 3 seulement.</string>
+    <string name="copy_text">Copier le texte</string>
+    <string name="copy_image">Copier l'image</string>
+    <string name="copy_lyrics">Copier toutes les paroles</string>
+    <string name="copy_done">Copié</string>
+    <string name="copy_failed">Copie impossible</string>
     <string name="resume_long">Reprendre les longs titres</string>
     <string name="resume_long_desc">Les mix et podcasts reprennent où vous les avez laissés. Désactivé, tout commence au début.</string>
     <string name="queue_added">Ajouté à la file d'attente</string>

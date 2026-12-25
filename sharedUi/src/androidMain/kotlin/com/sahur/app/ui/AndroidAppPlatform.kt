@@ -1,6 +1,7 @@
 // sharedUi/src/androidMain/kotlin/com/sahur/app/ui/AndroidAppPlatform.kt
 package com.sahur.app.ui
 
+import androidx.compose.ui.graphics.asAndroidBitmap
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -68,6 +69,19 @@ class AndroidAppPlatform(context: Context) : AppPlatform {
         (app.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)
             ?.setPrimaryClip(ClipData.newPlainText(label, text))
     }
+
+	override val CanCopyImages get() = true
+
+	override suspend fun CopyImage(Image: androidx.compose.ui.graphics.ImageBitmap): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+		runCatching {
+
+			val Target = File(app.cacheDir, "share/copied.png").apply { parentFile?.mkdirs() }
+			Target.outputStream().use { Image.asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+			val Uri = androidx.core.content.FileProvider.getUriForFile(app, "${app.packageName}.fileprovider", Target)
+			app.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newUri(app.contentResolver, "Sahur", Uri))
+
+		}.isSuccess
+	}
 
     override fun isOnline(): Boolean {
         val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager ?: return true

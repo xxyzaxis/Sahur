@@ -55,7 +55,7 @@ import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
-import androidx.compose.material3.Text
+import com.sahur.app.ui.design.Text
 import com.sahur.app.ui.design.TextButton
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -89,7 +89,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
+import com.sahur.app.ui.design.AsyncImage
 import com.sahur.app.ui.resources.*
 import com.sahur.app.bridge.FullTrack
 import com.sahur.app.bridge.LocalFolders

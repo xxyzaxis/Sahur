@@ -1,6 +1,7 @@
 // sharedUi/src/desktopMain/kotlin/com/sahur/app/ui/DesktopAppPlatform.kt
 package com.sahur.app.ui
 
+import androidx.compose.ui.graphics.toAwtImage
 import com.sahur.app.platform.AppDirs
 import com.sahur.app.ui.resources.Res
 import com.sahur.app.ui.resources.share_copied
@@ -105,6 +106,13 @@ class DesktopAppPlatform(override val systemCountry: String) : AppPlatform {
      */
     override fun shareImage(file: File, text: String, mimeType: String): Boolean {
         val image = runCatching { javax.imageio.ImageIO.read(file) }.getOrNull() ?: return share(text)
+        val copied = PutImage(image)
+        if (copied) toast(Res.string.share_image_copied)
+        return copied
+    }
+
+	private fun PutImage(image: java.awt.Image): Boolean {
+
         val transferable = object : java.awt.datatransfer.Transferable {
             override fun getTransferDataFlavors() = arrayOf(java.awt.datatransfer.DataFlavor.imageFlavor)
             override fun isDataFlavorSupported(flavor: java.awt.datatransfer.DataFlavor) =
@@ -114,10 +122,21 @@ class DesktopAppPlatform(override val systemCountry: String) : AppPlatform {
                 return image
             }
         }
-        val copied = runCatching { Toolkit.getDefaultToolkit().systemClipboard.setContents(transferable, null) }.isSuccess
-        if (copied) toast(Res.string.share_image_copied)
-        return copied
-    }
+		return runCatching { Toolkit.getDefaultToolkit().systemClipboard.setContents(transferable, null) }.onFailure { Log.w("[DesktopAppPlatform]", "the image was not copied: ${it.message}") }.isSuccess
+
+	}
+
+	override val CanCopyImages get() = true
+
+	override suspend fun CopyImage(Image: androidx.compose.ui.graphics.ImageBitmap): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+
+		val Flat = java.awt.image.BufferedImage(Image.width, Image.height, java.awt.image.BufferedImage.TYPE_INT_RGB)
+		val Brush = Flat.createGraphics()
+		Brush.drawImage(Image.toAwtImage(), 0, 0, null)
+		Brush.dispose()
+		PutImage(Flat)
+
+	}
 
     override fun copyToClipboard(label: String, text: String) {
         runCatching { Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null) }

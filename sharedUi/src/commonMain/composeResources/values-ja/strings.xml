@@ -1301,6 +1301,11 @@
     <string name="preload_title">先読み</string>
     <string name="preload_songs">曲を先読み</string>
     <string name="preload_songs_desc">次の曲をあらかじめ読み込み、すぐに再生します。モバイルデータでは3曲のみです。</string>
+    <string name="copy_text">テキストをコピー</string>
+    <string name="copy_image">画像をコピー</string>
+    <string name="copy_lyrics">歌詞をすべてコピー</string>
+    <string name="copy_done">コピーしました</string>
+    <string name="copy_failed">コピーできませんでした</string>
     <string name="resume_long">長い曲の続きから再生</string>
     <string name="resume_long_desc">ミックスやポッドキャストを前回の続きから再生します。オフなら常に最初からです。</string>
 </resources>

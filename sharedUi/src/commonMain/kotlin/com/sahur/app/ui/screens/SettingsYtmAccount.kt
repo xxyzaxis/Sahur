@@ -26,7 +26,7 @@ import androidx.compose.material3.ButtonDefaults
 import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
 import com.sahur.app.ui.design.OutlinedTextField
-import androidx.compose.material3.Text
+import com.sahur.app.ui.design.Text
 import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue

@@ -74,6 +74,10 @@ interface AppPlatform {
 
     fun copyToClipboard(label: String, text: String)
 
+	val CanCopyImages: Boolean get() = false
+
+	suspend fun CopyImage(Image: androidx.compose.ui.graphics.ImageBitmap): Boolean = false
+
     /** The clipboard's text, or null when it holds none (or cannot be read). */
     fun readClipboard(): String?
 

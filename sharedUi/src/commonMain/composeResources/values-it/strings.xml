@@ -1017,6 +1017,11 @@
     <string name="preload_title">Precaricamento</string>
     <string name="preload_songs">Precarica i brani</string>
     <string name="preload_songs_desc">I prossimi brani vengono caricati in anticipo e partono subito. Con i dati mobili, solo 3.</string>
+    <string name="copy_text">Copia testo</string>
+    <string name="copy_image">Copia immagine</string>
+    <string name="copy_lyrics">Copia tutto il testo della canzone</string>
+    <string name="copy_done">Copiato</string>
+    <string name="copy_failed">Impossibile copiare</string>
     <string name="resume_long">Riprendi i brani lunghi</string>
     <string name="resume_long_desc">Mix e podcast riprendono da dove li hai lasciati. Se disattivato, tutto parte dall'inizio.</string>
     <string name="queue_added">Aggiunto alla coda</string>

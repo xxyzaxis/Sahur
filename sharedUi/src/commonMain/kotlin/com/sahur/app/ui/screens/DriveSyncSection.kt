@@ -29,7 +29,7 @@ import com.sahur.app.ui.design.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import com.sahur.app.ui.design.Switch
 import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
+import com.sahur.app.ui.design.Text
 import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

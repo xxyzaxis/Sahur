@@ -1017,6 +1017,11 @@
     <string name="preload_title">Vorausladen</string>
     <string name="preload_songs">Titel vorausladen</string>
     <string name="preload_songs_desc">Die nächsten Titel werden vorab geladen und starten sofort. Mit mobilen Daten nur 3.</string>
+    <string name="copy_text">Text kopieren</string>
+    <string name="copy_image">Bild kopieren</string>
+    <string name="copy_lyrics">Ganzen Songtext kopieren</string>
+    <string name="copy_done">Kopiert</string>
+    <string name="copy_failed">Kopieren nicht möglich</string>
     <string name="resume_long">Lange Titel fortsetzen</string>
     <string name="resume_long_desc">Mixe und Podcasts laufen dort weiter, wo du aufgehört hast. Aus: Alles beginnt von vorn.</string>
     <string name="queue_added">Zur Warteschlange hinzugefügt</string>

@@ -29,7 +29,7 @@ import androidx.compose.material3.CardDefaults
 import com.sahur.app.ui.design.Slider
 import androidx.compose.material3.SliderDefaults
 import com.sahur.app.ui.design.Switch
-import androidx.compose.material3.Text
+import com.sahur.app.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState

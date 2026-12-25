@@ -36,7 +36,7 @@ import com.sahur.app.ui.design.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.sahur.app.ui.design.Text
 import com.sahur.app.ui.design.TextButton
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -57,7 +57,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
+import com.sahur.app.ui.design.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.sahur.app.ui.resources.*

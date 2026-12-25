@@ -1,6 +1,11 @@
 // sharedUi/src/iosMain/kotlin/com/sahur/app/ui/IosAppPlatform.kt
 package com.sahur.app.ui
 
+import platform.Foundation.create
+import platform.Foundation.NSData
+import kotlinx.cinterop.usePinned
+import kotlinx.cinterop.addressOf
+import androidx.compose.ui.graphics.asSkiaBitmap
 import com.sahur.app.platform.SecretKeyValueStore
 import com.sahur.app.platform.KeyValueStore
 import com.sahur.app.platform.Log
@@ -101,6 +106,18 @@ class IosAppPlatform(private val secrets: SecretStorage) : AppPlatform {
     override fun copyToClipboard(label: String, text: String) {
         UIPasteboard.generalPasteboard.string = text
     }
+
+	override val CanCopyImages get() = true
+
+	@OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlinx.cinterop.BetaInteropApi::class)
+	override suspend fun CopyImage(Image: androidx.compose.ui.graphics.ImageBitmap): Boolean {
+
+		val Bytes = org.jetbrains.skia.Image.makeFromBitmap(Image.asSkiaBitmap()).encodeToData()?.bytes ?: return false
+		val Data = Bytes.usePinned { NSData.create(bytes = it.addressOf(0), length = Bytes.size.toULong()) }
+		UIPasteboard.generalPasteboard.image = UIImage.imageWithData(Data) ?: return false
+		return true
+
+	}
 
     override fun readClipboard(): String? = UIPasteboard.generalPasteboard.string
 

@@ -1,1 +1,1 @@
-- The app starts at the volume you left it at. Before, it played at full volume until you moved the bar.
+- Right-click any text or picture to copy it: titles, artists, covers, lyrics. In lyrics you can copy one line or the whole song. On phones, the same choices are in a song's menu.

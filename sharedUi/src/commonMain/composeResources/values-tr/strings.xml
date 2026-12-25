@@ -1012,6 +1012,11 @@
     <string name="preload_title">Önceden yükleme</string>
     <string name="preload_songs">Şarkıları önceden yükle</string>
     <string name="preload_songs_desc">Sıradaki şarkılar önceden yüklenir ve hemen başlar. Mobil veride yalnızca 3.</string>
+    <string name="copy_text">Metni kopyala</string>
+    <string name="copy_image">Görseli kopyala</string>
+    <string name="copy_lyrics">Tüm şarkı sözlerini kopyala</string>
+    <string name="copy_done">Kopyalandı</string>
+    <string name="copy_failed">Kopyalanamadı</string>
     <string name="resume_long">Uzun parçalara devam et</string>
     <string name="resume_long_desc">Miksler ve podcast'ler kaldığın yerden devam eder. Kapalıyken her şey baştan başlar.</string>
     <string name="queue_added">Sıraya eklendi</string>

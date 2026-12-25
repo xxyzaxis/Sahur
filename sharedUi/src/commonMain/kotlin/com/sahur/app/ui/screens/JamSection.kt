@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.padding
 import com.sahur.app.ui.design.Button
 import androidx.compose.material3.MaterialTheme
 import com.sahur.app.ui.design.OutlinedTextField
-import androidx.compose.material3.Text
+import com.sahur.app.ui.design.Text
 import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState

@@ -17,7 +17,7 @@ import com.sahur.app.ui.design.Button
 import androidx.compose.material3.ButtonDefaults
 import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Text
+import com.sahur.app.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color

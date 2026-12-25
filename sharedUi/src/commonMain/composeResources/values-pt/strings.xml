@@ -1017,6 +1017,11 @@
     <string name="preload_title">Pré-carregamento</string>
     <string name="preload_songs">Pré-carregar músicas</string>
     <string name="preload_songs_desc">As próximas músicas são carregadas antes e começam na hora. Com dados móveis, só 3.</string>
+    <string name="copy_text">Copiar texto</string>
+    <string name="copy_image">Copiar imagem</string>
+    <string name="copy_lyrics">Copiar a letra inteira</string>
+    <string name="copy_done">Copiado</string>
+    <string name="copy_failed">Não foi possível copiar</string>
     <string name="resume_long">Continuar faixas longas</string>
     <string name="resume_long_desc">Mixes e podcasts continuam de onde você parou. Desativado, tudo começa do início.</string>
     <string name="queue_added">Adicionado à fila</string>

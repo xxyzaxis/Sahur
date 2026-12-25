@@ -33,7 +33,7 @@ import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SwitchColors
-import androidx.compose.material3.Text
+import com.sahur.app.ui.design.Text
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable

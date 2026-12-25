@@ -457,6 +457,8 @@ fun main(args: Array<String>) {
                 androidx.compose.runtime.key(language) {
                     com.sahur.app.ui.RememberStringEnvironment()
                     SahurTheme {
+						val Menus = androidx.compose.foundation.DefaultContextMenuRepresentation(com.sahur.app.ui.theme.DarkSurfaceHigh, com.sahur.app.ui.theme.LightText, com.sahur.app.ui.theme.LightText.copy(alpha = .09f))
+						androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.LocalContextMenuRepresentation provides Menus) {
                         androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize().background(com.sahur.app.ui.theme.DarkBackground)) { com.sahur.app.ui.shell.ShellState.Window?.let { com.sahur.app.ui.shell.TopBar(it) }; androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f).dragAndDropTarget({ true }, Drops)) {
                             // The phone's app, as the tablet lays it out (docs serie-4.x/26).
                             if (repo != null) {
@@ -471,6 +473,7 @@ fun main(args: Array<String>) {
 							}
                             com.sahur.app.ui.Toasts(appPlatform.toasts, androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.BottomCenter))
                         } }
+						}
                     }
                 }
             }

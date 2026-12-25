@@ -66,7 +66,8 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.Text
+import com.sahur.app.ui.design.Copyable
+import com.sahur.app.ui.design.Text
 import com.sahur.app.ui.design.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
@@ -108,7 +109,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import coil3.compose.AsyncImage
+import com.sahur.app.ui.design.AsyncImage
 import com.sahur.app.ui.resources.*
 import com.sahur.app.bridge.FullTrack
 import com.sahur.app.bridge.LyricsResult
@@ -1875,7 +1876,7 @@ fun LyricsView(
                 val currentIdx = synced.indexOfLast { it.timeMs <= currentPositionMs + offsetMs }.coerceAtLeast(0)
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().Copyable(Whole = remember(synced) { synced.joinToString("\n") { it.text } }),
                     // Clear of the translate button in the top corner, on both sides to stay centred:
                     // a long active line ran under it.
                     contentPadding = if (Frame == null) androidx.compose.foundation.layout.PaddingValues(horizontal = 28.dp) else androidx.compose.foundation.layout.PaddingValues(top = 44.dp, bottom = 240.dp),

@@ -44,7 +44,7 @@ import androidx.compose.material3.MaterialTheme
 import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.sahur.app.ui.design.Text
 import androidx.compose.material3.TextFieldDefaults
 import com.sahur.app.ui.design.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -67,7 +67,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
+import com.sahur.app.ui.design.AsyncImage
 import com.sahur.app.ui.resources.*
 import com.sahur.app.bridge.FullTrack
 import com.sahur.app.bridge.YtMusicRepository

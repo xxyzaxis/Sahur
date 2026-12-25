@@ -27,7 +27,7 @@ import com.sahur.app.ui.design.FlatCard
 import androidx.compose.material3.CardDefaults
 import com.sahur.app.ui.design.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Text
+import com.sahur.app.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf

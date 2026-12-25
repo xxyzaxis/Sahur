@@ -40,6 +40,8 @@ object ShellState {
 	var IsPaletteOpen by mutableStateOf(false)
 	var IsKeyboardUsed by mutableStateOf(false)
 	var PressedAt = androidx.compose.ui.unit.IntOffset.Zero
+	var Copied: com.sahur.app.ui.design.CopySpot? = null
+	var CopyMenu by mutableStateOf<com.sahur.app.ui.design.CopySpot?>(null)
 	var PanelView by mutableStateOf("now")
 	var StageView by mutableStateOf("none")
 	var PendingQuery by mutableStateOf<String?>(null)

@@ -40,7 +40,7 @@ import androidx.compose.material3.MaterialTheme
 import com.sahur.app.ui.design.ModalBottomSheet
 import com.sahur.app.ui.design.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.sahur.app.ui.design.Text
 import com.sahur.app.ui.design.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,13 +60,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
+import com.sahur.app.ui.design.AsyncImage
 import com.sahur.app.ui.resources.*
 import com.sahur.app.bridge.FullTrack
 import com.sahur.app.bridge.SimplePlaylist
 import com.sahur.app.bridge.SpotifyImage
 import com.sahur.app.bridge.SpotifyRepository
 import com.sahur.app.bridge.YtmAccountSession
+import com.sahur.app.bridge.effectiveCoverUrl
 import com.sahur.app.bridge.largest
 import kotlinx.coroutines.launch
 
@@ -682,6 +683,13 @@ fun TrackOptionsMenuBottomSheet(
                         onClick = { showCredits = true }
                     )
                 }
+
+				if (!isLocalTrack) com.sahur.app.ui.design.MenuGap()
+				val Copied = remember { com.sahur.app.ui.shell.ShellState.Copied }
+				com.sahur.app.ui.design.CopyRows(
+					com.sahur.app.ui.design.CopySpot(Copied?.Text ?: (track.artists.joinToString(", ") { it.name } + " - " + track.name), Copied?.Image ?: track.effectiveCoverUrl(), Copied?.Whole), onDismiss,
+				)
+				com.sahur.app.ui.design.MenuGap()
 
                 // Manual lyrics sync adjustment (for slightly out-of-sync songs).
                 MenuOptionItem(

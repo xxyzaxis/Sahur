@@ -1027,6 +1027,11 @@
     <string name="preload_title">Wczytywanie z wyprzedzeniem</string>
     <string name="preload_songs">Wczytuj utwory wcześniej</string>
     <string name="preload_songs_desc">Kolejne utwory są pobierane wcześniej i ruszają od razu. Przy danych komórkowych tylko 3.</string>
+    <string name="copy_text">Kopiuj tekst</string>
+    <string name="copy_image">Kopiuj obraz</string>
+    <string name="copy_lyrics">Kopiuj cały tekst piosenki</string>
+    <string name="copy_done">Skopiowano</string>
+    <string name="copy_failed">Nie udało się skopiować</string>
     <string name="resume_long">Wznawiaj długie nagrania</string>
     <string name="resume_long_desc">Miksy i podcasty ruszają tam, gdzie zostały przerwane. Po wyłączeniu wszystko gra od początku.</string>
     <string name="queue_added">Dodano do kolejki</string>

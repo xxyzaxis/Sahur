@@ -10,6 +10,8 @@ import androidx.compose.ui.unit.dp
 
 object Glyphs {
 
+	val Copy: ImageVector by lazy { Draw("Copy", false, "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z", "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2") }
+	val Picture: ImageVector by lazy { Draw("Picture", false, "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z", "M7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0", "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21") }
 	val ArrowBack: ImageVector by lazy { Draw("ArrowBack", false, "m12 19-7-7 7-7", "M19 12H5") }
 	val ArrowForward: ImageVector by lazy { Draw("ArrowForward", false, "M5 12h14", "m12 5 7 7-7 7") }
 	val PlayArrow: ImageVector by lazy { Draw("PlayArrow", true, "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z") }

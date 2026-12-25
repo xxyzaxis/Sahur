@@ -1027,6 +1027,11 @@
     <string name="preload_title">Попереднє завантаження</string>
     <string name="preload_songs">Завантажувати пісні наперед</string>
     <string name="preload_songs_desc">Наступні пісні завантажуються наперед і вмикаються одразу. Через мобільну мережу — лише 3.</string>
+    <string name="copy_text">Копіювати текст</string>
+    <string name="copy_image">Копіювати зображення</string>
+    <string name="copy_lyrics">Копіювати весь текст пісні</string>
+    <string name="copy_done">Скопійовано</string>
+    <string name="copy_failed">Не вдалося скопіювати</string>
     <string name="resume_long">Продовжувати довгі треки</string>
     <string name="resume_long_desc">Мікси й подкасти продовжуються з місця зупинки. Якщо вимкнено, все починається спочатку.</string>
     <string name="queue_added">Додано до черги</string>

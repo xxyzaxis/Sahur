@@ -1305,6 +1305,11 @@
     <string name="preload_title">Preloading</string>
     <string name="preload_songs">Preload songs</string>
     <string name="preload_songs_desc">Songs coming up are fetched ahead, so skipping starts them at once. On mobile data, only 3.</string>
+    <string name="copy_text">Copy text</string>
+    <string name="copy_image">Copy image</string>
+    <string name="copy_lyrics">Copy all lyrics</string>
+    <string name="copy_done">Copied</string>
+    <string name="copy_failed">This could not be copied</string>
     <string name="resume_long">Continue long tracks</string>
     <string name="resume_long_desc">Mixes and podcasts pick up where you left them. Off, everything starts from the beginning.</string>
 </resources>

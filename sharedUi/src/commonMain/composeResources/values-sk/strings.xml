@@ -1027,6 +1027,11 @@
     <string name="preload_title">Načítanie vopred</string>
     <string name="preload_songs">Načítať skladby vopred</string>
     <string name="preload_songs_desc">Ďalšie skladby sa načítajú vopred a spustia sa hneď. Na mobilných dátach len 3.</string>
+    <string name="copy_text">Kopírovať text</string>
+    <string name="copy_image">Kopírovať obrázok</string>
+    <string name="copy_lyrics">Kopírovať celý text piesne</string>
+    <string name="copy_done">Skopírované</string>
+    <string name="copy_failed">Nepodarilo sa skopírovať</string>
     <string name="resume_long">Pokračovať v dlhých nahrávkach</string>
     <string name="resume_long_desc">Mixy a podcasty pokračujú, kde ste skončili. Keď je to vypnuté, všetko sa začína od začiatku.</string>
     <string name="queue_added">Pridané do poradia</string>
