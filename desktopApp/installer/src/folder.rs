@@ -264,22 +264,23 @@ mod tests {
 	#[test]
 	fn installs_only_where_it_may() {
 		let root = std::env::temp_dir().join(format!("sahur-choose-{}", std::process::id()));
+		let app = if cfg!(target_os = "macos") { "Sahur.app" } else { "Sahur" };
 		fs::create_dir_all(root.join("empty")).unwrap();
 		fs::create_dir_all(root.join("music")).unwrap();
 		fs::write(root.join("music/song.flac"), "").unwrap();
 
 		assert_eq!(choose(&root.join("new")).unwrap(), root.join("new"));
 		assert_eq!(choose(&root.join("empty")).unwrap(), root.join("empty"));
-		assert_eq!(choose(&root.join("music")).unwrap(), root.join("music/Sahur"));
-		assert_eq!(choose(Path::new("/")).unwrap(), Path::new("/Sahur"));
+		assert_eq!(choose(&root.join("music")).unwrap(), root.join("music").join(app));
+		assert_eq!(choose(Path::new("/")).unwrap(), Path::new("/").join(app));
 		assert!(choose(&root.join("music/song.flac")).is_err());
 
-		fs::create_dir_all(root.join("music/Sahur")).unwrap();
-		fs::write(root.join("music/Sahur/sun.flac"), "").unwrap();
+		fs::create_dir_all(root.join("music").join(app)).unwrap();
+		fs::write(root.join("music").join(app).join("sun.flac"), "").unwrap();
 		assert!(choose(&root.join("music")).is_err());
 
-		fs::write(root.join("music/Sahur/sahur-install.json"), r#"{"version":"1","files":[]}"#).unwrap();
-		assert_eq!(choose(&root.join("music")).unwrap(), root.join("music/Sahur"));
+		fs::write(root.join("music").join(app).join("sahur-install.json"), r#"{"version":"1","files":[]}"#).unwrap();
+		assert_eq!(choose(&root.join("music")).unwrap(), root.join("music").join(app));
 
 		fs::remove_dir_all(root).unwrap();
 	}
