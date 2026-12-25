@@ -174,7 +174,7 @@ class LlamaCppAssetsTest {
         "llama-b12110-bin-ubuntu-cuda-12.8-x64.tar.gz",
         "llama-b12110-bin-ubuntu-cuda-13.4-arm64.tar.gz",
         "llama-b12110-bin-ubuntu-cuda-13.4-x64.tar.gz",
-        "llama-b12110-bin-ubuntu-openvino-2026.4.3-x64.tar.gz",
+        "llama-b12110-bin-ubuntu-openvino-2026.4.1-x64.tar.gz",
         "llama-b12110-bin-ubuntu-rocm-10.0-x64.tar.gz",
         "llama-b12110-bin-ubuntu-sycl-fp16-x64.tar.gz",
         "llama-b12110-bin-ubuntu-vulkan-x64.tar.gz",
