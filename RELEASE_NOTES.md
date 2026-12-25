@@ -1,2 +1,1 @@
-- Daily mixes and other playlists that change now update by themselves: a playlist is loaded again when you open or play it more than 10 minutes after the last time, and Home every 30 minutes. Before, that needed a restart of the app.
-- Home is asked for in your own time zone, so its mixes fit your time of day.
+- The app starts at the volume you left it at. Before, it played at full volume until you moved the bar.

@@ -123,6 +123,22 @@ class QueuePlayerTest {
 	}
 
 	@Test
+	fun `a volume set before the engine runs reaches it before the first song`() {
+
+		val Backend = FakeBackend()
+		val Player = QueuePlayer(CoroutineScope(Dispatchers.Unconfined), Backend)
+		Player.setVolume(.1f)
+		assertTrue(Backend.sent.isEmpty())
+
+		Player.start()
+		Player.playAll(listOf(ytm("aaaaaaaaaaa", "A")), 0)
+		val Commands = Backend.sent.filter { it is EngineCommand.SetVolume || it is EngineCommand.Load }
+		assertEquals(EngineCommand.SetVolume(.1f), Commands.first())
+		assertEquals(2, Commands.size)
+
+	}
+
+	@Test
 	fun `ten songs ahead are fetched and play from their copies`() {
 
 		val Backend = FakeBackend()

@@ -1,7 +1,6 @@
 // sharedUi/src/commonMain/kotlin/com/sahur/app/player/EnginePlayerController.kt
 package com.sahur.app.player
 
-import kotlinx.coroutines.flow.first
 import com.sahur.app.bridge.FullTrack
 import com.sahur.app.bridge.LyricsResult
 import com.sahur.app.engine.EffectsConfig
@@ -499,10 +498,7 @@ class EnginePlayerController(
         scope.launch {
             player.ui.map { it.current?.id }.distinctUntilChanged().collect { refreshOutput() }
         }
-		scope.launch {
-			player.ui.first { it.current != null }
-			player.setVolume(platform.prefs().getFloat("player_volume", 1f).coerceIn(0f, 1f))
-		}
+		player.setVolume(settings.getFloat("player_volume", 1f).coerceIn(0f, 1f))
         scope.launch { output.collect { applyEffects() } }
     }
 

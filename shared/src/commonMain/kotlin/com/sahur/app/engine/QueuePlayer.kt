@@ -287,6 +287,7 @@ class QueuePlayer(
             }
             engineRunning = true
             // Set before the engine was there to take them.
+			backend.send(EngineCommand.SetVolume(_ui.value.volume))
             effects?.let { backend.send(EngineCommand.SetEffects(it)) }
             launch { KeepAhead() }
             backend.events().collect { onEvent(it) }
@@ -639,7 +640,7 @@ class QueuePlayer(
 
     fun setVolume(volume: Float) {
         _ui.update { it.copy(volume = volume) }
-        backend.send(EngineCommand.SetVolume(volume))
+        if (engineRunning) backend.send(EngineCommand.SetVolume(volume))
     }
 
     fun setRepeat(mode: String) = reduce(buildJsonObject {
