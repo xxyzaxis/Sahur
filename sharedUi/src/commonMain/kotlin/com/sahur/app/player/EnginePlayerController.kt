@@ -108,6 +108,8 @@ class EnginePlayerController(
 
 	override val Volume: StateFlow<Float> = player.ui.map { it.volume }.stateIn(scope, SharingStarted.Eagerly, 1f)
 
+	override fun Prepare(Song: FullTrack) = player.Prepare(Song)
+
 	override fun SetVolume(Level: Float) {
 
 		player.setVolume(Level)

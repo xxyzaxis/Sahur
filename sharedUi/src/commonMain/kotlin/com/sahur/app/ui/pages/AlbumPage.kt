@@ -141,7 +141,7 @@ fun AlbumPage(Actions: PageActions, Id: String, Name: String, Images: List<Spoti
 
 				val Details = if (Album == null) async { Repo.getAlbum(Id) } else null
 				if (Songs.isEmpty()) {
-					Songs = Repo.getAlbumTracks(Id, 50, 0).items
+					Songs = Repo.AlbumStart(Id).await()
 					IsLoading = false
 				}
 				Details?.await()?.let {
@@ -165,6 +165,8 @@ fun AlbumPage(Actions: PageActions, Id: String, Name: String, Images: List<Spoti
 		if (Artist.isNotBlank()) Related = runCatching { Repo.getArtistAlbums(Artist, 20).items.filter { it.id != Id } }.getOrDefault(emptyList())
 
 	}
+
+	LaunchedEffect(Songs.firstOrNull()?.id) { Songs.firstOrNull()?.let { ShellState.Player?.Prepare(it) } }
 
 	val Cover = (Images.ifEmpty { Album?.images.orEmpty() }).maxByOrNull { it.width ?: 0 }?.url
 	val Title = Name.ifBlank { Album?.name.orEmpty() }
@@ -264,7 +266,7 @@ fun AlbumPage(Actions: PageActions, Id: String, Name: String, Images: List<Spoti
 		}
 		if (Related.isNotEmpty()) item(key = "related") {
 			Shelf(stringResource(Res.string.page_more_by, Artist?.name.orEmpty()), Modifier.padding(top = 16.dp), OnAll = { Artist?.let { Actions.OpenArtist(it.id) } }) {
-				items(Related, key = { it.id }) { Item -> ArtTile(Item.name, Item.releaseDate?.take(4).orEmpty(), Item.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width((Appearance.CardSize * .9f).dp), OnPlay = { Actions.PlayAlbum(Item.id, Item.name, Item.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Item.id) { Actions.OpenAlbum(Item.id, Item.name, Item.images) } }
+				items(Related, key = { it.id }) { Item -> ArtTile(Item.name, Item.releaseDate?.take(4).orEmpty(), Item.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width((Appearance.CardSize * .9f).dp), OnPlay = { Actions.PlayAlbum(Item.id, Item.name, Item.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Item.id, OnPeek = { Actions.Peek("album", Item.id) }) { Actions.OpenAlbum(Item.id, Item.name, Item.images) } }
 			}
 		}
 

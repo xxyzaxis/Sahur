@@ -953,6 +953,24 @@ class QueuePlayer(
 	var AheadFolder: String? = null
 	var AheadCount: () -> Int = { 0 }
 
+	private var _prepared: String? = null
+
+	fun Prepare(Track: FullTrack) {
+
+		val Id = Track.id ?: return
+		if (!engineRunning || AheadCount() <= 0 || Id == _prepared || Id == tracks.getOrNull(state.index)?.id || isLong(Track)) return
+
+		_prepared = Id
+		scope.launch {
+
+			val Audio = resolve(Track)
+			if (Id != _prepared) return@launch
+			if (Audio == null) _prepared = null else if (Audio.url.startsWith("http")) backend.send(EngineCommand.Warm(Audio.url))
+
+		}
+
+	}
+
 	fun Forget(Id: String) {
 
 		_streams.remove(Id)

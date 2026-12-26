@@ -317,7 +317,7 @@ fun HomePage(
 				"playlists" -> if (Playlists.isNotEmpty()) item(key = "playlists") {
 					Shelf(stringResource(Res.string.shell_your_playlists), OnAll = { Actions.OpenLibrary(LibraryTab.PLAYLISTS) }) {
 						items(Playlists, key = { it.first.id }) { (Target, Count, Url) ->
-							ArtTile(Target.name, SongCount(Count), Url, Modifier.width(Tile), Fallback = Glyphs.QueueMusic, OnPlay = { Actions.PlayPlaylist(Target.id, Target.name, Url) }, PlayId = Target.id) { Host.navigate(Target) }
+							ArtTile(Target.name, SongCount(Count), Url, Modifier.width(Tile), Fallback = Glyphs.QueueMusic, OnPlay = { Actions.PlayPlaylist(Target.id, Target.name, Url) }, PlayId = Target.id, OnPeek = { Actions.Peek("playlist", Target.id) }) { Host.navigate(Target) }
 						}
 					}
 				}
@@ -396,8 +396,8 @@ fun HomePage(
 
 								val Wide = if (Index % 3 == 1) Tile * .82f else Tile
 								when (Entry) {
-									is BrowseSectionItem.PlaylistItem -> ArtTile(Entry.playlist.name, Entry.playlist.description.orEmpty(), Entry.playlist.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(Wide), OnPlay = { Actions.PlayPlaylist(Entry.playlist.id, Entry.playlist.name, Entry.playlist.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Entry.playlist.id) { Actions.Open(Entry) }
-									is BrowseSectionItem.AlbumItem -> ArtTile(Entry.album.name, Entry.album.artists.joinToString(", ") { it.name }, Entry.album.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(Wide), OnPlay = { Actions.PlayAlbum(Entry.album.id, Entry.album.name, Entry.album.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Entry.album.id) { Actions.Open(Entry) }
+									is BrowseSectionItem.PlaylistItem -> ArtTile(Entry.playlist.name, Entry.playlist.description.orEmpty(), Entry.playlist.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(Wide), OnPlay = { Actions.PlayPlaylist(Entry.playlist.id, Entry.playlist.name, Entry.playlist.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Entry.playlist.id, OnPeek = { Actions.Peek("playlist", Entry.playlist.id) }) { Actions.Open(Entry) }
+									is BrowseSectionItem.AlbumItem -> ArtTile(Entry.album.name, Entry.album.artists.joinToString(", ") { it.name }, Entry.album.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(Wide), OnPlay = { Actions.PlayAlbum(Entry.album.id, Entry.album.name, Entry.album.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Entry.album.id, OnPeek = { Actions.Peek("album", Entry.album.id) }) { Actions.Open(Entry) }
 								}
 
 							}
@@ -486,11 +486,11 @@ private fun Editorial(Albums: List<SimpleAlbum>, Actions: PageActions, modifier:
 		}
 		Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
 
-			ArtTile(Lead.name, Lead.artists.joinToString(", ") { it.name }, Lead.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.weight(if (Width >= 680) 2.12f else 1f), OnPlay = { Actions.PlayAlbum(Lead.id, Lead.name, Lead.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Lead.id) { Actions.OpenAlbum(Lead.id, Lead.name, Lead.images) }
+			ArtTile(Lead.name, Lead.artists.joinToString(", ") { it.name }, Lead.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.weight(if (Width >= 680) 2.12f else 1f), OnPlay = { Actions.PlayAlbum(Lead.id, Lead.name, Lead.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Lead.id, OnPeek = { Actions.Peek("album", Lead.id) }) { Actions.OpenAlbum(Lead.id, Lead.name, Lead.images) }
 			if (Width >= 680) (0 until (if (Width >= 1300) 3 else 2)).forEach { Column ->
 				Column(Modifier.weight(1f), Arrangement.spacedBy(16.dp)) {
 					Albums.drop(1 + Column * 2).take(2).forEach { Album ->
-						ArtTile(Album.name, Album.artists.joinToString(", ") { it.name }, Album.images.maxByOrNull { it.width ?: 0 }?.url, OnPlay = { Actions.PlayAlbum(Album.id, Album.name, Album.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Album.id) { Actions.OpenAlbum(Album.id, Album.name, Album.images) }
+						ArtTile(Album.name, Album.artists.joinToString(", ") { it.name }, Album.images.maxByOrNull { it.width ?: 0 }?.url, OnPlay = { Actions.PlayAlbum(Album.id, Album.name, Album.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Album.id, OnPeek = { Actions.Peek("album", Album.id) }) { Actions.OpenAlbum(Album.id, Album.name, Album.images) }
 					}
 				}
 			}

@@ -1,1 +1,2 @@
-- Right-click any text or picture to copy it: titles, artists, covers, lyrics. In lyrics you can copy one line or the whole song. On phones, the same choices are in a song's menu.
+- Songs start about twice as fast on the first click. A song gets ready while the mouse rests on it, finding it on YouTube takes about half as long, and a check that held up every song now runs beside the music.
+- Playlists and albums start loading when the mouse rests on them, and the first song of an open one is ready before you press play.

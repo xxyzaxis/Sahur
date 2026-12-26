@@ -211,7 +211,7 @@ pub async fn resolve_youtube_id<E: Env>(track_id: &str, cache_dir: &str) -> Opti
     log_info!("[Resolver] Initializing YouTubeScraper");
     let scraper = crate::youtube::scraper::YouTubeScraper::new_with_cache(cache_dir);
     log_info!("[Resolver] Calling scraper.search with query='{}'", query);
-    let results = scraper.search(&query).await.ok()?;
+	let results = scraper.search_until(&query, |found| found.iter().take(5).any(|track| is_the_song(&meta, track))).await.ok()?;
     log_info!("[Resolver] Search returned {} results", results.len());
 
     let best_match = match_best_track(&meta, &results)?;
@@ -246,6 +246,15 @@ fn next_best(meta: &SpotifyTrackMeta, results: &[YouTubeTrack], refused: &[&str]
     let top = ranked.first()?.0;
 
     ranked.into_iter().find(|(score, track)| *score >= 60 && *score >= top - 45 && !refused.contains(&track.id.as_str())).map(|(_, track)| track)
+}
+
+fn is_the_song(meta: &SpotifyTrackMeta, track: &YouTubeTrack) -> bool {
+	let author = clean_text(&track.author);
+	meta.duration_ms > 0
+		&& track.duration_sec > 0
+		&& (meta.duration_ms / 1000).abs_diff(track.duration_sec) <= 4
+		&& clean_text(&meta.name) == clean_text(&track.title)
+		&& meta.artists.first().is_some_and(|artist| author.contains(&clean_text(artist)))
 }
 
 /// Only a match that could check the length is worth keeping for good.
@@ -461,6 +470,15 @@ mod tests {
         let picked = match_best_track(&wanted, &results).unwrap();
         assert_eq!(picked.id, "song");
     }
+
+	#[test]
+	fn only_the_very_song_ends_the_search_early() {
+		let song = meta("Ivy", &["Frank Ocean"], 249);
+		assert!(is_the_song(&song, &yt("a", "Ivy", "Frank Ocean", 250)));
+		assert!(!is_the_song(&song, &yt("b", "Ivy (Live)", "Frank Ocean", 250)));
+		assert!(!is_the_song(&song, &yt("c", "Ivy", "Someone Else", 250)));
+		assert!(!is_the_song(&song, &yt("d", "Ivy", "Frank Ocean", 290)));
+	}
 
     #[test]
     fn a_choice_is_still_made_when_nothing_matches_well() {

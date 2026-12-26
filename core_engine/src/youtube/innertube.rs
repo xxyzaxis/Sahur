@@ -163,6 +163,8 @@ static LAST_GOOD: Mutex<Option<String>> = Mutex::new(None);
 struct Visitor {
     value: String,
     fetched_at: i64,
+	#[serde(default)]
+	is_checked: bool,
 }
 
 async fn clients<E: Env>() -> Vec<ClientProfile> {
@@ -243,7 +245,7 @@ async fn visitor<E: Env>(c: &ClientProfile) -> Option<String> {
         return None;
     }
     let value = res.json::<Value>().ok()?["responseContext"]["visitorData"].as_str()?.to_string();
-    let _ = storage::set_json::<E, Visitor>(VISITOR_KEY, Some(&Visitor { value: value.clone(), fetched_at: E::now_ms() })).await;
+    let _ = storage::set_json::<E, Visitor>(VISITOR_KEY, Some(&Visitor { value: value.clone(), fetched_at: E::now_ms(), is_checked: false })).await;
     Some(value)
 }
 
@@ -334,10 +336,24 @@ fn expire_param(url: &str) -> Option<i64> {
 /// serves the first ~1 MB and answers 403 to anything beyond, so a check of the first bytes passes and
 /// playback dies. When the probe is refused the visitor id is dropped and the video asked for again,
 /// up to [`RESOLVE_TRIES`] times; after that the refusal is returned and the next backend plays it.
+/// Once a visitor id has passed, later songs start without waiting and the probe runs beside them.
 pub async fn resolve_audio<E: Env>(video_id: &str, prefs: &AudioPrefs) -> Result<InnertubeAudio, InnertubeError> {
     for attempt in 1..=RESOLVE_TRIES {
         let audio = resolve_with::<E, _>(video_id, |player, client| pick(player, prefs, client)).await?;
+		let kept = storage::get_json::<E, Visitor>(VISITOR_KEY).await.ok().flatten();
+		if kept.as_ref().is_some_and(|visitor| visitor.is_checked) && !in_cut_experiment(&audio.url) {
+			let started = audio.clone();
+			E::exec_concurrent(async move {
+				if !serves_the_whole_stream::<E>(&started).await {
+					let _ = forget_visitor::<E>().await;
+				}
+			});
+			return Ok(audio);
+		}
         if serves_the_whole_stream::<E>(&audio).await {
+			if let Some(visitor) = kept.filter(|_| audio.content_length.is_some_and(|length| length > PROBE_AT)) {
+				let _ = storage::set_json::<E, Visitor>(VISITOR_KEY, Some(&Visitor { is_checked: true, ..visitor })).await;
+			}
             return Ok(audio);
         }
         let group = if in_cut_experiment(&audio.url) { ", fexp 52227522" } else { "" };
@@ -647,6 +663,25 @@ mod tests {
         let probe = state.requests.iter().find(|r| r.url.starts_with("https://a/")).unwrap();
         assert!(probe.headers.iter().any(|(k, v)| k == "Range" && v == "bytes=1200000-1200000"));
     }
+
+	#[tokio::test]
+	async fn a_visitor_id_that_passed_no_longer_delays_a_song() {
+		let _guard = mock::lock_and_reset();
+		reset_last_good();
+		mock_visitor();
+		mock_cdn(206);
+		mock::on_prefix(format!("{API}/player"), HttpResponse::ok(player_ok(formats())));
+		resolve_audio::<MockEnv>("one", &AudioPrefs::default()).await.unwrap();
+		assert!(storage::get_json::<MockEnv, Visitor>(VISITOR_KEY).await.unwrap().unwrap().is_checked);
+
+		mock::state().response_prefixes.retain(|(prefix, _)| prefix != "https://a/");
+		mock_cdn(403);
+		resolve_audio::<MockEnv>("two", &AudioPrefs::default()).await.unwrap();
+		for _ in 0..100 {
+			tokio::task::yield_now().await;
+		}
+		assert!(storage::get_json::<MockEnv, Visitor>(VISITOR_KEY).await.unwrap().is_none());
+	}
 
     #[tokio::test]
     async fn a_short_stream_is_not_probed() {

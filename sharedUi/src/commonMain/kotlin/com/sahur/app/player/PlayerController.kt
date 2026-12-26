@@ -40,6 +40,8 @@ interface PlayerController {
 
 	fun SetVolume(Level: Float) {}
 
+	fun Prepare(Song: FullTrack) {}
+
     fun loadPlaylist(
         tracks: List<FullTrack>,
         initialIndex: Int = 0,

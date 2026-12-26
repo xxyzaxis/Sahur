@@ -239,13 +239,13 @@ fun SearchPage(Actions: PageActions) {
 			LazyVerticalGrid(GridCells.Adaptive(if (IsWide) 160.dp else 140.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Edge, end = Edge, bottom = 32.dp), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
 				if (Results == null) items(12) { Skeleton(Modifier.size(160.dp)) } else when (Kind) {
 					"albums" -> items(Results.albums, key = { it.id }) { Album ->
-						ArtTile(Album.name, listOfNotNull(Album.releaseDate?.take(4), Album.artists.joinToString(", ") { it.name }).joinToString("  ·  "), Album.images.maxByOrNull { it.width ?: 0 }?.url, OnPlay = { Actions.PlayAlbum(Album.id, Album.name, Album.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Album.id) { Keep(); Actions.OpenAlbum(Album.id, Album.name, Album.images) }
+						ArtTile(Album.name, listOfNotNull(Album.releaseDate?.take(4), Album.artists.joinToString(", ") { it.name }).joinToString("  ·  "), Album.images.maxByOrNull { it.width ?: 0 }?.url, OnPlay = { Actions.PlayAlbum(Album.id, Album.name, Album.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Album.id, OnPeek = { Actions.Peek("album", Album.id) }) { Keep(); Actions.OpenAlbum(Album.id, Album.name, Album.images) }
 					}
 					"artists" -> items(Results.artists, key = { it.id }) { Artist ->
 						ArtTile(Artist.name, "", Artist.images.maxByOrNull { it.width ?: 0 }?.url, IsRound = true, OnPlay = { Actions.PlayArtist(Artist.id, Artist.name, Artist.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Artist.id) { Keep(); Actions.OpenArtist(Artist.id) }
 					}
 					else -> items(Results.playlists, key = { it.id }) { Playlist ->
-						ArtTile(Playlist.name, Playlist.owner?.name.orEmpty(), Playlist.images.maxByOrNull { it.width ?: 0 }?.url, OnPlay = { Actions.PlayPlaylist(Playlist.id, Playlist.name, Playlist.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Playlist.id) { Keep(); Host.navigate(Screen.PlaylistDetail(Playlist.id, Playlist.name, Playlist.images)) }
+						ArtTile(Playlist.name, Playlist.owner?.name.orEmpty(), Playlist.images.maxByOrNull { it.width ?: 0 }?.url, OnPlay = { Actions.PlayPlaylist(Playlist.id, Playlist.name, Playlist.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Playlist.id, OnPeek = { Actions.Peek("playlist", Playlist.id) }) { Keep(); Host.navigate(Screen.PlaylistDetail(Playlist.id, Playlist.name, Playlist.images)) }
 					}
 				}
 			}
@@ -314,12 +314,12 @@ fun SearchPage(Actions: PageActions) {
 				}
 				if (Results.albums.isNotEmpty()) item(key = "albums") {
 					Shelf(stringResource(Res.string.search_filter_albums), Modifier.padding(top = 28.dp), OnAll = { Kind = "albums" }, Source = Results) {
-						items(Results.albums, key = { it.id }) { Album -> ArtTile(Album.name, Album.artists.joinToString(", ") { it.name }, Album.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(160.dp), OnPlay = { Actions.PlayAlbum(Album.id, Album.name, Album.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Album.id) { Keep(); Actions.OpenAlbum(Album.id, Album.name, Album.images) } }
+						items(Results.albums, key = { it.id }) { Album -> ArtTile(Album.name, Album.artists.joinToString(", ") { it.name }, Album.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(160.dp), OnPlay = { Actions.PlayAlbum(Album.id, Album.name, Album.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Album.id, OnPeek = { Actions.Peek("album", Album.id) }) { Keep(); Actions.OpenAlbum(Album.id, Album.name, Album.images) } }
 					}
 				}
 				if (Results.playlists.isNotEmpty()) item(key = "playlists") {
 					Shelf(stringResource(Res.string.search_filter_playlists), Modifier.padding(top = 28.dp), OnAll = { Kind = "playlists" }, Source = Results) {
-						items(Results.playlists, key = { it.id }) { Playlist -> ArtTile(Playlist.name, Playlist.owner?.name.orEmpty(), Playlist.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(160.dp), OnPlay = { Actions.PlayPlaylist(Playlist.id, Playlist.name, Playlist.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Playlist.id) { Keep(); Host.navigate(Screen.PlaylistDetail(Playlist.id, Playlist.name, Playlist.images)) } }
+						items(Results.playlists, key = { it.id }) { Playlist -> ArtTile(Playlist.name, Playlist.owner?.name.orEmpty(), Playlist.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(160.dp), OnPlay = { Actions.PlayPlaylist(Playlist.id, Playlist.name, Playlist.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Playlist.id, OnPeek = { Actions.Peek("playlist", Playlist.id) }) { Keep(); Host.navigate(Screen.PlaylistDetail(Playlist.id, Playlist.name, Playlist.images)) } }
 					}
 				}
 

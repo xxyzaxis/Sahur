@@ -137,6 +137,13 @@ fun TrackRow(
 	val Width = windowWidthDp()
 	val Ignored by com.sahur.app.player.Blocklist.lists.collectAsState()
 	val IsIgnored = Ignored.blocksTrack(Song.id)
+	LaunchedEffect(IsHovered, Song.id) {
+
+		if (!IsHovered) return@LaunchedEffect
+		kotlinx.coroutines.delay(120)
+		com.sahur.app.ui.shell.ShellState.Player?.Prepare(Song)
+
+	}
 	var IsOpen by remember { mutableStateOf(false) }
 	val Swipe = remember { androidx.compose.animation.core.Animatable(0f) }
 	val Touch = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -271,6 +278,7 @@ fun ArtTile(
 	Fallback: androidx.compose.ui.graphics.vector.ImageVector = Glyphs.Album,
 	OnPlay: (() -> Unit)? = null,
 	PlayId: String? = null,
+	OnPeek: (() -> Unit)? = null,
 	OnMenu: (() -> Unit)? = null,
 	Extras: (@Composable androidx.compose.foundation.layout.BoxScope.(Boolean) -> Unit)? = null,
 	OnClick: () -> Unit,
@@ -280,6 +288,13 @@ fun ArtTile(
 	val Source = remember { MutableInteractionSource() }
 	val IsHovered by Source.collectIsHoveredAsState()
 	val IsPressed by Source.collectIsPressedAsState()
+	LaunchedEffect(IsHovered, PlayId) {
+
+		if (!IsHovered || OnPeek == null) return@LaunchedEffect
+		kotlinx.coroutines.delay(120)
+		OnPeek()
+
+	}
 	val Shade by animateFloatAsState(if (IsHovered) 1f else 0f, Motion.Fast())
 	val Lift by animateFloatAsState(if (IsPressed) -.5f else if (IsHovered) 1f else 0f, Motion.Pop())
 
@@ -350,6 +365,7 @@ fun SongTile(Song: FullTrack, Url: String?, modifier: Modifier = Modifier, OnCli
 	ArtTile(
 		Song.name, Song.artists.joinToString(", ") { it.name }, Url, modifier.graphicsLayer { alpha = if (IsIgnored) .45f else 1f },
 		OnMenu = { com.sahur.app.ui.shell.ShellState.OpenMenu(Song) },
+		OnPeek = { com.sahur.app.ui.shell.ShellState.Player?.Prepare(Song) },
 		Extras = { IsHovered ->
 			Row(Modifier.align(Alignment.BottomEnd).padding(8.dp), Arrangement.spacedBy(6.dp)) {
 

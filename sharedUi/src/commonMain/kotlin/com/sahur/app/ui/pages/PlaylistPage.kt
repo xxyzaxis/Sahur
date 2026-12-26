@@ -170,6 +170,7 @@ fun PlaylistPage(Actions: PageActions, Id: String, Name: String, Images: List<Sp
 
 	}
 	val Queue = remember(Shown) { Shown.map { it.value } }
+	LaunchedEffect(Queue.firstOrNull()?.id) { Queue.firstOrNull()?.let { ShellState.Player?.Prepare(it) } }
 
 	if (IsMenuOpen) EntityOptionsMenuBottomSheet(
 		entityType = "playlist", entityId = Id, entityName = Title, primaryArtistId = null, tracks = Snapshot, onDismiss = { IsMenuOpen = false }, onGoToArtist = Actions::OpenArtist,

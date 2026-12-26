@@ -48,6 +48,8 @@ class PageActions(
 
 	}
 
+	fun Peek(Kind: String, Id: String) = Host.spotifyRepo.Peek(Kind, Id)
+
 	private fun PlayLoaded(Id: String, Context: PlaybackContext, Load: suspend () -> List<FullTrack>) {
 
 		if (ShellState.LoadingTile == Id) return
@@ -66,7 +68,7 @@ class PageActions(
 	fun PlayAlbum(Id: String, Name: String, Cover: String? = null) = PlayLoaded(Id, PlaybackContext("album:$Id", Name, imageUrl = Cover.orEmpty())) {
 
 		val Repo = Host.spotifyRepo
-		SpotifyRepository.albumTracksCache[Id]?.takeIf { it.isNotEmpty() } ?: Repo.localTracks.filter { it.album?.id == Id }.ifEmpty { Repo.getAllAlbumTracks(Id) }
+		SpotifyRepository.albumTracksCache[Id]?.takeIf { it.isNotEmpty() } ?: Repo.localTracks.filter { it.album?.id == Id }.ifEmpty { Repo.AlbumStart(Id).await().takeIf { it.size in 1..49 } ?: Repo.getAllAlbumTracks(Id) }
 
 	}
 

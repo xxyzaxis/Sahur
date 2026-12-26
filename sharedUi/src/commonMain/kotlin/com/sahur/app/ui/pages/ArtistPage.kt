@@ -250,7 +250,7 @@ fun ArtistPage(Actions: PageActions, Id: String) {
 
 				}
 				androidx.compose.foundation.lazy.LazyRow(contentPadding = PaddingValues(horizontal = Edge), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-					items(Works, key = { it.id }) { Album -> ArtTile(Album.name, Album.releaseDate?.take(4).orEmpty(), Album.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(Appearance.CardSize.dp), OnPlay = { Actions.PlayAlbum(Album.id, Album.name, Album.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Album.id) { Actions.OpenAlbum(Album.id, Album.name, Album.images) } }
+					items(Works, key = { it.id }) { Album -> ArtTile(Album.name, Album.releaseDate?.take(4).orEmpty(), Album.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(Appearance.CardSize.dp), OnPlay = { Actions.PlayAlbum(Album.id, Album.name, Album.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Album.id, OnPeek = { Actions.Peek("album", Album.id) }) { Actions.OpenAlbum(Album.id, Album.name, Album.images) } }
 				}
 
 			}

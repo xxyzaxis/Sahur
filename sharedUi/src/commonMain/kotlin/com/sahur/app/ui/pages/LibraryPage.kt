@@ -415,7 +415,7 @@ fun LibraryPage(
 				}
 
 				View == "grid" -> LazyVerticalGrid(GridCells.Adaptive(if (IsWide) Appearance.CardSize.dp else 140.dp), Modifier.fillMaxSize(), GridPlace, contentPadding = PaddingValues(start = Edge, end = Edge, top = 10.dp, bottom = 32.dp), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-					items(Shelves, key = { it.Id }) { Item -> ReorderableItem(GridDrag, Item.Id) { IsHeld -> ArtTile(Item.Name, if (Item.IsRound) "" else Item.Creator, Item.ImageUrl, Held(IsHeld), IsRound = Item.IsRound, OnPlay = Item.Play, PlayId = Item.Id, OnClick = Item.Open) } }
+					items(Shelves, key = { it.Id }) { Item -> ReorderableItem(GridDrag, Item.Id) { IsHeld -> ArtTile(Item.Name, if (Item.IsRound) "" else Item.Creator, Item.ImageUrl, Held(IsHeld), IsRound = Item.IsRound, OnPlay = Item.Play, PlayId = Item.Id, OnPeek = { if (Tab == LibraryTab.PLAYLISTS) Actions.Peek("playlist", Item.Id) else if (Tab == LibraryTab.ALBUMS) Actions.Peek("album", Item.Id) }, OnClick = Item.Open) } }
 				}
 
 				else -> LazyColumn(Modifier.fillMaxSize(), ListPlace, contentPadding = PaddingValues(start = Edge - 10.dp, end = Edge - 10.dp, bottom = 32.dp)) {

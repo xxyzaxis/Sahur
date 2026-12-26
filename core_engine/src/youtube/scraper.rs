@@ -44,6 +44,17 @@ fn get_client_internal(cache_dir: &str) -> Result<rustypipe::client::RustyPipe, 
     Ok(rp)
 }
 
+fn from_item(item: rustypipe::model::TrackItem) -> YouTubeTrack {
+	let artists: Vec<String> = item.artists.iter().map(|artist| artist.name.clone()).collect();
+	YouTubeTrack {
+		id: item.id,
+		title: item.name,
+		author: if artists.is_empty() { "Unknown".to_string() } else { artists.join(", ") },
+		duration_sec: item.duration.unwrap_or(0),
+		thumbnail_url: item.cover.into_iter().max_by_key(|cover| cover.width * cover.height).map(|cover| cover.url).unwrap_or_default(),
+	}
+}
+
 pub struct YouTubeScraper {
     cache_dir: String,
 }
@@ -65,7 +76,11 @@ impl YouTubeScraper {
 
     /// Search YouTube Music for tracks matching `query`.
     /// Returns a list of `YouTubeTrack` metadata structs.
-    pub async fn search(&self, query: &str) -> Result<Vec<YouTubeTrack>, Box<dyn std::error::Error>> {
+	pub async fn search(&self, query: &str) -> Result<Vec<YouTubeTrack>, Box<dyn std::error::Error>> {
+		self.search_until(query, |_| false).await
+	}
+
+	pub async fn search_until(&self, query: &str, is_enough: impl Fn(&[YouTubeTrack]) -> bool) -> Result<Vec<YouTubeTrack>, Box<dyn std::error::Error>> {
         let is_id = query.len() == 11 && query.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-');
         if is_id {
             return Ok(vec![YouTubeTrack {
@@ -79,50 +94,33 @@ impl YouTubeScraper {
 
         let rp = get_client_internal(&self.cache_dir)?;
 
-        let mut all_tracks = Vec::new();
+		let songs = async {
+			let found = super::ytmusic::bounded("scraper search_tracks", rp.query().music_search_tracks(query)).await;
+			found.and_then(Result::ok).map(|results| results.items.items).unwrap_or_default().into_iter().map(from_item).collect::<Vec<_>>()
+		};
+		let videos = async {
+			let found = super::ytmusic::bounded("scraper search_videos", rp.query().music_search_videos(query)).await;
+			found.and_then(Result::ok).map(|results| results.items.items).unwrap_or_default().into_iter().map(from_item).collect::<Vec<_>>()
+		};
+		tokio::pin!(songs, videos);
 
-        // 1. Fetch Tracks
-        if let Some(Ok(results)) = super::ytmusic::bounded("scraper search_tracks", rp.query().music_search_tracks(query)).await {
-            let tracks: Vec<YouTubeTrack> = results
-                .items
-                .items
-                .into_iter()
-                .map(|item| {
-                    let duration_sec = item.duration.unwrap_or(0);
-                    let artist_names: Vec<String> = item.artists.iter().map(|a| a.name.clone()).collect();
-                    let author = if artist_names.is_empty() { "Unknown".to_string() } else { artist_names.join(", ") };
-                    let thumbnail_url = item.cover.into_iter().max_by_key(|t| t.width * t.height).map(|t| t.url).unwrap_or_default();
-                    YouTubeTrack { id: item.id, title: item.name, author, duration_sec, thumbnail_url }
-                })
-                .collect();
-            all_tracks.extend(tracks);
-        }
-
-        // 2. Fetch Videos (often needed for OSTs or covers)
-        if let Some(Ok(results)) = super::ytmusic::bounded("scraper search_videos", rp.query().music_search_videos(query)).await {
-            let videos: Vec<YouTubeTrack> = results
-                .items
-                .items
-                .into_iter()
-                .map(|item| {
-                    let duration_sec = item.duration.unwrap_or(0);
-                    let artist_names: Vec<String> = item.artists.iter().map(|a| a.name.clone()).collect();
-                    let author = if artist_names.is_empty() { "Unknown".to_string() } else { artist_names.join(", ") };
-                    let thumbnail_url = item.cover.into_iter().max_by_key(|t| t.width * t.height).map(|t| t.url).unwrap_or_default();
-                    YouTubeTrack { id: item.id, title: item.name, author, duration_sec, thumbnail_url }
-                })
-                .collect();
-            
-            // Avoid adding duplicates (videos that have the same ID as tracks)
-            for video in videos {
-                if !all_tracks.iter().any(|t| t.id == video.id) {
-                    all_tracks.push(video);
-                }
-            }
-        }
-
-        Ok(all_tracks)
-    }
+		let (mut all, videos) = tokio::select! {
+			biased;
+			songs = &mut songs => {
+				if is_enough(&songs) {
+					return Ok(songs);
+				}
+				(songs, videos.await)
+			}
+			videos = &mut videos => (songs.await, videos),
+		};
+		for video in videos {
+			if !all.iter().any(|track| track.id == video.id) {
+				all.push(video);
+			}
+		}
+		Ok(all)
+	}
 
 
 }

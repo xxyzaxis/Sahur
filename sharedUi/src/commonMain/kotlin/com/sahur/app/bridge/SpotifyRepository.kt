@@ -202,6 +202,27 @@ val localAlbumTracks = mutableMapOf<String, List<FullTrack>>()
      * [playlistTracksLive]. Does not relaunch while a job is active, or if the tracks were loaded in
      * the last ten minutes, unless [force] is set: a mix Spotify makes changes under the same id.
      */
+	private val _album_starts = HashMap<String, kotlinx.coroutines.Deferred<List<FullTrack>>>()
+
+	fun AlbumStart(Id: String): kotlinx.coroutines.Deferred<List<FullTrack>> {
+
+		_album_starts[Id]?.takeIf { !it.isCancelled }?.let { return it }
+		if (_album_starts.size > 40) _album_starts.clear()
+
+		val Started = repositoryScope.async { getAlbumTracks(Id, 50, 0).items }
+		_album_starts[Id] = Started
+		return Started
+
+	}
+
+	fun Peek(Kind: String, Id: String) {
+
+		if (Id.isBlank() || Id.startsWith("local")) return
+		if (Kind == "playlist") loadFullPlaylist(Id)
+		if (Kind == "album" && albumTracksCache[Id].isNullOrEmpty()) AlbumStart(Id)
+
+	}
+
     fun loadFullPlaylist(id: String, force: Boolean = false) {
         if (PlaylistRef.isLocal(id)) return
         if (spotifyPlaylistJobs[id]?.isActive == true) return
@@ -1075,6 +1096,7 @@ val localAlbumTracks = mutableMapOf<String, List<FullTrack>>()
         pages.clear()
         withContext(Dispatchers.Main) {
             spotifyPlaylistJobs.values.forEach { it.cancel() }
+            _album_starts.clear()
             spotifyPlaylistTracks.clear()
         }
         albumTracksCache.clear()

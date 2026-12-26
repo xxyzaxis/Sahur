@@ -139,6 +139,23 @@ class QueuePlayerTest {
 	}
 
 	@Test
+	fun `a song made ready is opened early and asked for once`() {
+
+		val Backend = FakeBackend()
+		val Player = QueuePlayer(CoroutineScope(Dispatchers.Unconfined), Backend)
+		val Song = ytm("aaaaaaaaaaa", "A")
+		Player.Prepare(Song)
+		assertTrue(Backend.sent.isEmpty())
+
+		Player.AheadCount = { 10 }
+		Player.start()
+		Player.Prepare(Song)
+		Player.Prepare(Song)
+		assertEquals(listOf<EngineCommand>(EngineCommand.Warm("https://audio.test/aaaaaaaaaaa")), Backend.sent.filterIsInstance<EngineCommand.Warm>())
+
+	}
+
+	@Test
 	fun `ten songs ahead are fetched and play from their copies`() {
 
 		val Backend = FakeBackend()
