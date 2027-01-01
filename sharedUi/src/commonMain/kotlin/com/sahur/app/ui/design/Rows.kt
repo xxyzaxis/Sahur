@@ -124,14 +124,15 @@ fun TrackRow(
 	Note: String? = null,
 	IsOnDevice: Boolean = TrackRef.isLocal(Song.id),
 	IsHeard: Boolean = false,
+	Source: MusicSource? = null,
 	OnArtist: ((String) -> Unit)? = null,
 	OnAlbum: (() -> Unit)? = null,
 	OnMenu: () -> Unit,
 	OnClick: () -> Unit,
 ) {
 
-	val Source = remember { MutableInteractionSource() }
-	val IsHovered by Source.collectIsHoveredAsState()
+	val Touched = remember { MutableInteractionSource() }
+	val IsHovered by Touched.collectIsHoveredAsState()
 	val Folder = LocalAppPlatform.current.filesDir
 	val Scope = rememberCoroutineScope()
 	val Width = windowWidthDp()
@@ -178,7 +179,7 @@ fun TrackRow(
 	}
 
 	Row(
-		modifier.then(Queueing).graphicsLayer { alpha = if (IsIgnored) .5f else 1f }.fillMaxWidth().height(if (IsCompact) (com.sahur.app.ui.theme.Appearance.RowHeight * .68f).dp else com.sahur.app.ui.theme.Appearance.RowHeight.dp).hoverable(Source).OnSecondaryClick(OnMenu)
+		modifier.then(Queueing).graphicsLayer { alpha = if (IsIgnored) .5f else 1f }.fillMaxWidth().height(if (IsCompact) (com.sahur.app.ui.theme.Appearance.RowHeight * .68f).dp else com.sahur.app.ui.theme.Appearance.RowHeight.dp).hoverable(Touched).OnSecondaryClick(OnMenu)
 			.Press(IsSelected = false, OnSecondary = OnMenu, OnClick = OnClick).padding(horizontal = 10.dp),
 		Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
 	) {
@@ -205,7 +206,12 @@ fun TrackRow(
 		Column(Modifier.weight(1.5f)) {
 
 			Text(Song.name, color = if (IsCurrent) Accent else LightText, style = Type.Strong, maxLines = 1, overflow = TextOverflow.Ellipsis)
-			if (HasArtist && !IsCompact) Artists(Song, OnArtist.takeIf { Width >= 700 })
+			if (HasArtist && !IsCompact) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+
+				if (Source != null) SourceMark(Source)
+				Artists(Song, OnArtist.takeIf { Width >= 700 }, Modifier.weight(1f))
+
+			}
 
 		}
 		if (HasArtist && IsCompact && Width >= 700) Box(Modifier.weight(1f)) { Artists(Song, OnArtist) }

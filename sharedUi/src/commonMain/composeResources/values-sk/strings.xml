@@ -407,6 +407,8 @@
     <string name="dj_auto_source_discover">Objavovanie (návrhy)</string>
     <string name="lyrics_provider_lrclib">LRCLIB</string>
     <string name="lyrics_provider_file">Zo samotného súboru</string>
+    <string name="lyrics_third_party">Tretia strana</string>
+    <string name="lyrics_credit">Zdroj: %1$s</string>
     <string name="lyrics_provider_asking">Pýtame sa %1$s…</string>
     <string name="lyrics_provider_nothing">%1$s pre túto skladbu nič nemá</string>
     <string name="lyrics_provider_musixmatch">Musixmatch</string>

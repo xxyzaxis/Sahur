@@ -1,6 +1,7 @@
 package com.sahur.app.ui.pages
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import com.sahur.app.ui.design.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +41,9 @@ import com.sahur.app.Screen
 import com.sahur.app.bridge.FullTrack
 import com.sahur.app.bridge.MergedLibrary
 import com.sahur.app.bridge.NormalizedSearchResults
+import com.sahur.app.bridge.TrackRef
+import com.sahur.app.bridge.YtmSearchResults
+import com.sahur.app.bridge.YtmTrack
 import com.sahur.app.bridge.effectiveCoverUrl
 import com.sahur.app.navigateDeepLink
 import com.sahur.app.ui.IsWideWindow
@@ -51,12 +56,14 @@ import com.sahur.app.ui.design.Field
 import com.sahur.app.ui.design.Glyphs
 import com.sahur.app.ui.design.IconAction
 import com.sahur.app.ui.design.IconSize
+import com.sahur.app.ui.design.MusicSource
 import com.sahur.app.ui.design.PlayButton
 import com.sahur.app.ui.design.Press
 import com.sahur.app.ui.design.SectionHeader
 import com.sahur.app.ui.design.Segments
 import com.sahur.app.ui.design.Shelf
 import com.sahur.app.ui.design.Skeleton
+import com.sahur.app.ui.design.SourceBadge
 import com.sahur.app.ui.design.Space
 import com.sahur.app.ui.design.TrackRow
 import com.sahur.app.ui.design.Type
@@ -72,8 +79,43 @@ import com.sahur.app.util.LinkTarget
 import com.sahur.app.util.RecentSearches
 import com.sahur.app.util.foldForSort
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
+
+private class FoundSong(val Song: FullTrack, val Source: MusicSource, val AlbumId: String?)
+
+private class FoundTile(
+	val Id: String,
+	val Title: String,
+	val Detail: String,
+	val Url: String?,
+	val Source: MusicSource,
+	val OnPlay: () -> Unit,
+	val OnPeek: (() -> Unit)?,
+	val OnOpen: () -> Unit,
+) {
+
+	val Key: String get() = "${Source.name}:$Id"
+
+}
+
+private fun Alternate(First: List<FoundTile>, Second: List<FoundTile>): List<FoundTile> =
+	(0 until maxOf(First.size, Second.size)).flatMap { listOfNotNull(First.getOrNull(it), Second.getOrNull(it)) }.distinctBy { it.Key }
+
+@Composable
+private fun SourceTile(Tile: FoundTile, modifier: Modifier = Modifier, IsRound: Boolean = false, OnKeep: () -> Unit) {
+	ArtTile(
+		Tile.Title, Tile.Detail, Tile.Url, modifier, IsRound = IsRound, OnPlay = Tile.OnPlay, PlayId = Tile.Id, OnPeek = Tile.OnPeek,
+		Extras = { SourceBadge(Tile.Source, Modifier.align(if (IsRound) Alignment.BottomCenter else Alignment.TopStart).padding(6.dp)) },
+	) {
+
+		OnKeep()
+		Tile.OnOpen()
+
+	}
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -83,6 +125,7 @@ fun SearchPage(Actions: PageActions) {
 	val Repo = Host.spotifyRepo
 	val Platform = LocalAppPlatform.current
 	val Store = Platform.prefs()
+	val HasYouTube = remember { Store.getBoolean("enable_ytm_music", true) }
 	val Now by RememberNow(Actions)
 	val IsWide = IsWideWindow()
 	val Edge = Space.Page
@@ -91,7 +134,11 @@ fun SearchPage(Actions: PageActions) {
 	var Query by rememberSaveable { mutableStateOf("") }
 	var Kind by rememberSaveable { mutableStateOf("all") }
 	var Found by remember { mutableStateOf<NormalizedSearchResults?>(null) }
+	var Music by remember { mutableStateOf<YtmSearchResults?>(null) }
+	var Videos by remember { mutableStateOf<List<YtmTrack>>(emptyList()) }
+	var Source by rememberSaveable { mutableStateOf<MusicSource?>(null) }
 	var IsLoading by remember { mutableStateOf(false) }
+	var IsMusicLoading by remember { mutableStateOf(false) }
 	var Problem by remember { mutableStateOf<String?>(null) }
 	var Attempt by remember { mutableStateOf(0) }
 	var Recent by remember { mutableStateOf(RecentSearches.list(Store)) }
@@ -100,6 +147,10 @@ fun SearchPage(Actions: PageActions) {
 
 		if (Query.isNotBlank()) Recent = RecentSearches.add(Store, Query)
 
+	}
+
+	fun OpenArtistOf(Song: FullTrack, Id: String) {
+		if (TrackRef.isYtm(Song.id)) Host.navigate(Screen.YtmArtistDetail(Id, Song.artists.firstOrNull { it.id == Id }?.name.orEmpty())) else Actions.OpenArtist(Id)
 	}
 
 	LaunchedEffect(ShellState.PendingQuery) {
@@ -126,9 +177,31 @@ fun SearchPage(Actions: PageActions) {
 		} catch (Error: CancellationException) {
 			throw Error
 		} catch (Error: Exception) {
-			Problem = Error.message
+			Found = null
+			Problem = Error.message ?: Error.toString()
 		}
 		IsLoading = false
+
+	}
+
+	LaunchedEffect(Query, Attempt) {
+
+		if (Query.isBlank() || !HasYouTube) {
+			Music = null
+			Videos = emptyList()
+			IsMusicLoading = false
+		} else {
+			IsMusicLoading = true
+			delay(400)
+			coroutineScope {
+
+				val Clips = async { Host.ytmRepo.SearchVideos(Query.trim()) }
+				Music = Host.ytmRepo.search(Query.trim())
+				Videos = Clips.await()
+
+			}
+			IsMusicLoading = false
+		}
 
 	}
 
@@ -141,6 +214,66 @@ fun SearchPage(Actions: PageActions) {
 
 	}
 	val Results = Found
+	val Only = if (HasYouTube) Source else null
+	fun Shows(Of: MusicSource) = Only == null || Only == Of
+
+	val Songs = remember(Found, Music, Videos, Only, Kind) {
+
+		val FromMusic = Music?.tracks.orEmpty()
+		val MusicIds = FromMusic.mapTo(HashSet()) { it.videoId }
+		val Lists = listOf(
+			Found?.tracks.orEmpty().map { FoundSong(it, MusicSource.Spotify, it.album?.id) } to 6,
+			FromMusic.map { FoundSong(it.toFullTrack(), MusicSource.YouTubeMusic, it.albumId) } to 4,
+			Videos.filter { it.videoId !in MusicIds }.map { Video ->
+
+				val Song = Video.toFullTrack()
+				FoundSong(Song.copy(album = Song.album?.copy(name = MusicSource.YouTube.Label)), MusicSource.YouTube, null)
+
+			} to 4,
+		)
+		Lists.flatMap { (List, Limit) -> List.filter { Shows(it.Source) }.let { if (Kind == "all" && Only == null) it.take(Limit) else it } }
+
+	}
+	val Albums = remember(Found, Music, Only) {
+		Alternate(Found?.albums.orEmpty().map { Album ->
+
+			val Cover = Album.images.maxByOrNull { it.width ?: 0 }?.url
+			FoundTile(
+				Album.id, Album.name, listOfNotNull(Album.releaseDate?.take(4), Album.artists.joinToString(", ") { it.name }).joinToString("  ·  "), Cover, MusicSource.Spotify,
+				{ Actions.PlayAlbum(Album.id, Album.name, Cover) }, { Actions.Peek("album", Album.id) },
+			) { Actions.OpenAlbum(Album.id, Album.name, Album.images) }
+
+		}, Music?.albums.orEmpty().map { Album ->
+			FoundTile(Album.browseId, Album.title, Album.year?.toString().orEmpty(), Album.thumbnailUrl, MusicSource.YouTubeMusic, { Actions.PlayYtmAlbum(Album.browseId) }, null) { Host.navigate(Screen.YtmAlbumDetail(Album.browseId, Album.title)) }
+		}).filter { Shows(it.Source) }
+	}
+	val Artists = remember(Found, Music, Only) {
+		Alternate(Found?.artists.orEmpty().map { Artist ->
+
+			val Cover = Artist.images.maxByOrNull { it.width ?: 0 }?.url
+			FoundTile(Artist.id, Artist.name, "", Cover, MusicSource.Spotify, { Actions.PlayArtist(Artist.id, Artist.name, Cover) }, null) { Actions.OpenArtist(Artist.id) }
+
+		}, Music?.artists.orEmpty().map { Artist ->
+			FoundTile(Artist.id, Artist.name, "", null, MusicSource.YouTubeMusic, { Actions.PlayYtmArtist(Artist.id) }, null) { Host.navigate(Screen.YtmArtistDetail(Artist.id, Artist.name)) }
+		}).filter { Shows(it.Source) }
+	}
+	val Playlists = remember(Found, Music, Only) {
+		Alternate(Found?.playlists.orEmpty().map { Playlist ->
+
+			val Cover = Playlist.images.maxByOrNull { it.width ?: 0 }?.url
+			FoundTile(Playlist.id, Playlist.name, Playlist.owner?.name.orEmpty(), Cover, MusicSource.Spotify, { Actions.PlayPlaylist(Playlist.id, Playlist.name, Cover) }, { Actions.Peek("playlist", Playlist.id) }) {
+				Host.navigate(Screen.PlaylistDetail(Playlist.id, Playlist.name, Playlist.images))
+			}
+
+		}, Music?.playlists.orEmpty().map { Playlist ->
+			FoundTile(Playlist.playlistId, Playlist.title, Playlist.author.orEmpty(), Playlist.thumbnailUrl, MusicSource.YouTubeMusic, { Actions.PlayYtmPlaylist(Playlist.playlistId) }, null) { Host.navigate(Screen.YtmPlaylistDetail(Playlist.playlistId, Playlist.title)) }
+		}).filter { Shows(it.Source) }
+	}
+	val IsBusy = when (Only) {
+		null -> IsLoading || IsMusicLoading
+		MusicSource.Spotify -> IsLoading
+		else -> IsMusicLoading
+	}
 
 	Column(Modifier.fillMaxSize()) {
 
@@ -172,6 +305,9 @@ fun SearchPage(Actions: PageActions) {
 					Kind,
 				) { Kind = it }
 
+			}
+			if (Query.isNotBlank() && HasYouTube) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+				Segments(listOf<Pair<MusicSource?, String>>(null to stringResource(Res.string.search_filter_all)) + MusicSource.entries.map { it to it.Label }, Source) { Source = it }
 			}
 
 		}
@@ -237,24 +373,21 @@ fun SearchPage(Actions: PageActions) {
 		if (Kind == "albums" || Kind == "artists" || Kind == "playlists") {
 
 			LazyVerticalGrid(GridCells.Adaptive(if (IsWide) 160.dp else 140.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Edge, end = Edge, bottom = 32.dp), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-				if (Results == null) items(12) { Skeleton(Modifier.size(160.dp)) } else when (Kind) {
-					"albums" -> items(Results.albums, key = { it.id }) { Album ->
-						ArtTile(Album.name, listOfNotNull(Album.releaseDate?.take(4), Album.artists.joinToString(", ") { it.name }).joinToString("  ·  "), Album.images.maxByOrNull { it.width ?: 0 }?.url, OnPlay = { Actions.PlayAlbum(Album.id, Album.name, Album.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Album.id, OnPeek = { Actions.Peek("album", Album.id) }) { Keep(); Actions.OpenAlbum(Album.id, Album.name, Album.images) }
-					}
-					"artists" -> items(Results.artists, key = { it.id }) { Artist ->
-						ArtTile(Artist.name, "", Artist.images.maxByOrNull { it.width ?: 0 }?.url, IsRound = true, OnPlay = { Actions.PlayArtist(Artist.id, Artist.name, Artist.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Artist.id) { Keep(); Actions.OpenArtist(Artist.id) }
-					}
-					else -> items(Results.playlists, key = { it.id }) { Playlist ->
-						ArtTile(Playlist.name, Playlist.owner?.name.orEmpty(), Playlist.images.maxByOrNull { it.width ?: 0 }?.url, OnPlay = { Actions.PlayPlaylist(Playlist.id, Playlist.name, Playlist.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Playlist.id, OnPeek = { Actions.Peek("playlist", Playlist.id) }) { Keep(); Host.navigate(Screen.PlaylistDetail(Playlist.id, Playlist.name, Playlist.images)) }
-					}
+
+				val Tiles = when (Kind) {
+					"albums" -> Albums
+					"artists" -> Artists
+					else -> Playlists
 				}
+				if (Tiles.isEmpty() && IsBusy) items(12) { Skeleton(Modifier.size(160.dp)) } else items(Tiles, key = { it.Key }) { Tile -> SourceTile(Tile, IsRound = Kind == "artists", OnKeep = ::Keep) }
+
 			}
 			return@Column
 
 		}
 
-		val Songs = Results?.tracks.orEmpty()
-		val Best = Results?.artists?.firstOrNull { it.name.foldForSort() == Query.foldForSort() }
+		val Best = Results?.artists?.firstOrNull { Shows(MusicSource.Spotify) && it.name.foldForSort() == Query.foldForSort() }
+		val IsEmpty = Songs.isEmpty() && Albums.isEmpty() && Artists.isEmpty() && Playlists.isEmpty()
 
 		LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
 
@@ -262,16 +395,16 @@ fun SearchPage(Actions: PageActions) {
 
 				item(key = "mine") { SectionHeader(stringResource(Res.string.search_yours), Modifier.padding(horizontal = Edge)) }
 				itemsIndexed(Mine, key = { _, Song -> "mine" + Song.id }) { Index, Song ->
-					TrackRow(Song, null, Now.Id == Song.id, Now.IsPlaying, Modifier.padding(horizontal = Edge - 10.dp), OnArtist = Actions::OpenArtist, OnAlbum = { Song.album?.let { Actions.OpenAlbum(it.id, it.name, it.images) } }, OnMenu = { ShellState.OpenMenu(Song) }) { Keep(); Actions.Play(Mine, Index, null) }
+					TrackRow(Song, null, Now.Id == Song.id, Now.IsPlaying, Modifier.padding(horizontal = Edge - 10.dp), Source = MusicSource.OfTrack(Song.id), OnArtist = { OpenArtistOf(Song, it) }, OnAlbum = { Song.album?.let { Actions.OpenAlbum(it.id, it.name, it.images) } }, OnMenu = { ShellState.OpenMenu(Song) }) { Keep(); Actions.Play(Mine, Index, null) }
 				}
 				item { Box(Modifier.height(24.dp)) }
 
 			}
 
-			if (Problem != null && Results == null) item {
+			if (Problem != null && IsEmpty && !IsBusy) item {
 				EmptyNote(stringResource(Res.string.search_problem), stringResource(Res.string.search_problem_detail), Symbol = Glyphs.Cloud) { ActionButton(stringResource(Res.string.general_retry), Symbol = Glyphs.Refresh) { Attempt++ } }
 			}
-			if (Results == null && IsLoading) items(6) {
+			if (IsEmpty && IsBusy) items(6) {
 				Row(Modifier.fillMaxWidth().padding(horizontal = Edge).height(54.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
 
 					Skeleton(Modifier.size(40.dp))
@@ -279,7 +412,7 @@ fun SearchPage(Actions: PageActions) {
 
 				}
 			}
-			if (Results != null && Songs.isEmpty() && Results.albums.isEmpty() && Results.artists.isEmpty() && Mine.isEmpty()) item {
+			if (Problem == null && (Results != null || Music != null) && IsEmpty && !IsBusy && Mine.isEmpty()) item {
 				EmptyNote(stringResource(Res.string.search_nothing, Query), stringResource(Res.string.search_nothing_detail), Symbol = Glyphs.Search)
 			}
 
@@ -300,26 +433,33 @@ fun SearchPage(Actions: PageActions) {
 			if (Songs.isNotEmpty()) {
 
 				item(key = "songs") { SectionHeader(stringResource(Res.string.search_filter_tracks), Modifier.padding(horizontal = Edge).padding(top = 4.dp)) }
-				itemsIndexed(if (Kind == "all") Songs.take(6) else Songs, key = { Index, Song -> "$Index" + Song.id }) { Index, Song ->
-					TrackRow(Song, null, Now.Id == Song.id, Now.IsPlaying, Modifier.padding(horizontal = Edge - 10.dp), OnArtist = Actions::OpenArtist, OnAlbum = { Song.album?.let { Actions.OpenAlbum(it.id, it.name, it.images) } }, OnMenu = { ShellState.OpenMenu(Song) }) { Keep(); Actions.Play(listOf(Song), 0, null) }
+				itemsIndexed(Songs, key = { Index, Entry -> "${Entry.Source.name}$Index${Entry.Song.id}" }) { _, Entry ->
+
+					val Song = Entry.Song
+					TrackRow(Song, null, Now.Id == Song.id, Now.IsPlaying, Modifier.padding(horizontal = Edge - 10.dp), Source = Entry.Source, OnArtist = if (Entry.Source == MusicSource.YouTube) null else ({ OpenArtistOf(Song, it) }), OnAlbum = when {
+						Entry.AlbumId.isNullOrBlank() -> null
+						Entry.Source == MusicSource.Spotify -> ({ Song.album?.let { Actions.OpenAlbum(it.id, it.name, it.images) } })
+						else -> ({ Host.navigate(Screen.YtmAlbumDetail(Entry.AlbumId, "")) })
+					}, OnMenu = { ShellState.OpenMenu(Song) }) { Keep(); Actions.Play(listOf(Song), 0, null) }
+
 				}
 
 			}
-			if (Kind == "all" && Results != null) {
+			if (Kind == "all") {
 
-				if (Results.artists.isNotEmpty()) item(key = "artists") {
-					Shelf(stringResource(Res.string.search_filter_artists), Modifier.padding(top = 28.dp), OnAll = { Kind = "artists" }, Source = Results) {
-						items(Results.artists, key = { it.id }) { Artist -> ArtTile(Artist.name, "", Artist.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(132.dp), IsRound = true, OnPlay = { Actions.PlayArtist(Artist.id, Artist.name, Artist.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Artist.id) { Keep(); Actions.OpenArtist(Artist.id) } }
+				if (Artists.isNotEmpty()) item(key = "artists") {
+					Shelf(stringResource(Res.string.search_filter_artists), Modifier.padding(top = 28.dp), OnAll = { Kind = "artists" }, Source = Artists) {
+						items(Artists, key = { it.Key }) { SourceTile(it, Modifier.width(132.dp), IsRound = true, OnKeep = ::Keep) }
 					}
 				}
-				if (Results.albums.isNotEmpty()) item(key = "albums") {
-					Shelf(stringResource(Res.string.search_filter_albums), Modifier.padding(top = 28.dp), OnAll = { Kind = "albums" }, Source = Results) {
-						items(Results.albums, key = { it.id }) { Album -> ArtTile(Album.name, Album.artists.joinToString(", ") { it.name }, Album.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(160.dp), OnPlay = { Actions.PlayAlbum(Album.id, Album.name, Album.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Album.id, OnPeek = { Actions.Peek("album", Album.id) }) { Keep(); Actions.OpenAlbum(Album.id, Album.name, Album.images) } }
+				if (Albums.isNotEmpty()) item(key = "albums") {
+					Shelf(stringResource(Res.string.search_filter_albums), Modifier.padding(top = 28.dp), OnAll = { Kind = "albums" }, Source = Albums) {
+						items(Albums, key = { it.Key }) { SourceTile(it, Modifier.width(160.dp), OnKeep = ::Keep) }
 					}
 				}
-				if (Results.playlists.isNotEmpty()) item(key = "playlists") {
-					Shelf(stringResource(Res.string.search_filter_playlists), Modifier.padding(top = 28.dp), OnAll = { Kind = "playlists" }, Source = Results) {
-						items(Results.playlists, key = { it.id }) { Playlist -> ArtTile(Playlist.name, Playlist.owner?.name.orEmpty(), Playlist.images.maxByOrNull { it.width ?: 0 }?.url, Modifier.width(160.dp), OnPlay = { Actions.PlayPlaylist(Playlist.id, Playlist.name, Playlist.images.maxByOrNull { it.width ?: 0 }?.url) }, PlayId = Playlist.id, OnPeek = { Actions.Peek("playlist", Playlist.id) }) { Keep(); Host.navigate(Screen.PlaylistDetail(Playlist.id, Playlist.name, Playlist.images)) } }
+				if (Playlists.isNotEmpty()) item(key = "playlists") {
+					Shelf(stringResource(Res.string.search_filter_playlists), Modifier.padding(top = 28.dp), OnAll = { Kind = "playlists" }, Source = Playlists) {
+						items(Playlists, key = { it.Key }) { SourceTile(it, Modifier.width(160.dp), OnKeep = ::Keep) }
 					}
 				}
 

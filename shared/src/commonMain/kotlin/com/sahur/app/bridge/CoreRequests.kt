@@ -28,6 +28,9 @@ data class ListenAgain(val songs: List<PlayEvent> = emptyList(), val shortcuts: 
     )
 }
 
+@Serializable
+data class YtmLyrics(val videoId: String = "", val text: String = "", val provider: String = "")
+
 /** What opens and writes the encrypted Drive copy; kept by a device instead of the passphrase. */
 @Serializable
 data class BackupKey(val key: String = "", val salt: String = "", val cost: Cost = Cost()) {
@@ -110,6 +113,21 @@ object CoreRequests {
 
     /** One song by its video id. */
     suspend fun ytmTrack(id: String): YtmTrack = decodeCheckedWire(ask("ytmTrack") { put("id", id) })
+
+	suspend fun YtmLyricsOf(VideoId: String?, Title: String, Artist: String, DurationSec: Int): YtmLyrics = decodeCheckedWire(ask("ytmLyrics") {
+
+		put("videoId", VideoId)
+		put("song", buildJsonObject {
+
+			put("name", Title)
+			put("artists", strings(listOf(Artist)))
+			put("durationMs", DurationSec.coerceAtLeast(0) * 1000)
+
+		})
+
+	})
+
+	suspend fun YoutubeSearch(Query: String): List<YtmTrack> = decodeCheckedWire(ask("youtubeSearch") { put("query", Query) })
 
     suspend fun ytmSignIn(cookie: String): YtmAccount = decodeCheckedWire(ask("ytmSignIn") { put("cookie", cookie) })
     suspend fun ytmSignOut() = done("ytmSignOut")

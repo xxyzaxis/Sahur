@@ -9,12 +9,14 @@ import com.sahur.app.ui.resources.lyrics_provider_lrclib
 import com.sahur.app.ui.resources.lyrics_provider_musixmatch
 import com.sahur.app.ui.resources.lyrics_provider_petitlyrics
 import com.sahur.app.ui.resources.lyrics_provider_spotify
+import com.sahur.app.ui.resources.ytm_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** A lyrics provider's name as the app shows it, by its [LyricsChain] id; null for an unknown one. */
 fun lyricsProviderNameRes(id: String): StringResource? = when (id) {
     SpotifyLyricsProvider.id -> Res.string.lyrics_provider_spotify
+    YouTubeLyricsProvider.id -> Res.string.ytm_title
     LrcLibProvider.id -> Res.string.lyrics_provider_lrclib
     MusixmatchProvider.id -> Res.string.lyrics_provider_musixmatch
     GeniusProvider.id -> Res.string.lyrics_provider_genius
@@ -27,6 +29,6 @@ fun lyricsProviderNameRes(id: String): StringResource? = when (id) {
 @Composable
 fun lyricsProviderNames(): Map<String, String> =
     listOf(
-        SpotifyLyricsProvider.id, LrcLibProvider.id, MusixmatchProvider.id, GeniusProvider.id,
+        SpotifyLyricsProvider.id, YouTubeLyricsProvider.id, LrcLibProvider.id, MusixmatchProvider.id, GeniusProvider.id,
         PetitLyricsProvider.id, LyricsChain.LOCAL,
     ).associateWith { id -> stringResource(checkNotNull(lyricsProviderNameRes(id))) }

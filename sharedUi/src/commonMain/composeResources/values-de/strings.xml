@@ -407,6 +407,8 @@
     <string name="dj_auto_source_discover">Entdecken (Vorschläge)</string>
     <string name="lyrics_provider_lrclib">LRCLIB</string>
     <string name="lyrics_provider_file">Aus der Datei</string>
+    <string name="lyrics_third_party">Drittanbieter</string>
+    <string name="lyrics_credit">Quelle: %1$s</string>
     <string name="lyrics_provider_asking">%1$s wird gefragt…</string>
     <string name="lyrics_provider_nothing">%1$s hat nichts zu diesem Song</string>
     <string name="lyrics_provider_musixmatch">Musixmatch</string>

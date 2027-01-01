@@ -30,6 +30,8 @@ pub const METHODS: &[&str] = &[
     "devicesSend",
     "devicesLeave",
     "ytmTrack",
+    "ytmLyrics",
+    "youtubeSearch",
     "ytmSignIn",
     "ytmSignOut",
     "ytmLibrary",
@@ -100,6 +102,12 @@ fn run(method: &str, args: &Value) -> Result<String, String> {
 
         // {id} → YtmTrack, for a link that carries nothing else
         "ytmTrack" => serialize_result(rt.block_on(youtube::ytmusic::ytm_track(&arg::<String>(args, "id")?))),
+        "ytmLyrics" => {
+            let id = arg::<Option<String>>(args, "videoId")?;
+            let wanted = arg::<crate::matcher::local::Candidate>(args, "song")?;
+            serialize_result(rt.block_on(youtube::ytmusic::ytm_lyrics(id.as_deref(), &wanted)))
+        }
+        "youtubeSearch" => serialize_result(rt.block_on(youtube::ytmusic::youtube_search(&arg::<String>(args, "query")?))),
         "ytmSignIn" => serialize_result(rt.block_on(youtube::account::sign_in::<Real>(&arg::<String>(args, "cookie")?))),
         "ytmSignOut" => {
             youtube::account::sign_out();

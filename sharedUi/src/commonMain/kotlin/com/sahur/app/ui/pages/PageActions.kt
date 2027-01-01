@@ -50,7 +50,7 @@ class PageActions(
 
 	fun Peek(Kind: String, Id: String) = Host.spotifyRepo.Peek(Kind, Id)
 
-	private fun PlayLoaded(Id: String, Context: PlaybackContext, Load: suspend () -> List<FullTrack>) {
+	private fun PlayLoaded(Id: String, Context: PlaybackContext?, Load: suspend () -> List<FullTrack>) {
 
 		if (ShellState.LoadingTile == Id) return
 		ShellState.LoadingTile = Id
@@ -91,6 +91,12 @@ class PageActions(
 		else SpotifyRepository.artistTopTracksCache[Id]?.takeIf { it.isNotEmpty() } ?: Repo.getArtistTopTracks(Id, 10).items
 
 	}
+
+	fun PlayYtmAlbum(Id: String) = PlayLoaded(Id, null) { Host.ytmRepo.getAlbum(Id)?.tracks.orEmpty().map { it.toFullTrack() } }
+
+	fun PlayYtmArtist(Id: String) = PlayLoaded(Id, null) { Host.ytmRepo.getArtist(Id)?.topTracks.orEmpty().map { it.toFullTrack() } }
+
+	fun PlayYtmPlaylist(Id: String) = PlayLoaded(Id, null) { Host.ytmRepo.getPlaylist(Id)?.tracks.orEmpty().map { it.toFullTrack() } }
 
 	fun Open(Item: BrowseSectionItem) = when (Item) {
 		is BrowseSectionItem.PlaylistItem -> Host.navigate(Screen.PlaylistDetail(Item.playlist.id, Item.playlist.name, Item.playlist.images))

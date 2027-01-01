@@ -407,6 +407,8 @@
     <string name="dj_auto_source_discover">Відкриття (пропозиції)</string>
     <string name="lyrics_provider_lrclib">LRCLIB</string>
     <string name="lyrics_provider_file">Із самого файлу</string>
+    <string name="lyrics_third_party">Стороннє джерело</string>
+    <string name="lyrics_credit">Джерело: %1$s</string>
     <string name="lyrics_provider_asking">Запитуємо %1$s…</string>
     <string name="lyrics_provider_nothing">%1$s не має нічого для цієї пісні</string>
     <string name="lyrics_provider_musixmatch">Musixmatch</string>

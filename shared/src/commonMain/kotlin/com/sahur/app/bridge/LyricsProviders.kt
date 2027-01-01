@@ -137,11 +137,12 @@ object SpotifyLyricsProvider : LyricsProvider {
         val lines = lyrics.lines.filter { it.words.isNotBlank() }
         Log.i("Lyrics", "spotify: ${lines.size} lines, ${lyrics.syncType}, from ${lyrics.provider}")
         return if (lyrics.syncType == "UNSYNCED") {
-            LyricsResult(synced = emptyList(), plain = lines.joinToString("\n") { it.words })
+            LyricsResult(synced = emptyList(), plain = lines.joinToString("\n") { it.words }, Credit = lyrics.provider.ifBlank { null })
         } else {
             LyricsResult(
                 synced = lines.map { LyricLine(it.startMs, it.words) },
-                plain = lines.joinToString("\n") { it.words }
+                plain = lines.joinToString("\n") { it.words },
+				Credit = lyrics.provider.ifBlank { null },
             )
         }
     }
@@ -157,6 +158,29 @@ data class SpotifyLyrics(
 
 @kotlinx.serialization.Serializable
 data class SpotifyLyricLine(val startMs: Long = 0, val words: String = "")
+
+object YouTubeLyricsProvider : LyricsProvider {
+
+	override val id = "youtube"
+
+	override suspend fun fetch(artist: String, title: String, durationSec: Int): LyricsResult? = Ask(null, artist, title, durationSec)
+
+	override suspend fun fetchFor(trackId: String, artist: String, title: String, durationSec: Int): LyricsResult? =
+		Ask(TrackRef.youtubeVideoIdOf(trackId), artist, title, durationSec)
+
+	private suspend fun Ask(VideoId: String?, Artist: String, Title: String, DurationSec: Int): LyricsResult? = try {
+
+		val Found = CoreRequests.YtmLyricsOf(VideoId, Title, Artist, DurationSec)
+		if (Found.text.isBlank()) null else LyricsResult(emptyList(), Found.text, Credit = Found.provider.ifBlank { null })
+
+	} catch (Error: CancellationException) {
+		throw Error
+	} catch (Error: Exception) {
+		Log.i("Lyrics", "youtube: none for $Title: ${Error.message}")
+		null
+	}
+
+}
 
 object LrcLibProvider : LyricsProvider {
     override val id = "lrclib"
@@ -280,7 +304,7 @@ object PetitLyricsProvider : LyricsProvider {
 private val mime = Base64.Mime.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL)
 
 object LyricsProviders {
-    val ALL: List<LyricsProvider> = listOf(SpotifyLyricsProvider, LrcLibProvider, MusixmatchProvider, GeniusProvider, PetitLyricsProvider)
+    val ALL: List<LyricsProvider> = listOf(SpotifyLyricsProvider, LrcLibProvider, YouTubeLyricsProvider, MusixmatchProvider, GeniusProvider, PetitLyricsProvider)
     fun byId(id: String): LyricsProvider? = ALL.firstOrNull { it.id == id }
 }
 
@@ -292,6 +316,7 @@ object LyricsSettings {
     private val DEFAULT = listOf(
         ProviderEntry("spotify", true),
         ProviderEntry("lrclib", true),
+        ProviderEntry("youtube", true),
         ProviderEntry("musixmatch", false),
         ProviderEntry("genius", false),
         ProviderEntry("petitlyrics", false),

@@ -124,6 +124,9 @@ sahur-server --bind 0.0.0.0:8484 --music-dir /srv/music --download-dir /srv/down
   picks from what you play, charts, new albums, artists and videos, each with its own layout), search,
   albums, artists, playlists and a local YTM library (favourites, saved albums/artists, custom playlists). Switch between the YTM API and the general YouTube scraper for
   covers and unofficial content.
+- **One search** — Spotify, YouTube Music and YouTube answer together, each result marked with the logo of where it
+  comes from, with a filter per source. Turning YouTube Music off in Settings keeps searches off YouTube.
+- **Lyrics that say their source** — Spotify, YouTube Music (with who licensed them), or a third party such as LRCLIB.
 - **Local music** — Scan your own folders and play local files, optionally preferring a local copy
   over a streamed one. The match runs in the core, over the same accent folding the library search
   uses, so a file tagged `Bjork - Joga` still matches *Björk – Jóga*.
