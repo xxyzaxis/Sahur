@@ -148,15 +148,17 @@ jobs:
             while ($watch.Elapsed.TotalSeconds -lt 90) {
               if ($p.HasExited) { Get-Content "$env:TEMP\sahur-setup.log" -Tail 20; throw "$what closed by itself" }
               $p.Refresh()
-              if ($p.MainWindowHandle -ne 0) { "$what after $([math]::Round($watch.Elapsed.TotalSeconds, 1)) s" | Out-Host; return }
+              if ($p.MainWindowTitle) { "$what after $([math]::Round($watch.Elapsed.TotalSeconds, 1)) s" | Out-Host; return }
               Start-Sleep -Milliseconds 200
             }
             Get-Content "$env:TEMP\sahur-setup.log" -Tail 20 | Out-Host
-            Get-Process msedgewebview2, sahur-setup -ErrorAction SilentlyContinue | Format-Table Id, ProcessName, StartTime, CPU | Out-Host
+            Get-CimInstance Win32_Process | Where-Object { $_.ParentProcessId -eq $p.Id -or $_.Name -like "msedgewebview2*" } | Format-Table ProcessId, ParentProcessId, Name, CreationDate | Out-Host
+            $p.Threads | Group-Object ThreadState, WaitReason | Format-Table Count, Name | Out-Host
             throw "$what never appeared"
           }
 
           $ui = Start-Process $env:SETUP -PassThru
+          "WebView2 $((Get-ItemProperty "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" -ErrorAction SilentlyContinue).pv)"
           try { WaitWindow $ui "the installer window"; Start-Sleep 3 } finally { Shot "installer-welcome" }
           if ($ui.HasExited) { throw "the installer window closed by itself" }
           $ui.CloseMainWindow() | Out-Null
@@ -215,11 +217,12 @@ jobs:
             while ($watch.Elapsed.TotalSeconds -lt 90) {
               if ($p.HasExited) { Get-Content "$env:TEMP\sahur-setup.log" -Tail 20; throw "$what closed by itself" }
               $p.Refresh()
-              if ($p.MainWindowHandle -ne 0) { "$what after $([math]::Round($watch.Elapsed.TotalSeconds, 1)) s" | Out-Host; return }
+              if ($p.MainWindowTitle) { "$what after $([math]::Round($watch.Elapsed.TotalSeconds, 1)) s" | Out-Host; return }
               Start-Sleep -Milliseconds 200
             }
             Get-Content "$env:TEMP\sahur-setup.log" -Tail 20 | Out-Host
-            Get-Process msedgewebview2, sahur-setup -ErrorAction SilentlyContinue | Format-Table Id, ProcessName, StartTime, CPU | Out-Host
+            Get-CimInstance Win32_Process | Where-Object { $_.ParentProcessId -eq $p.Id -or $_.Name -like "msedgewebview2*" } | Format-Table ProcessId, ParentProcessId, Name, CreationDate | Out-Host
+            $p.Threads | Group-Object ThreadState, WaitReason | Format-Table Count, Name | Out-Host
             throw "$what never appeared"
           }
 
