@@ -221,6 +221,10 @@ class YtMusicRepository(private val filesDir: AppFile) {
         }.getOrDefault(emptyResults)
     }
 
+	suspend fun SearchVideos(Query: String): List<YtmTrack> = withContext(Dispatchers.IO) {
+		runCatching { CoreRequests.YoutubeSearch(Query) }.getOrDefault(emptyList())
+	}
+
     /** Search via the YouTube scraper (general YouTube, includes unofficial/covers). */
     suspend fun searchScraper(query: String): YtmSearchResults = withContext(Dispatchers.IO) {
         runCatching {

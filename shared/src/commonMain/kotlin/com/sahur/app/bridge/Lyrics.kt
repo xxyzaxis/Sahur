@@ -14,6 +14,7 @@ data class LyricsResult(
     /** The provider's id ([LyricsProviders]), or [LyricsChain.LOCAL] for the file's own. */
     val providerId: String? = null,
 	val SourceSec: Int = 0,
+	val Credit: String? = null,
 )
 
 /**

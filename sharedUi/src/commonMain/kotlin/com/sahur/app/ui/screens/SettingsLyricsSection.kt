@@ -2,6 +2,7 @@
 package com.sahur.app.ui.screens
 
 import com.sahur.app.ui.resources.lyrics_try_all_desc
+import com.sahur.app.ui.resources.lyrics_third_party
 import com.sahur.app.ui.resources.lyrics_try_all
 import com.sahur.app.ui.design.Glyphs
 import com.sahur.app.ui.theme.LightText
@@ -128,6 +129,7 @@ private fun ReorderableLyricsList(
                         if (nameRes != null) stringResource(nameRes) else entry.id,
                         color = LightText, style = com.sahur.app.ui.design.Type.Body, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f)
 )
+					if (com.sahur.app.ui.design.IsThirdPartyLyrics(entry.id)) Text(stringResource(Res.string.lyrics_third_party), color = SecondaryText, style = com.sahur.app.ui.design.Type.Meta, modifier = Modifier.padding(end = 12.dp))
                     Switch(checked = entry.enabled, onCheckedChange = { checked ->
                         val mutable = order.toMutableList(); mutable[currentIndex] = entry.copy(enabled = checked); order = mutable; onOrderChanged(order)
                     }, colors = null)

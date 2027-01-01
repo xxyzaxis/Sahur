@@ -407,6 +407,8 @@
     <string name="dj_auto_source_discover">发现（推荐）</string>
     <string name="lyrics_provider_lrclib">LRCLIB</string>
     <string name="lyrics_provider_file">文件自带</string>
+    <string name="lyrics_third_party">第三方</string>
+    <string name="lyrics_credit">来源：%1$s</string>
     <string name="lyrics_provider_asking">正在向 %1$s 查询…</string>
     <string name="lyrics_provider_nothing">%1$s 没有这首歌的内容</string>
     <string name="lyrics_provider_musixmatch">Musixmatch</string>

@@ -1710,7 +1710,12 @@ internal fun LyricsProviderSwitcher(
     val trackId = track.id
     val providers = remember(trackId, current?.providerId) { (trackId?.let { lyrics.providersFor(it) }.orEmpty() + listOfNotNull(current?.providerId)).distinct() }
     if (trackId == null || providers.size < 2) {
-        content()
+		Column {
+
+			if (current != null) com.sahur.app.ui.design.LyricsSourceMark(current, Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp))
+			content()
+
+		}
         return
     }
     val scope = rememberCoroutineScope()
@@ -1766,7 +1771,7 @@ internal fun LyricsProviderSwitcher(
                 )
             }
             Spacer(Modifier.width(8.dp))
-            Text(
+			if (asking == null && nothingFrom == null && current?.providerId != null) com.sahur.app.ui.design.LyricsSourceMark(current) else Text(
                 text = when {
                     asking != null -> stringResource(Res.string.lyrics_provider_asking, nameOf(asking!!))
                     nothingFrom != null -> stringResource(Res.string.lyrics_provider_nothing, nameOf(nothingFrom!!))

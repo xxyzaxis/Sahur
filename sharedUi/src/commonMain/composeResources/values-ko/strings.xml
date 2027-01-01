@@ -407,6 +407,8 @@
     <string name="dj_auto_source_discover">새 음악 발견 (추천)</string>
     <string name="lyrics_provider_lrclib">LRCLIB</string>
     <string name="lyrics_provider_file">파일 자체</string>
+    <string name="lyrics_third_party">서드파티</string>
+    <string name="lyrics_credit">출처: %1$s</string>
     <string name="lyrics_provider_asking">%1$s에 요청 중…</string>
     <string name="lyrics_provider_nothing">%1$s에 이 곡의 가사가 없어요</string>
     <string name="lyrics_provider_musixmatch">Musixmatch</string>

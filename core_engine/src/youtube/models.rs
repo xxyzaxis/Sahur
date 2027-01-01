@@ -137,3 +137,11 @@ pub struct YtmGenre {
     pub name: String,
     pub shelves: Vec<YtmHomeShelf>,
 }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct YtmLyrics {
+    pub video_id: String,
+    pub text: String,
+    pub provider: String,
+}

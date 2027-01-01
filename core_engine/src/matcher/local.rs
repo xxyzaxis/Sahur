@@ -28,7 +28,7 @@ use serde::{Deserialize, Serialize};
 use crate::search;
 
 /// A track as this comparison needs it, in the shape the bridge sends.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Candidate {
     #[serde(default, skip_serializing_if = "String::is_empty")]

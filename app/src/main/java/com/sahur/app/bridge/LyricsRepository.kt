@@ -63,6 +63,7 @@ object LyricsRepository {
     /** A provider's name as the phone shows it; the ids are [LyricsProviders]'. */
     fun nameRes(id: String): Int? = when (id) {
         SpotifyLyricsProvider.id -> R.string.lyrics_provider_spotify
+        YouTubeLyricsProvider.id -> R.string.ytm_title
         LrcLibProvider.id -> R.string.lyrics_provider_lrclib
         MusixmatchProvider.id -> R.string.lyrics_provider_musixmatch
         GeniusProvider.id -> R.string.lyrics_provider_genius

@@ -392,6 +392,8 @@
     <string name="dj_auto_source_balanced">Любимое и рекомендации</string>
     <string name="dj_auto_source_discover">Новое (рекомендации)</string>
     <string name="lyrics_provider_file">Из файла</string>
+    <string name="lyrics_third_party">Сторонний источник</string>
+    <string name="lyrics_credit">Источник: %1$s</string>
     <string name="lyrics_provider_asking">Спрашиваем %1$s…</string>
     <string name="lyrics_provider_nothing">У %1$s нет текста этой песни</string>
     <string name="settings_lyrics_providers">Источники текстов</string>

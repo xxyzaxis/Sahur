@@ -433,6 +433,7 @@ class McpTools(private val host: McpHost) {
         return buildJsonObject {
             put("track", trackJson(track))
             found.providerId?.let { put("provider", it) }
+			found.Credit?.let { put("credit", it) }
             if (found.synced.isNotEmpty()) {
                 val now = found.synced.indexOfLast { it.timeMs <= st.positionMs }
                 if (now >= 0) put("current_line", now)

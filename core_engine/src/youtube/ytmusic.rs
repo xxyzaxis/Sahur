@@ -29,7 +29,9 @@
 
 use super::models::*;
 use super::scraper::get_client;
-use rustypipe::model::{AlbumItem, ArtistItem, MusicGenreSection, MusicPlaylistItem, TrackItem};
+use crate::matcher::local::Candidate;
+use rustypipe::model::{AlbumItem, ArtistItem, MusicGenreSection, MusicPlaylistItem, TrackItem, VideoItem};
+use rustypipe::param::search_filter::{ItemType, SearchFilter};
 
 /// Ceiling on any single `rustypipe` call.
 ///
@@ -127,22 +129,24 @@ pub async fn ytm_search(query: &str) -> YtmSearchResults {
         Err(_) => return results,
     };
 
-    if let Some(Ok(r)) = bounded("search_tracks", rp.query().music_search_tracks(query)).await {
+    let asked = rp.query();
+    let (tracks, albums, artists, playlists) = tokio::join!(
+        bounded("search_tracks", asked.music_search_tracks(query)),
+        bounded("search_albums", asked.music_search_albums(query)),
+        bounded("search_artists", asked.music_search_artists(query)),
+        // `community = true` includes user-created playlists in the results.
+        bounded("search_playlists", asked.music_search_playlists(query, true)),
+    );
+    if let Some(Ok(r)) = tracks {
         results.tracks = r.items.items.iter().map(map_track).collect();
     }
-    if let Some(Ok(r)) = bounded("search_albums", rp.query().music_search_albums(query)).await {
+    if let Some(Ok(r)) = albums {
         results.albums = r.items.items.iter().map(map_album_slim).collect();
     }
-    if let Some(Ok(r)) = bounded("search_artists", rp.query().music_search_artists(query)).await {
+    if let Some(Ok(r)) = artists {
         results.artists = r.items.items.iter().map(map_artist_ref).collect();
     }
-    // `community = true` includes user-created playlists in the results.
-    if let Some(Ok(r)) = bounded(
-        "search_playlists",
-        rp.query().music_search_playlists(query, true),
-    )
-    .await
-    {
+    if let Some(Ok(r)) = playlists {
         results.playlists = r.items.items.iter().map(map_playlist_item).collect();
     }
 
@@ -170,6 +174,98 @@ fn linked_track(found: &TrackItem, asked: &str) -> YtmTrack {
         video_id: asked.to_string(),
         ..map_track(found)
     }
+}
+
+fn map_video(video: &VideoItem) -> YtmTrack {
+    YtmTrack {
+        video_id: video.id.clone(),
+        title: video.name.clone(),
+        artists: video
+            .channel
+            .iter()
+            .map(|channel| YtmArtistRef {
+                id: channel.id.clone(),
+                name: channel.name.clone(),
+            })
+            .collect(),
+        album_id: None,
+        duration_sec: video.duration.unwrap_or(0),
+        thumbnail_url: video.thumbnail.last().map(|t| t.url.clone()).unwrap_or_default(),
+        is_explicit: false,
+    }
+}
+
+pub async fn youtube_search(query: &str) -> Result<Vec<YtmTrack>, String> {
+    let rp = get_client().map_err(|e| e.to_string())?;
+    let asked = rp.query();
+    let filter = SearchFilter::new().item_type(ItemType::Video);
+    let found = bounded("youtube_search", asked.search_filter::<VideoItem, _>(query, &filter))
+        .await
+        .ok_or("youtube search timed out")?
+        .map_err(|e| e.to_string())?;
+    Ok(found
+        .items
+        .items
+        .iter()
+        .filter(|video| !video.is_live && !video.is_short && !video.is_upcoming)
+        .map(map_video)
+        .collect())
+}
+
+const LYRICS_CANDIDATES: usize = 2;
+
+fn lyrics_provider(footer: &str) -> String {
+    let line = footer.lines().next().unwrap_or("");
+    line.split_once(':').map_or(line, |(_, name)| name).trim().to_string()
+}
+
+fn lyrics_candidates(wanted: &Candidate, found: &[TrackItem]) -> Vec<String> {
+    found
+        .iter()
+        .filter(|track| {
+            let candidate = Candidate {
+                name: track.name.clone(),
+                artists: track.artists.iter().map(|artist| artist.name.clone()).collect(),
+                duration_ms: track.duration.unwrap_or(0) * 1000,
+                ..Default::default()
+            };
+            crate::matcher::lyrics::accepts(wanted, &candidate)
+        })
+        .take(LYRICS_CANDIDATES)
+        .map(|track| track.id.clone())
+        .collect()
+}
+
+async fn lyrics_of(rp: &rustypipe::client::RustyPipe, video_id: &str) -> Option<YtmLyrics> {
+    let asked = rp.query();
+    let details = bounded("lyrics_details", asked.music_details(video_id)).await?.ok()?;
+    let found = bounded("lyrics", asked.music_lyrics(details.lyrics_id?)).await?.ok()?;
+    (!found.body.trim().is_empty()).then(|| YtmLyrics {
+        video_id: video_id.to_string(),
+        provider: lyrics_provider(&found.footer),
+        text: found.body,
+    })
+}
+
+pub async fn ytm_lyrics(video_id: Option<&str>, wanted: &Candidate) -> Result<YtmLyrics, String> {
+    let rp = get_client().map_err(|e| e.to_string())?;
+    if let Some(id) = video_id {
+        if let Some(lyrics) = lyrics_of(&rp, id).await {
+            return Ok(lyrics);
+        }
+    }
+    let query = format!("{} {}", wanted.artists.join(" "), wanted.name);
+    let asked = rp.query();
+    let found = bounded("lyrics_search", asked.music_search_tracks(&query))
+        .await
+        .ok_or("lyrics search timed out")?
+        .map_err(|e| e.to_string())?;
+    for id in lyrics_candidates(wanted, &found.items.items) {
+        if let Some(lyrics) = lyrics_of(&rp, &id).await {
+            return Ok(lyrics);
+        }
+    }
+    Err("no lyrics on YouTube Music".into())
 }
 
 /// Resolve a full album (header + track list) from its browse id (e.g. `MPREb_...`).
@@ -535,5 +631,52 @@ mod home_tests {
             thumbnail_url: String::new(),
         });
         assert!(has_items(&s));
+    }
+
+    #[test]
+    fn the_footer_names_who_licensed_the_words() {
+        assert_eq!(lyrics_provider("Source: LyricFind"), "LyricFind");
+        assert_eq!(lyrics_provider("Source: Musixmatch\nAnother line"), "Musixmatch");
+        assert_eq!(lyrics_provider("Musixmatch"), "Musixmatch");
+        assert_eq!(lyrics_provider(""), "");
+    }
+
+    #[test]
+    fn a_video_keeps_its_channel_as_the_artist() {
+        let video: VideoItem = serde_json::from_value(serde_json::json!({
+            "id": "dQw4w9WgXcQ", "name": "A video", "duration": 212, "thumbnail": [{"url": "https://i/1", "width": 1, "height": 1}],
+            "channel": {"id": "UC1", "name": "A channel", "avatar": [], "verification": "none", "subscriber_count": null},
+            "publish_date": null, "publish_date_txt": null, "view_count": null, "is_live": false, "is_short": false,
+            "is_upcoming": false, "short_description": null
+        }))
+        .unwrap();
+        let track = map_video(&video);
+        assert_eq!((track.video_id.as_str(), track.duration_sec), ("dQw4w9WgXcQ", 212));
+        assert_eq!(track.artists[0].name, "A channel");
+        assert_eq!(track.thumbnail_url, "https://i/1");
+    }
+
+    #[tokio::test]
+    #[ignore = "network: asks YouTube itself"]
+    async fn live_sources() {
+        let (music, videos) = tokio::join!(ytm_search("daft punk one more time"), youtube_search("daft punk one more time"));
+        let videos = videos.unwrap();
+        println!("music {} {} {} {}", music.tracks.len(), music.albums.len(), music.artists.len(), music.playlists.len());
+        println!("videos {} {:?}", videos.len(), videos.first());
+        assert!(!music.tracks.is_empty() && !videos.is_empty());
+
+        let wanted = Candidate {
+            name: "Bohemian Rhapsody".into(),
+            artists: vec!["Queen".into()],
+            duration_ms: 354_000,
+            ..Default::default()
+        };
+        for id in [None, Some("fJ9rUzIMcZQ")] {
+            let lyrics = ytm_lyrics(id, &wanted).await.unwrap();
+            println!("{} from {:?}: {}", lyrics.video_id, lyrics.provider, lyrics.text.lines().count());
+            assert!(!lyrics.text.is_empty() && !lyrics.provider.is_empty());
+        }
+        let nobody = Candidate { name: "zzqx no such song 8841".into(), artists: vec!["zzqx".into()], ..Default::default() };
+        assert!(ytm_lyrics(None, &nobody).await.is_err());
     }
 }

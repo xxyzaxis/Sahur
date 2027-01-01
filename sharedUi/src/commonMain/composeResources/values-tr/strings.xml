@@ -407,6 +407,8 @@
     <string name="dj_auto_source_discover">Keşfet (öneriler)</string>
     <string name="lyrics_provider_lrclib">LRCLIB</string>
     <string name="lyrics_provider_file">Dosyanın kendisinden</string>
+    <string name="lyrics_third_party">Üçüncü taraf</string>
+    <string name="lyrics_credit">Kaynak: %1$s</string>
     <string name="lyrics_provider_asking">%1$s aranıyor…</string>
     <string name="lyrics_provider_nothing">%1$s bu şarkı için sonuç bulamadı</string>
     <string name="lyrics_provider_musixmatch">Musixmatch</string>

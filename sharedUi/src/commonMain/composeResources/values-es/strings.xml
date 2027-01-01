@@ -500,6 +500,8 @@
     <!-- Proveedores de letras (chain) + Depuración (preview de Android Auto) -->
     <string name="lyrics_provider_lrclib">LRCLIB</string>
     <string name="lyrics_provider_file">El propio archivo</string>
+    <string name="lyrics_third_party">De terceros</string>
+    <string name="lyrics_credit">Fuente: %1$s</string>
     <string name="lyrics_provider_asking">Preguntando a %1$s…</string>
     <string name="lyrics_provider_nothing">%1$s no tiene esta canción</string>
     <string name="lyrics_provider_musixmatch">Musixmatch</string>
