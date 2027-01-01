@@ -1,2 +1,2 @@
-- Songs start about twice as fast on the first click. A song gets ready while the mouse rests on it, finding it on YouTube takes about half as long, and a check that held up every song now runs beside the music.
-- Playlists and albums start loading when the mouse rests on them, and the first song of an open one is ready before you press play.
+- Search looks in Spotify, YouTube Music and YouTube together. Each result carries the logo of where it comes from, and you can show one source alone.
+- YouTube Music is a new source of lyrics, and lyrics now say where they come from: Spotify, YouTube Music or a third party.
